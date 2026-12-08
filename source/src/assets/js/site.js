@@ -8,9 +8,7 @@ RTBG.config = {
     p1000: { credits: 1000, months: 12, INR: 4999, USD: 49.99 }
   },
   prices: { USD: { symbol: '$', locale: 'en-US' }, INR: { symbol: '₹', locale: 'en-IN' } },
-  freeMaxPx: 1080,
   proMaxPx: 4000,
-  freeBatch: 5,
   proBatch: 100
 };
 {
@@ -67,6 +65,34 @@ RTBG.config = {
   paintPlan();
   if (getCodes().length) RTBG.refreshCredits().catch(() => {});
 
+  // visit and download counts for the owner's admin page: no cookies, nothing personal
+  RTBG.track = e => { try { const b = JSON.stringify({ e }); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' })))) fetch('/api/track', { method: 'POST', body: b, keepalive: true }).catch(() => {}); } catch (x) {} };
+  if (!/^\/admin/.test(location.pathname)) RTBG.track('view');
+
+  // Google AdSense, for visitors without credits only (people with credits see no ads)
+  RTBG.config.ads = { client: 'ca-pub-5868009323790590', banner: '9720504851', after: '7173549757' };
+  RTBG.fillAd = el => {
+    if (!el || el.dataset.filled || RTBG.isPro()) return;
+    const slot = RTBG.config.ads[el.dataset.ad]; if (!slot) return;
+    el.dataset.filled = '1';
+    el.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + RTBG.config.ads.client + '" data-ad-slot="' + slot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  };
+  document.querySelectorAll('[data-ad="banner"]').forEach(el => RTBG.fillAd(el));
+
+  // install as an app (Add to home screen)
+  let installEvt = null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  if (ios) document.documentElement.classList.add('can-install');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.documentElement.classList.add('can-install'); });
+  addEventListener('appinstalled', () => document.documentElement.classList.remove('can-install'));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.install-btn'); if (!b) return; e.preventDefault();
+    if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; document.documentElement.classList.remove('can-install'); }); }
+    else RTBG.modal('Add to home screen', 'iPhone: tap the Share button in Safari, then "Add to Home Screen". Android: open the browser menu (⋮) and tap "Install app" or "Add to Home screen".', [{ label: 'OK', primary: true }]);
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
   // currency: India sees INR, everyone else USD; the user can switch
   const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
   RTBG.currency = store.get('rtbg.cur', guess);
@@ -107,7 +133,7 @@ RTBG.config = {
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
   }
-  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 HD photos. No subscription.', [
+  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 photos. No subscription.', [
     { label: 'See credit packs', href: document.body.dataset.pricing, primary: true },
     { label: 'Not now' }
   ]);
@@ -130,7 +156,6 @@ RTBG.config = {
         el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
       });
     });
-    document.querySelectorAll('[data-price-free]').forEach(el => { el.textContent = RTBG.money(0); });
     document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
@@ -141,8 +166,8 @@ RTBG.config = {
   const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not open Razorpay. Check your internet and try again.')); document.head.appendChild(sc); });
   RTBG.showCode = (code, left, expires) => {
     const until = expires ? new Date(expires).toLocaleDateString() : '';
-    const msg = 'My RemoveTheBG credit code: ' + code + ' (' + left + ' HD credits' + (until ? ', valid until ' + until : '') + '). Use it at https://removethebg.com/account/';
-    RTBG.modal('Payment successful ✅', 'Your credit code is ' + code + '. You have ' + left + ' HD credits' + (until ? ', valid until ' + until : '') + '. They are ready to use on this device. Save the code to use your credits on another phone or computer.', [
+    const msg = 'My RemoveTheBG credit code: ' + code + ' (' + left + ' credits' + (until ? ', valid until ' + until : '') + '). Use it at https://removethebg.com/account/';
+    RTBG.modal('Payment successful ✅', 'Your credit code is ' + code + '. You have ' + left + ' credits' + (until ? ', valid until ' + until : '') + '. They are ready to use on this device. Save the code to use your credits on another phone or computer.', [
       { label: 'Copy code', primary: true, onClick: () => { try { navigator.clipboard.writeText(code); } catch (e) {} } },
       { label: 'Send to my WhatsApp', href: 'https://wa.me/?text=' + encodeURIComponent(msg) },
       { label: 'Done' }
@@ -163,8 +188,8 @@ RTBG.config = {
       if (!o.orderId) throw new Error(o.error || 'Could not start checkout.');
       const rz = new Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
-        name: 'Remove The BG', description: o.label + ' · HD downloads, valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
-        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#3b82ff' },
+        name: 'Remove The BG', description: o.label + ' · valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#ff7a45' },
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
@@ -191,7 +216,7 @@ RTBG.config = {
       const info = RTBG.codeInfo();
       document.getElementById('crLeft').textContent = RTBG.credits();
       const e = RTBG.creditExpiry(); document.getElementById('crExp').textContent = e ? new Date(e).toLocaleDateString() : '–';
-      document.getElementById('crSize').textContent = RTBG.credits() ? 'Up to 4000 px' : '1080 px';
+      document.getElementById('crSize').textContent = 'Up to 4000 px';
       document.getElementById('codeList').innerHTML = info.map(c => '<div class="tag" style="display:flex;justify-content:space-between;gap:10px"><b style="color:inherit">' + c.code + '</b><span>' + (c.expired ? 'expired' : c.left + ' left · until ' + new Date(c.expires).toLocaleDateString()) + '</span></div>').join('');
     };
     document.addEventListener('rtbg:credits', paint); paint();

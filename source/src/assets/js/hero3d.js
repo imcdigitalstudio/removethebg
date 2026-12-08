@@ -1,98 +1,92 @@
-/* 3D hero: the photo's background peels away in strips, leaving the cutout. Starts after the page is usable. */
+/* Realistic 3D hero: a glass perfume bottle in a dark studio with soft-box reflections.
+   Loads after the page is usable; the still photo stays for slow phones and when WebGL is off. */
 (() => {
   const stage = document.getElementById('stage');
   if (!stage) return;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency;
-  const weak = (mem && mem <= 2) || (cores && cores <= 2 && (!mem || mem < 4));
-  if (reduce || weak) return;
+  if ((mem && mem <= 2) || (cores && cores <= 2 && (!mem || mem < 4))) return;
+  const root = document.body.dataset.root || './';
+  const load = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 
-  const start = () => {
-    if (!window.THREE) return;
-    const canvas = document.createElement('canvas');
-    canvas.setAttribute('aria-hidden', 'true');
-    let renderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
-    stage.prepend(canvas);
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.outputEncoding = THREE.sRGBEncoding;
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
-    camera.position.set(0, 0, 9);
-    const group = new THREE.Group(); scene.add(group);
-    const W = 4.2, H = W * 667 / 1000, loader = new THREE.TextureLoader();
-    const tex = src => { const t = loader.load(src); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
-    const origTex = tex(stage.dataset.orig), cutTex = tex(stage.dataset.cut);
+  const build = () => {
+    const T = THREE;
+    const box = document.createElement('div'); box.className = 'hero3d';
+    const canvas = document.createElement('canvas'); canvas.setAttribute('aria-label', 'A glass perfume bottle in 3D, drag to look around'); box.appendChild(canvas); stage.prepend(box);
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(28, 1, .1, 60);
 
-    const cc = document.createElement('canvas'); cc.width = cc.height = 256; const cx = cc.getContext('2d');
-    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { cx.fillStyle = (x + y) % 2 ? '#2a2e38' : '#1b1e26'; cx.fillRect(x * 16, y * 16, 16, 16); }
-    const checkTex = new THREE.CanvasTexture(cc); checkTex.wrapS = checkTex.wrapT = THREE.RepeatWrapping; checkTex.repeat.set(W / H * 1.6, 1.6);
-    const gc = document.createElement('canvas'); gc.width = gc.height = 256; const gx = gc.getContext('2d');
-    const gr = gx.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#f6d5c3'); gr.addColorStop(1, '#e9a48a'); gx.fillStyle = gr; gx.fillRect(0, 0, 256, 256);
-    const gradTex = new THREE.CanvasTexture(gc);
+    // reflections: a small dark "room" with three soft boxes, turned into an environment map
+    const env = new T.Scene(); env.background = new T.Color(0x07080b);
+    const panel = (w, h, x, y, z, ry, c, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); m.position.set(x, y, z); m.rotation.y = ry; env.add(m); };
+    panel(7, 9, -9, 3, 2, Math.PI / 2.6, 0xffffff, 6); panel(3, 10, 9, 2, -3, -Math.PI / 2.2, 0xffd6c4, 5); panel(10, 2.2, 0, 9, 0, 0, 0xffffff, 3.5); panel(6, 6, 0, 1, -10, 0, 0xbfe6ff, 2);
+    env.children[2].rotation.x = Math.PI / 2;
+    const pm = new T.PMREMGenerator(renderer); const envMap = pm.fromScene(env, 0.02).texture; scene.environment = envMap;
 
-    const plane = (map, z, color) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ map, color: color || 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.position.z = z; group.add(m); return m; };
-    const checker = plane(checkTex, -.02), white = plane(null, -.015, 0xffffff), grad = plane(gradTex, -.01);
-    const frame = new THREE.Mesh(new THREE.PlaneGeometry(W + .12, H + .12), new THREE.MeshBasicMaterial({ color: 0x3b82ff, transparent: true, opacity: 0 }));
-    frame.position.z = -.03; group.add(frame);
+    // lights: warm key with soft shadow, cool rim
+    const key = new T.SpotLight(0xfff1e6, 1.5, 40, .5, .7, 1); key.position.set(-6, 9, 6); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0004; key.shadow.radius = 6; scene.add(key);
+    const rim = new T.DirectionalLight(0x58c8ff, 1.1); rim.position.set(7, 3, -6); scene.add(rim);
+    const warm = new T.DirectionalLight(0xff8a50, .9); warm.position.set(-7, 2, -5); scene.add(warm);
 
-    const N = 14, strips = [];
-    for (let i = 0; i < N; i++) {
-      const g = new THREE.PlaneGeometry(W / N, H, 1, 1), uv = g.attributes.uv, u0 = i / N, u1 = (i + 1) / N;
-      for (let k = 0; k < uv.count; k++) uv.setX(k, uv.getX(k) === 0 ? u0 : u1);
-      uv.needsUpdate = true;
-      const piv = new THREE.Group();
-      piv.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: origTex, transparent: true, side: THREE.DoubleSide, depthWrite: false })));
-      piv.position.set(-W / 2 + (i + .5) * W / N, 0, .005); group.add(piv); strips.push(piv);
-    }
-    const cut = plane(cutTex, .02); cut.material.opacity = 1;
+    // platform
+    const stageMat = new T.MeshStandardMaterial({ color: 0x0c0e13, roughness: .3, metalness: .7, envMapIntensity: .35 });
+    const plat = new T.Mesh(new T.CylinderGeometry(2.6, 2.7, .18, 96), stageMat); plat.position.y = -1.67; plat.receiveShadow = true; scene.add(plat);
+    const ring = new T.Mesh(new T.TorusGeometry(2.63, .012, 8, 128), new T.MeshBasicMaterial({ color: 0xff8a50 })); ring.rotation.x = Math.PI / 2; ring.position.y = -1.575; scene.add(ring);
 
-    const pg = new THREE.BufferGeometry(), P = 200, pos = new Float32Array(P * 3);
-    for (let i = 0; i < P; i++) { pos[i * 3] = (Math.random() - .5) * 9; pos[i * 3 + 1] = (Math.random() - .5) * 7; pos[i * 3 + 2] = (Math.random() - .5) * 5 - 1; }
-    pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const dots = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x9db8ff, size: .025, transparent: true, opacity: .55 }));
-    scene.add(dots);
+    // bottle
+    const bottle = new T.Group(); scene.add(bottle);
+    const rr = (w, h, r) => { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r); s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+    const slab = (w, h, d, r, bev) => { const g = new T.ExtrudeGeometry(rr(w, h, r), { depth: d, bevelEnabled: true, bevelSize: bev, bevelThickness: bev, bevelSegments: 10, curveSegments: 28 }); g.translate(0, 0, -d / 2); return g; };
+    const glass = new T.MeshPhysicalMaterial({ color: 0xdcecf7, metalness: 0, roughness: .02, transparent: true, opacity: .13, envMapIntensity: 2.6, clearcoat: 1, clearcoatRoughness: 0, side: T.DoubleSide, depthWrite: false });
+    const base = new T.MeshPhysicalMaterial({ color: 0xcfe3f1, metalness: 0, roughness: .04, transparent: true, opacity: .32, envMapIntensity: 2.2, clearcoat: 1, side: T.DoubleSide });
+    const liquidM = new T.MeshPhysicalMaterial({ color: 0xb8470a, metalness: 0, roughness: .1, transparent: true, opacity: .96, envMapIntensity: 1.1, clearcoat: 1, emissive: 0x4a1600, emissiveIntensity: .5 });
+    const body = new T.Mesh(slab(2.0, 2.3, .9, .36, .22), glass); body.position.y = -.35; bottle.add(body);
+    const floor = new T.Mesh(slab(2.0, .5, .9, .2, .22), base); floor.position.y = -1.37; bottle.add(floor);
+    const liquid = new T.Mesh(slab(1.58, 1.62, .55, .3, .16), liquidM); liquid.position.y = -.24; bottle.add(liquid);
+    const neck = new T.Mesh(new T.CylinderGeometry(.34, .4, .42, 48), base); neck.position.y = .93; bottle.add(neck);
+    const collar = new T.Mesh(new T.CylinderGeometry(.5, .5, .2, 64), new T.MeshStandardMaterial({ color: 0xd9dde3, metalness: 1, roughness: .18, envMapIntensity: 1.6 })); collar.position.y = 1.2; bottle.add(collar);
+    const cap = new T.Mesh(new T.CylinderGeometry(.46, .46, 1.0, 64), new T.MeshPhysicalMaterial({ color: 0x050507, metalness: .1, roughness: .22, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .55 })); cap.position.y = 1.8; bottle.add(cap);
+    const rim2 = new T.Mesh(new T.TorusGeometry(.46, .018, 12, 64), new T.MeshStandardMaterial({ color: 0xff9a66, metalness: 1, roughness: .25 })); rim2.rotation.x = Math.PI / 2; rim2.position.y = 1.3; bottle.add(rim2);
+    // label on the front of the liquid
+    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 512; const lg = lc.getContext('2d');
+    lg.fillStyle = '#f4efe7'; lg.fillRect(0, 0, 512, 512); lg.strokeStyle = '#1b1b1f'; lg.lineWidth = 6; lg.strokeRect(22, 22, 468, 468);
+    lg.fillStyle = '#1b1b1f'; lg.textAlign = 'center'; lg.font = '600 64px "Manrope Variable", Manrope, sans-serif'; lg.fillText('NO. 07', 256, 250); lg.font = '500 28px "Manrope Variable", Manrope, sans-serif'; lg.fillText('EAU DE PARFUM', 256, 305); lg.fillRect(176, 330, 160, 3); lg.fillText('50 ML', 256, 380);
+    const lt = new T.CanvasTexture(lc); lt.encoding = T.sRGBEncoding; lt.anisotropy = 8;
+    const label = new T.Mesh(new T.PlaneGeometry(1.0, 1.0), new T.MeshStandardMaterial({ map: lt, roughness: .6, metalness: 0 })); label.position.set(0, -.3, .45); bottle.add(label);
+    bottle.traverse(o => { if (o.isMesh && o !== label) { o.castShadow = true; } });
+    bottle.position.y = -.55; bottle.scale.setScalar(.92);
 
-    const resize = () => { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = r.width < 420 ? 40 : 32; camera.updateProjectionMatrix(); };
-    resize(); addEventListener('resize', resize);
-    let mx = 0, my = 0;
-    addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
-
-    const chip = document.getElementById('chipText'), chipBox = document.getElementById('chip');
-    const label = t => { if (chip && chip.textContent !== t) { chipBox.style.opacity = 0; setTimeout(() => { chip.textContent = t; chipBox.style.opacity = 1; }, 250); } };
-    const ease = t => t < 0 ? 0 : t > 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const seg = (t, a, b) => ease((t - a) / (b - a));
-    const CYCLE = 11, t0 = performance.now();
-    let visible = true;
-    new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
-    const still = stage.querySelector('.still'); if (still) still.style.opacity = 0;
-
-    const loop = now => {
-      requestAnimationFrame(loop);
+    // camera orbit + drag
+    let az = -.5, el = .16, tAz = az, tEl = el, drag = false, lx = 0, ly = 0, auto = !reduce, last = 0;
+    const R = 11;
+    const place = () => { camera.position.set(Math.sin(az) * Math.cos(el) * R, Math.sin(el) * R + .2, Math.cos(az) * Math.cos(el) * R); camera.lookAt(0, -.15, 0); };
+    canvas.style.touchAction = 'pan-y';
+    canvas.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; canvas.setPointerCapture(e.pointerId); canvas.style.cursor = 'grabbing'; });
+    canvas.addEventListener('pointermove', e => { if (!drag) return; tAz -= (e.clientX - lx) * .008; tEl = Math.max(-.05, Math.min(.5, tEl + (e.clientY - ly) * .004)); lx = e.clientX; ly = e.clientY; });
+    ['pointerup', 'pointercancel'].forEach(t => canvas.addEventListener(t, () => { drag = false; canvas.style.cursor = 'grab'; }));
+    canvas.style.cursor = 'grab';
+    const size = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    new ResizeObserver(size).observe(box); size();
+    let visible = true; new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(stage);
+    const frame = t => {
+      requestAnimationFrame(frame);
       if (!visible || document.hidden) return;
-      const t = ((now - t0) / 1000) % CYCLE, back = seg(t, 9.4, 10.8);
-      strips.forEach((s, i) => {
-        const st = 1.4 + i * .07, p = seg(t, st, st + 1.1) * (1 - back), dir = i < N / 2 ? -1 : 1;
-        s.rotation.y = dir * p * 1.35; s.rotation.z = dir * p * .25; s.position.z = .005 - p * 2.6;
-        s.position.y = p * (i % 2 ? .5 : -.4);
-        s.position.x = -W / 2 + (i + .5) * W / N + dir * p * (1.2 + Math.abs(i - N / 2) * .12);
-        s.children[0].material.opacity = 1 - p * .95;
-      });
-      const showCheck = seg(t, 2.2, 3.2) * (1 - seg(t, 9.2, 10));
-      checker.material.opacity = showCheck;
-      white.material.opacity = seg(t, 5.2, 5.9) * (1 - seg(t, 7, 7.7));
-      grad.material.opacity = seg(t, 7, 7.7) * (1 - seg(t, 9.2, 10));
-      frame.material.opacity = showCheck * .35;
-      const lift = seg(t, 3, 4) * (1 - back);
-      cut.position.z = .02 + lift * .45 + Math.sin(now / 900) * .04 * lift;
-      if (t < 1.4) label('Original photo'); else if (t < 3.4) label('Removing background…'); else if (t < 5.2) label('Transparent PNG');
-      else if (t < 7) label('Pure white, marketplace ready'); else if (t < 9.4) label('Any background you like'); else label('Original photo');
-      group.rotation.y += ((-.32 + mx * .5 + Math.sin(now / 3200) * .08) - group.rotation.y) * .05;
-      group.rotation.x += ((.08 + my * .3) - group.rotation.x) * .05;
-      group.position.y = Math.sin(now / 1400) * .06;
-      dots.rotation.y = now / 40000;
-      renderer.render(scene, camera);
+      const dt = Math.min(.05, (t - last) / 1000 || .016); last = t;
+      if (auto && !drag) tAz += dt * .22;
+      az += (tAz - az) * .08; el += (tEl - el) * .08;
+      place(); renderer.render(scene, camera);
     };
-    requestAnimationFrame(loop);
+    place(); renderer.render(scene, camera); requestAnimationFrame(frame);
+    stage.classList.add('live');
+  };
+
+  const start = async () => {
+    try { if (!window.THREE) await load(root + 'assets/vendor/three.min.js'); build(); }
+    catch (e) { const b = stage.querySelector('.hero3d'); if (b) b.remove(); /* the still image stays */ }
   };
   const go = () => (window.requestIdleCallback || setTimeout)(start, { timeout: 1500 });
   if (document.readyState === 'complete') go(); else addEventListener('load', go);

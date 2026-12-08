@@ -17,6 +17,9 @@ export const PACKS = {
   p1000: { credits: 1000, months: 12, INR: 499900, USD: 4999, label: "1,000 credits" },
 };
 
+// dates in India time, for daily counts
+export const indiaDay = (t = Date.now()) => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
+
 export const store = () => getStore({ name: "credits", consistency: "strong" });
 
 export const json = (data, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
@@ -119,4 +122,11 @@ export async function claim(paymentId) {
     code = first.code;
   }
   return { ok: true, code, ...(await balance(code)) };
+}
+
+// Gives back the most recent credit use (when the server could not finish the job).
+export async function refund(code) {
+  const s = store();
+  const n = await used(code);
+  if (n > 0) await s.delete(`spend/${code}/${String(n).padStart(5, "0")}`);
 }
