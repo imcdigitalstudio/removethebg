@@ -184,7 +184,7 @@ APP_LD = {"@context": "https://schema.org", "@type": "SoftwareApplication", "nam
 
 def app_section(path):
     scenes = [('🤍', 'Plain white', 'pure white ecommerce background', '#ffffff,#e9e9e9'),
-              ('🪯', 'Diwali', 'diwali marble podium, gold, diyas, candle light', '#6e1f2a,#d4af37'),
+              ('🪔', 'Diwali', 'diwali marble podium, gold, diyas, candle light', '#6e1f2a,#d4af37'),
               ('💍', 'Wedding', 'wedding red velvet podium, gold, rose petals', '#8a1f2e,#e8b4a0'),
               ('🎨', 'Holi', 'holi bright colours, confetti, sunny', '#ffd23f,#ff3d7f'),
               ('✨', 'Luxury', 'luxury black and gold, dramatic', '#1a1a1c,#d4af37'),
