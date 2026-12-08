@@ -42,13 +42,30 @@
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
     const W = Math.round(iw * sc), H = Math.round(ih * sc), cut = document.createElement('canvas'); cut.width = W; cut.height = H;
     const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H);
+    const id = cg.getImageData(0, 0, W, H); cleanEdges(id.data, W, H); cg.putImageData(id, 0, 0);
+    RTBG.track && RTBG.track('remove');
     return cut;
+  }
+  // Cleaner edges (after the model, which stays unchanged): drops the faint halo and recolours
+  // half-transparent edge pixels from the product next to them, so no background colour bleeds in.
+  function cleanEdges(d, W, H) {
+    const n = W * H, a = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const v = (d[i * 4 + 3] - 40) * 255 / 185; a[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    const r = Math.max(2, Math.min(8, Math.round(Math.max(W, H) / 250))), st = r > 4 ? 2 : 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const i = y * W + x, av = a[i]; d[i * 4 + 3] = av;
+      if (av === 0 || av >= 250) continue;
+      let R = 0, G = 0, B = 0, c = 0;
+      for (let dy = -r; dy <= r; dy += st) { const yy = y + dy; if (yy < 0 || yy >= H) continue;
+        for (let dx = -r; dx <= r; dx += st) { const xx = x + dx; if (xx < 0 || xx >= W) continue; const j = yy * W + xx; if (a[j] >= 250) { const k = j * 4; R += d[k]; G += d[k + 1]; B += d[k + 2]; c++; } } }
+      if (c) { const k = i * 4; d[k] = R / c; d[k + 1] = G / c; d[k + 2] = B / c; }
+    }
   }
   function trim(cv) {
     const g = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height, d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) if (d[(y * W + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 <= x0) return null;
-    const o = document.createElement('canvas'); o.width = x1 - x0 + 2; o.height = y1 - y0 + 2; o.getContext('2d').drawImage(cv, -x0, -y0); return o;
+    const o = document.createElement('canvas'); o.width = Math.min(W - x0, x1 - x0 + 2); o.height = Math.min(H - y0, y1 - y0 + 2); o.getContext('2d').drawImage(cv, -x0, -y0); o.ox = x0; o.oy = y0; return o;
   }
 
   /* ---------- items and batch ---------- */
@@ -65,7 +82,7 @@
     });
     $('zipBtn').classList.toggle('hidden', state.items.filter(i => i.trimmed).length < 2);
   }
-  function select(i) { state.cur = i; paintStrip(); render(); if (state.mode === 'studio') pushStudio(); }
+  function select(i) { state.cur = i; paintStrip(); render(); if (state.mode === 'studio') pushStudio(); if (typeof paintUndo === 'function') paintUndo(); }
   const current = () => state.items[state.cur];
 
   async function addFiles(files) {
@@ -103,11 +120,12 @@
     if (state.bg === 'color' || state.bg === 'white') { g.fillStyle = state.bg === 'white' ? '#ffffff' : state.color; g.fillRect(0, 0, W, H); }
     if (state.bg.startsWith('grad')) { const gr = g.createLinearGradient(0, 0, W, H); const p = GRADS[state.bg]; gr.addColorStop(0, p[0]); gr.addColorStop(1, p[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     let x, y, w, h;
-    if (!r) { w = W; h = H; x = 0; y = 0; g.save(); if (state.shadow && state.bg !== 'transparent') shadowUnder(g, W, H, W * .5, H * .96, W * .35); g.drawImage(full, 0, 0, W, H); g.restore(); return; }
+    if (!r) { w = W; h = H; x = 0; y = 0; it._geo = { x: 0, y: 0, s: W / full.width, ox: 0, oy: 0 }; g.save(); if (state.shadow && state.bg !== 'transparent') shadowUnder(g, W, H, W * .5, H * .96, W * .35); g.drawImage(full, 0, 0, W, H); g.restore(); return; }
     const f = state.fill / 100, s = Math.min(W * f / src.width, H * f / src.height);
     w = src.width * s; h = src.height * s; x = (W - w) / 2; y = (H - h) / 2;
     if (state.shadow && state.bg !== 'transparent') shadowUnder(g, W, H, W / 2, y + h - h * .01, w * .48);
-    g.imageSmoothingQuality = 'high'; g.drawImage(src, x, y, w, h);
+    it._geo = { x, y, s, ox: src.ox || 0, oy: src.oy || 0 };
+    g.imageSmoothingQuality = 'high'; g.drawImage(full, src.ox || 0, src.oy || 0, src.width, src.height, x, y, w, h);
   }
   function shadowUnder(g, W, H, cx, cy, rx) {
     g.save(); g.translate(cx, cy); g.scale(1, .16);
@@ -136,6 +154,50 @@
   $('ratio').addEventListener('change', e => { state.ratio = e.target.value; $('fillRow').classList.toggle('hidden', state.ratio === 'original'); render(); });
   $('fill').addEventListener('input', e => { state.fill = +e.target.value; $('fillVal').textContent = state.fill + '%'; render(); });
   $('shadow').addEventListener('change', e => { state.shadow = e.target.checked; render(); });
+
+  /* ---------- touch up: Erase and Restore brushes, with Undo ---------- */
+  let brush = null, stroke = null, raf = 0;
+  const undoBtn = $('undoBtn');
+  const paintUndo = () => { const it = current(); undoBtn.disabled = !(it && it.undo && it.undo.length); };
+  document.querySelectorAll('[data-brush]').forEach(b => b.addEventListener('click', () => {
+    brush = brush === b.dataset.brush ? null : b.dataset.brush;
+    document.querySelectorAll('[data-brush]').forEach(x => x.classList.toggle('on', x.dataset.brush === brush));
+    $('brushSizeRow').classList.toggle('hidden', !brush);
+    clean.classList.toggle('brushing', !!brush);
+    if (brush && wrapEl.getBoundingClientRect().top < 0) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (brush) say(brush === 'erase' ? 'Paint over leftover background to erase it' : 'Paint over missing parts to bring them back');
+  }));
+  function dab(it, cx, cy, rad) {
+    const g = it.cut.getContext('2d'); g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2);
+    if (brush === 'erase') { g.globalCompositeOperation = 'destination-out'; g.fill(); }
+    else if (it.img && it.img !== it.cut) { g.clip(); g.clearRect(cx - rad - 1, cy - rad - 1, rad * 2 + 2, rad * 2 + 2); g.drawImage(it.img, 0, 0, it.cut.width, it.cut.height); }
+    g.restore();
+  }
+  function brushTo(e) {
+    const it = current(), geo = it && it._geo; if (!geo) return;
+    const rc = clean.getBoundingClientRect(), k = clean.width / rc.width;
+    const cx = geo.ox + ((e.clientX - rc.left) * k - geo.x) / geo.s, cy = geo.oy + ((e.clientY - rc.top) * k - geo.y) / geo.s;
+    const rad = Math.max(1, +$('brushSize').value * k / geo.s / 2);
+    const [px, py] = stroke.last || [cx, cy], dist = Math.hypot(cx - px, cy - py), steps = Math.max(1, Math.ceil(dist / (rad / 2)));
+    for (let i = 1; i <= steps; i++) dab(it, px + (cx - px) * i / steps, py + (cy - py) * i / steps, rad);
+    stroke.last = [cx, cy];
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); });
+  }
+  clean.addEventListener('pointerdown', e => {
+    const it = current(); if (!brush || state.mode !== 'clean' || !it || !it.cut) return;
+    e.preventDefault(); clean.setPointerCapture(e.pointerId);
+    const snap = document.createElement('canvas'); snap.width = it.cut.width; snap.height = it.cut.height; snap.getContext('2d').drawImage(it.cut, 0, 0);
+    (it.undo = it.undo || []).push(snap); if (it.undo.length > 8) it.undo.shift();
+    stroke = { last: null }; brushTo(e);
+  });
+  clean.addEventListener('pointermove', e => { if (stroke) brushTo(e); });
+  const endStroke = () => { if (!stroke) return; stroke = null; const it = current(); it.trimmed = trim(it.cut) || it.trimmed; it.thumb = null; paintStrip(); render(); paintUndo(); };
+  ['pointerup', 'pointercancel'].forEach(t => clean.addEventListener(t, endStroke));
+  undoBtn.addEventListener('click', () => {
+    const it = current(); if (!it || !it.undo || !it.undo.length) return;
+    const g = it.cut.getContext('2d'); g.save(); g.globalCompositeOperation = 'copy'; g.drawImage(it.undo.pop(), 0, 0); g.restore();
+    it.trimmed = trim(it.cut) || it.trimmed; it.thumb = null; paintStrip(); render(); paintUndo();
+  });
 
   /* ---------- Prompt Studio (3D) ---------- */
   const sCanvas = $('studioCanvas');
@@ -199,7 +261,7 @@
     else { const size = Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5)); b = await blobOf(it, Math.round(size)); name = it.name + '-removethebg.' + state.format; }
     if (!b) return say('Download failed, no credit used.');
     if (hd) { say('Using 1 credit…', true); const r = await RTBG.useCredit(1); if (!r.ok) return say(r.error + ' Choose Standard to download free.'); }
-    save(b, name);
+    save(b, name); afterDownload(b, name, hd);
     say(hd ? 'Saved in HD · ' + RTBG.credits() + ' credits left' : 'Saved');
   });
   $('zipBtn').addEventListener('click', async () => {
@@ -215,9 +277,21 @@
       zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height))));
     }
     const blob = await zip.generateAsync({ type: 'blob' });
-    save(blob, 'removethebg-batch.zip');
+    save(blob, 'removethebg-batch.zip'); afterDownload(null, '', used > 0);
     say(used ? 'ZIP saved · ' + used + ' in HD · ' + RTBG.credits() + ' credits left' : 'ZIP saved');
   });
+
+  const SHARE_TEXT = 'I made my product photo free on removethebg.com: background removed in seconds, no sign-up. https://removethebg.com';
+  let lastFile = null;
+  function afterDownload(blob, name, hd) {
+    RTBG.track && RTBG.track(hd ? 'hd' : 'download');
+    const box = $('afterDl'); box.classList.remove('hidden');
+    lastFile = blob && name && window.File ? new File([blob], name, { type: blob.type }) : null;
+    $('shareFile').hidden = !(lastFile && navigator.canShare && navigator.canShare({ files: [lastFile] }));
+    RTBG.fillAd && RTBG.fillAd(box.querySelector('[data-ad]'));
+  }
+  $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT);
+  $('shareFile').addEventListener('click', () => { if (lastFile) navigator.share({ files: [lastFile], text: SHARE_TEXT }).catch(() => {}); });
 
   /* ---------- inputs ---------- */
   const file = $('appFile');
