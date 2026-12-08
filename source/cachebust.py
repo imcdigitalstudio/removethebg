@@ -11,7 +11,7 @@ def ver(rel):
 
 # studio.js is loaded from inside app.js and gallery.js, so version it there first
 sv = ver('js/studio.js')
-for js in ('js/app.js', 'js/gallery.js'):
+for js in ('js/app.js', 'js/gallery.js', 'js/hero3d.js'):
     fp = os.path.join(OUT, 'assets', js)
     text = open(fp).read().replace("assets/js/studio.js'", f"assets/js/studio.js?v={sv}'")
     open(fp, 'w').write(text)
