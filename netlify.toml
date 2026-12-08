@@ -1,0 +1,6 @@
+[build]
+  command = "bash source/netlify-build.sh"
+  publish = "site"
+
+[build.environment]
+  NODE_VERSION = "20"
