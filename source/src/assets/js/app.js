@@ -17,7 +17,7 @@
     await loadScript(root + 'assets/vendor/ort.min.js');
     ort.env.wasm.wasmPaths = new URL(root + 'assets/vendor/', location.href).href;
     ort.env.wasm.numThreads = 1;
-    let model = root + 'assets/models/cutout-v3.onnx';
+    let model = root + 'assets/models/cutout.onnx';
     if (document.body.dataset.model === 'js') { // preview hosting that cannot serve .onnx files
       await loadScript(root + 'assets/models/cutout-model.js');
       model = Uint8Array.from(atob(window.RTBG_MODEL_B64), c => c.charCodeAt(0));
@@ -26,68 +26,23 @@
   })().catch(e => { sessionP = null; throw e; }));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image we can read.')); i.src = src; });
 
-  /* ---------- cutout: U2-Net-p v3 (photo shape kept, 320 px long side) + edge colour cleanup ---------- */
-  // The model sees the photo at its real shape (each side a multiple of 32, long side 320) instead of a
-  // squashed 320 × 320 square. If the model file cannot take other sizes (old cached copy), fall back to the square.
-  const MODEL_LONG = 320;
-  async function runMask(s, img, w, h) {
-    const c = document.createElement('canvas'); c.width = w; c.height = h;
-    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, w, h);
-    const px = g.getImageData(0, 0, w, h).data, plane = w * h, t = new Float32Array(3 * plane), mean = [.485, .456, .406], std = [.229, .224, .225];
-    let mx = 1; for (let i = 0; i < px.length; i += 4) mx = Math.max(mx, px[i], px[i + 1], px[i + 2]);
-    for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 4 + k] / mx - mean[k]) / std[k];
-    const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, h, w]) });
-    return out[s.outputNames[0]].data;
-  }
+  /* ---------- cutout with the owner's 4.6 MB model, unchanged (320 × 320 mask, scaled up) ---------- */
   async function cutout(img) {
     const s = await getSession();
-    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-    const r32 = v => Math.max(32, Math.round(v * MODEL_LONG / Math.max(iw, ih) / 32) * 32);
-    let mw = r32(iw), mh = r32(ih), m;
-    try { m = await runMask(s, img, mw, mh); }
-    catch (e) { mw = mh = 320; m = await runMask(s, img, mw, mh); }
-    let lo = Infinity, hi = -Infinity;
+    const N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
+    const px = g.getImageData(0, 0, N, N).data, plane = N * N, t = new Float32Array(3 * plane), mean = [.485, .456, .406], std = [.229, .224, .225];
+    for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 4 + k] / 255 - mean[k]) / std[k];
+    const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, N, N]) });
+    const m = out[s.outputNames[0]].data; let lo = Infinity, hi = -Infinity;
     for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    const mc = document.createElement('canvas'); mc.width = mw; mc.height = mh; const mg = mc.getContext('2d'), mi = mg.createImageData(mw, mh);
-    for (let i = 0; i < mw * mh; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; const a = ((m[i] - lo) / (hi - lo + 1e-8) - 0.2) / 0.6; mi.data[i * 4 + 3] = Math.round(Math.min(1, Math.max(0, a)) * 255); } // 0.2–0.8 curve: crisper edges, less background haze
+    const mc = document.createElement('canvas'); mc.width = mc.height = N; const mg = mc.getContext('2d'), mi = mg.createImageData(N, N);
+    for (let i = 0; i < plane; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; mi.data[i * 4 + 3] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255); }
     mg.putImageData(mi, 0, 0);
-    const sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
     const W = Math.round(iw * sc), H = Math.round(ih * sc), cut = document.createElement('canvas'); cut.width = W; cut.height = H;
-    const cg = cut.getContext('2d', { willReadFrequently: true }); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H);
-    cg.globalCompositeOperation = 'source-over';
-    if (W * H <= 4e6) { try { const src = document.createElement('canvas'); src.width = W; src.height = H; src.getContext('2d').drawImage(img, 0, 0, W, H); cleanEdges(cut, src); } catch (e) { /* keep the plain cutout */ } }
+    const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H);
     return cut;
-  }
-  // Edge colour cleanup (blur-fusion foreground estimation, Forte & Pitié 2021): replaces the old
-  // background's colour that bleeds into soft edges (white/blue halos) with the subject's own colour.
-  function boxBlur(src, w, h, r, dst, tmp) {
-    const n = 2 * r + 1, inv = 1 / n, rf = (i, L) => { while (i < 0 || i >= L) i = i < 0 ? -i : 2 * L - 2 - i; return i; };
-    for (let y = 0; y < h; y++) { const o = y * w; let s = 0; for (let k = -r; k <= r; k++) s += src[o + rf(k, w)]; for (let x = 0; x < w; x++) { tmp[o + x] = s * inv; s += src[o + rf(x + r + 1, w)] - src[o + rf(x - r, w)]; } }
-    for (let x = 0; x < w; x++) { let s = 0; for (let k = -r; k <= r; k++) s += tmp[rf(k, h) * w + x]; for (let y = 0; y < h; y++) { dst[y * w + x] = s * inv; s += tmp[rf(y + r + 1, h) * w + x] - tmp[rf(y - r, h) * w + x]; } }
-    return dst;
-  }
-  function cleanEdges(cut, src) {
-    const W = cut.width, H = cut.height, N = W * H, cg = cut.getContext('2d', { willReadFrequently: true });
-    const out = cg.getImageData(0, 0, W, H), o = out.data, p = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
-    const A = new Float32Array(N), nA = new Float32Array(N); let soft = 0;
-    for (let i = 0; i < N; i++) { const a = o[i * 4 + 3] / 255; A[i] = a; nA[i] = 1 - a; if (a > .004 && a < .996) soft++; }
-    if (!soft) return;
-    const tmp = new Float32Array(N), w1 = new Float32Array(N), bF = new Float32Array(N), bB = new Float32Array(N);
-    const bA = {}, bnA = {};
-    for (const r of [45, 3]) { bA[r] = boxBlur(A, W, H, r, new Float32Array(N), tmp); bnA[r] = boxBlur(nA, W, H, r, new Float32Array(N), tmp); }
-    for (let c = 0; c < 3; c++) {
-      const I = new Float32Array(N); for (let i = 0; i < N; i++) I[i] = p[i * 4 + c] / 255;
-      let F = I, B = I;
-      for (const r of [45, 3]) {
-        for (let i = 0; i < N; i++) w1[i] = F[i] * A[i]; boxBlur(w1, W, H, r, bF, tmp);
-        for (let i = 0; i < N; i++) w1[i] = B[i] * nA[i]; boxBlur(w1, W, H, r, bB, tmp);
-        const F2 = new Float32Array(N), B2 = new Float32Array(N);
-        for (let i = 0; i < N; i++) { const f = bF[i] / (bA[r][i] + 1e-5), b = bB[i] / (bnA[r][i] + 1e-5), a = A[i]; const v = f + a * (I[i] - a * f - (1 - a) * b); F2[i] = v < 0 ? 0 : v > 1 ? 1 : v; B2[i] = b; }
-        F = F2; B = B2;
-      }
-      for (let i = 0; i < N; i++) if (A[i] > .004 && A[i] < .996) o[i * 4 + c] = Math.round(F[i] * 255);
-    }
-    cg.putImageData(out, 0, 0);
   }
   function trim(cv) {
     const g = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height, d = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
