@@ -67,6 +67,34 @@ RTBG.config = {
   paintPlan();
   if (getCodes().length) RTBG.refreshCredits().catch(() => {});
 
+  // visit and download counts for the owner's admin page: no cookies, nothing personal
+  RTBG.track = e => { try { const b = JSON.stringify({ e }); if (!(navigator.sendBeacon && navigator.sendBeacon('/api/track', new Blob([b], { type: 'application/json' })))) fetch('/api/track', { method: 'POST', body: b, keepalive: true }).catch(() => {}); } catch (x) {} };
+  if (!/^\/admin/.test(location.pathname)) RTBG.track('view');
+
+  // Google AdSense, for free visitors only (people with credits see no ads)
+  RTBG.config.ads = { client: 'ca-pub-5868009323790590', banner: '9720504851', after: '7173549757' };
+  RTBG.fillAd = el => {
+    if (!el || el.dataset.filled || RTBG.isPro()) return;
+    const slot = RTBG.config.ads[el.dataset.ad]; if (!slot) return;
+    el.dataset.filled = '1';
+    el.innerHTML = '<ins class="adsbygoogle" style="display:block" data-ad-client="' + RTBG.config.ads.client + '" data-ad-slot="' + slot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  };
+  document.querySelectorAll('[data-ad="banner"]').forEach(el => RTBG.fillAd(el));
+
+  // install as an app (Add to home screen)
+  let installEvt = null;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  if (ios) document.documentElement.classList.add('can-install');
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.documentElement.classList.add('can-install'); });
+  addEventListener('appinstalled', () => document.documentElement.classList.remove('can-install'));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.install-btn'); if (!b) return; e.preventDefault();
+    if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; document.documentElement.classList.remove('can-install'); }); }
+    else RTBG.modal('Add to home screen', 'iPhone: tap the Share button in Safari, then "Add to Home Screen". Android: open the browser menu (⋮) and tap "Install app" or "Add to Home screen".', [{ label: 'OK', primary: true }]);
+  });
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
   // currency: India sees INR, everyone else USD; the user can switch
   const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
   RTBG.currency = store.get('rtbg.cur', guess);

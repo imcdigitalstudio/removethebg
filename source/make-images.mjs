@@ -26,7 +26,23 @@ async function cutout(file, width) {
   const mask = (await sharp(mask8, { raw: { width: mw, height: mh, channels: 1 } }).resize(W, H, { fit: 'fill' }).extractChannel(0).raw().toBuffer());
   const rgba = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) { rgba[i * 4] = rgb[i * 3]; rgba[i * 4 + 1] = rgb[i * 3 + 1]; rgba[i * 4 + 2] = rgb[i * 3 + 2]; rgba[i * 4 + 3] = mask[i]; }
+  cleanEdges(rgba, W, H);
   return { rgb, rgba, W, H };
+}
+
+// same edge cleaning as the editor (app.js): no faint halo, no background colour on the edges
+function cleanEdges(d, W, H) {
+  const n = W * H, a = new Uint8Array(n);
+  for (let i = 0; i < n; i++) { const v = (d[i * 4 + 3] - 40) * 255 / 185; a[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+  const r = Math.max(2, Math.min(8, Math.round(Math.max(W, H) / 250))), st = r > 4 ? 2 : 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, av = a[i]; d[i * 4 + 3] = av;
+    if (av === 0 || av >= 250) continue;
+    let R = 0, G = 0, B = 0, c = 0;
+    for (let dy = -r; dy <= r; dy += st) { const yy = y + dy; if (yy < 0 || yy >= H) continue;
+      for (let dx = -r; dx <= r; dx += st) { const xx = x + dx; if (xx < 0 || xx >= W) continue; const j = yy * W + xx; if (a[j] >= 250) { const k = j * 4; R += d[k]; G += d[k + 1]; B += d[k + 2]; c++; } } }
+    if (c) { const k = i * 4; d[k] = R / c; d[k + 1] = G / c; d[k + 2] = B / c; }
+  }
 }
 
 async function make(key, src, wide) {
