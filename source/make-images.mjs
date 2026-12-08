@@ -71,3 +71,29 @@ await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#080
   .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
 console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
+
+// Favicon from the logo mark (blue corner over a checkerboard): PNG sizes, favicon.ico, and links in every page.
+{
+  const svg = fs.readFileSync('site/assets/img/favicon.svg');
+  const png = s => sharp(svg, { density: 72 * s / 64 * 4 }).resize(s, s).png().toBuffer();
+  fs.writeFileSync(dir + 'icon.png', await png(192));
+  fs.writeFileSync(dir + 'apple-touch-icon.png', await png(180));
+  fs.writeFileSync(dir + 'icon-512.png', await png(512));
+  // favicon.ico holding 16, 32 and 48 px PNG images
+  const imgs = await Promise.all([16, 32, 48].map(png));
+  const head = Buffer.alloc(6 + 16 * imgs.length); head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(imgs.length, 4);
+  let off = head.length;
+  imgs.forEach((b, i) => { const s = [16, 32, 48][i], e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(b.length, e + 8); head.writeUInt32LE(off, e + 12); off += b.length; });
+  fs.writeFileSync('site/favicon.ico', Buffer.concat([head, ...imgs]));
+  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#08090c', background_color: '#08090c', display: 'standalone', start_url: '/' }));
+  // new file contents need new addresses: browsers keep /assets/ files for a year
+  const v = (await import('crypto')).createHash('sha1').update(svg).digest('hex').slice(0, 8);
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+  let n = 0;
+  for (const f of walk('site').filter(f => f.endsWith('.html'))) {
+    const html = fs.readFileSync(f, 'utf8').replace(/<link rel="icon" href="([^"]*?)assets\/img\/icon\.png">/, (m, r) =>
+      `<link rel="icon" href="${r}assets/img/favicon.svg?v=${v}" type="image/svg+xml"><link rel="icon" href="${r}assets/img/icon.png?v=${v}" sizes="192x192"><link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png?v=${v}"><link rel="manifest" href="/site.webmanifest">`);
+    fs.writeFileSync(f, html); n++;
+  }
+  console.log('made favicon from the logo, linked in', n, 'pages');
+}
