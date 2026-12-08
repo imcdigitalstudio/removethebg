@@ -11,14 +11,20 @@ get site/assets/vendor/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three
 for f in ort.min.js ort-wasm-simd-threaded.wasm ort-wasm-simd-threaded.mjs; do
   get "site/assets/vendor/$f" "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f"
 done
-# U2-Net-p (Apache-2.0), identical to the model the site used before
-get site/assets/models/cutout.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx "$LIVE/assets/models/cutout.onnx"
-get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg"
+# The owner's background-removal model (4.6 MB), used unchanged. Same file as rembg's u2netp.onnx (Apache-2.0).
+MODEL_MD5="8e83ca70e441ab06c318d82300c84806"
+ok=""
+for u in "$LIVE/assets/models/cutout.onnx" https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx; do
+  if curl -fsSL --retry 2 "$u" -o site/assets/models/cutout.onnx && [ "$(md5sum site/assets/models/cutout.onnx | cut -d' ' -f1)" = "$MODEL_MD5" ]; then ok=1; echo "owner's model verified ($u)"; break; fi
+done
+[ -n "$ok" ] || { echo "error: could not get the owner's model with the right checksum"; exit 1; }
 get site/assets/img/icon.png "$LIVE/assets/img/icon.png" "$OLD/brand-icon.png"
 get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png"
-if get site/assets/img/hero-orig.webp "$LIVE/assets/img/hero-orig.webp" && get site/assets/img/hero-cut.webp "$LIVE/assets/img/hero-cut.webp" && get site/assets/img/og.jpg "$LIVE/assets/img/og.jpg"; then
-  echo "reused images from the live site"
-else
-  node source/make-images.mjs
-fi
+# Product photos (Unsplash License, free for commercial use; credits on the About page).
+U="https://images.unsplash.com"
+get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&fm=jpg" || true
+get site/assets/img/p-perfume.jpg "$U/photo-1594125311687-3b1b3eafa9f4?w=1600&q=85&fm=jpg" || true
+get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg" || true
+# Cut the product photos out with the owner's model: hero, editor sample, page images and og.jpg
+node source/make-images.mjs
 echo "build complete"

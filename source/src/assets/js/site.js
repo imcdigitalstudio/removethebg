@@ -1,11 +1,13 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Free + one Pro plan.
-  prices: {
-    USD: { symbol: '$', locale: 'en-US', month: 6.99, year: 62.99 },
-    INR: { symbol: '₹', locale: 'en-IN', month: 199, year: 1399 }
+  // Edit prices here. Same price in India and abroad (about ₹100 = $1). No subscription.
+  packs: {
+    p50:   { credits: 50,   months: 1,  INR: 499,  USD: 4.99 },
+    p500:  { credits: 500,  months: 6,  INR: 2999, USD: 29.99 },
+    p1000: { credits: 1000, months: 12, INR: 4999, USD: 49.99 }
   },
+  prices: { USD: { symbol: '$', locale: 'en-US' }, INR: { symbol: '₹', locale: 'en-IN' } },
   freeMaxPx: 1080,
   proMaxPx: 4000,
   freeBatch: 5,
@@ -18,10 +20,52 @@ RTBG.config = {
   };
   RTBG.store = store;
 
-  // plan (front-end preview: real plan comes from the account API once connected)
-  RTBG.isPro = () => store.get('rtbg.plan', 'free') === 'pro';
-  const paintPlan = () => document.documentElement.classList.toggle('is-pro', RTBG.isPro());
+  // credits: real balances live on the server (/api/*); this browser remembers its credit codes
+  // and a cached total so pages can show it straight away.
+  const api = (path, body) => fetch('/api/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) })
+    .then(r => r.json().catch(() => ({ error: 'Server error ' + r.status })));
+  RTBG.api = api;
+  const getCodes = () => { try { return JSON.parse(store.get('rtbg.codes', '[]')) || []; } catch (e) { return []; } };
+  const setCodes = list => store.set('rtbg.codes', JSON.stringify([...new Set(list)].slice(0, 20)));
+  RTBG.codes = getCodes;
+  RTBG.codeInfo = () => { try { return JSON.parse(store.get('rtbg.codeInfo', '[]')) || []; } catch (e) { return []; } };
+  RTBG.credits = () => Math.max(0, parseInt(store.get('rtbg.credits', '0'), 10) || 0);
+  RTBG.creditExpiry = () => { const live = RTBG.codeInfo().filter(c => c.left > 0); return live.length ? Math.min(...live.map(c => c.expires)) : 0; };
+  RTBG.isPro = () => RTBG.credits() > 0;
+  const paintPlan = () => {
+    const c = RTBG.credits();
+    document.documentElement.classList.toggle('is-pro', c > 0);
+    document.querySelectorAll('[data-credit-pill]').forEach(el => { el.textContent = c.toLocaleString() + (c === 1 ? ' credit' : ' credits'); });
+    document.dispatchEvent(new Event('rtbg:credits'));
+  };
+  RTBG.paintPlan = paintPlan;
+  RTBG.refreshCredits = async () => {
+    const codes = getCodes(); if (!codes.length) { store.set('rtbg.credits', '0'); store.set('rtbg.codeInfo', '[]'); paintPlan(); return []; }
+    const r = await api('balance', { codes });
+    if (r && Array.isArray(r.codes)) {
+      const info = r.codes.sort((a, b) => a.expires - b.expires);
+      store.set('rtbg.codeInfo', JSON.stringify(info)); store.set('rtbg.credits', String(r.left || 0));
+      setCodes(codes.filter(c => info.some(i => i.code === c)));
+      paintPlan(); return info;
+    }
+    return RTBG.codeInfo();
+  };
+  RTBG.addCode = async code => { setCodes([code, ...getCodes()]); const info = await RTBG.refreshCredits(); return info.find(i => i.code === code); };
+  // Uses `count` credits on the server, from the code that expires first. Returns { ok, used, error }.
+  RTBG.useCredit = async (count = 1) => {
+    let need = count, used = 0, error = '';
+    for (const c of RTBG.codeInfo().filter(c => c.left > 0)) {
+      if (!need) break;
+      const take = Math.min(need, c.left);
+      const r = await api('spend', { code: c.code, count: take });
+      const got = r.ok ? take : (r.used || 0);
+      used += got; need -= got; if (!r.ok) error = r.error || 'Could not use credits.';
+    }
+    await RTBG.refreshCredits();
+    return { ok: used === count, used, error: used === count ? '' : (error || 'Not enough credits.') };
+  };
   paintPlan();
+  if (getCodes().length) RTBG.refreshCredits().catch(() => {});
 
   // currency: India sees INR, everyone else USD; the user can switch
   const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
@@ -63,8 +107,8 @@ RTBG.config = {
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
   }
-  RTBG.upgrade = (why) => RTBG.modal('This is a Pro feature', (why ? why + ' ' : '') + 'Pro is ' + RTBG.money(RTBG.config.prices[RTBG.currency].month) + ' a month or ' + RTBG.money(RTBG.config.prices[RTBG.currency].year) + ' a year.', [
-    { label: 'See Pro', href: document.body.dataset.pricing, primary: true },
+  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 HD photos. No subscription.', [
+    { label: 'See credit packs', href: document.body.dataset.pricing, primary: true },
     { label: 'Not now' }
   ]);
 
@@ -78,34 +122,99 @@ RTBG.config = {
 
   // pricing widgets (pricing page + home)
   const paintPrices = () => {
-    const p = RTBG.config.prices[RTBG.currency];
-    const period = store.get('rtbg.period', 'year');
-    document.querySelectorAll('[data-price="pro"]').forEach(el => {
-      el.innerHTML = RTBG.money(period === 'year' ? p.year : p.month) + ' <small>/' + (period === 'year' ? 'year' : 'month') + '</small>';
+    const cur = RTBG.currency;
+    Object.entries(RTBG.config.packs).forEach(([id, pk]) => {
+      const per = pk[cur] / pk.credits;
+      document.querySelectorAll('[data-pack-price="' + id + '"]').forEach(el => { el.textContent = RTBG.money(pk[cur]); });
+      document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => {
+        el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
+      });
     });
-    document.querySelectorAll('[data-per="pro"]').forEach(el => {
-      el.textContent = period === 'year' ? 'About ' + RTBG.money(p.year / 12) + ' a month, billed yearly' : 'or ' + RTBG.money(p.year) + ' a year, save ' + Math.round((1 - p.year / (p.month * 12)) * 100) + '%';
-    });
-    document.querySelectorAll('[data-price-free]').forEach(el => { el.innerHTML = RTBG.money(0) + ' <small>forever</small>'; });
-    document.querySelectorAll('.period button').forEach(b => b.classList.toggle('on', b.dataset.period === period));
-    document.querySelectorAll('.cur').forEach(s => { s.value = RTBG.currency; });
-    document.querySelectorAll('[data-save]').forEach(el => { el.textContent = 'save ' + Math.round((1 - p.year / (p.month * 12)) * 100) + '%'; });
+    document.querySelectorAll('[data-price-free]').forEach(el => { el.textContent = RTBG.money(0); });
+    document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
-  document.querySelectorAll('.period button').forEach(b => b.addEventListener('click', () => { store.set('rtbg.period', b.dataset.period); paintPrices(); }));
   document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => { RTBG.currency = s.value; store.set('rtbg.cur', s.value); paintPrices(); }));
   paintPrices();
 
-  // checkout buttons (payments connect in the backend step)
-  document.querySelectorAll('[data-checkout]').forEach(b => b.addEventListener('click', e => {
-    e.preventDefault();
-    const period = store.get('rtbg.period', 'year');
-    RTBG.modal('Checkout is being connected', 'In the live site this opens secure checkout for Pro (' + (period === 'year' ? 'yearly' : 'monthly') + ', ' + RTBG.currency + '). For this preview you can switch Pro on to test the Pro features.', [
-      { label: 'Preview as Pro', primary: true, onClick: () => { store.set('rtbg.plan', 'pro'); paintPlan(); } },
-      { label: 'Close' }
+  // checkout: Razorpay window; the server sets the price, checks the payment and issues the credit code
+  const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not open Razorpay. Check your internet and try again.')); document.head.appendChild(sc); });
+  RTBG.showCode = (code, left, expires) => {
+    const until = expires ? new Date(expires).toLocaleDateString() : '';
+    const msg = 'My RemoveTheBG credit code: ' + code + ' (' + left + ' HD credits' + (until ? ', valid until ' + until : '') + '). Use it at https://removethebg.com/account/';
+    RTBG.modal('Payment successful ✅', 'Your credit code is ' + code + '. You have ' + left + ' HD credits' + (until ? ', valid until ' + until : '') + '. They are ready to use on this device. Save the code to use your credits on another phone or computer.', [
+      { label: 'Copy code', primary: true, onClick: () => { try { navigator.clipboard.writeText(code); } catch (e) {} } },
+      { label: 'Send to my WhatsApp', href: 'https://wa.me/?text=' + encodeURIComponent(msg) },
+      { label: 'Done' }
     ]);
-  }));
-  document.querySelectorAll('[data-plan-free]').forEach(b => b.addEventListener('click', () => { store.set('rtbg.plan', 'free'); paintPlan(); }));
+  };
+  RTBG.claimPayment = async paymentId => {
+    const r = await api('claim', { paymentId });
+    if (!r.ok) throw new Error(r.error || 'Could not confirm the payment.');
+    await RTBG.addCode(r.code);
+    return r;
+  };
+  RTBG.buy = async packId => {
+    const pk = RTBG.config.packs[packId] || (packId === 'ptest' ? { credits: 1 } : null); if (!pk) return;
+    const currency = packId === 'ptest' ? 'INR' : RTBG.currency;
+    try {
+      await loadRzp();
+      const o = await api('create-order', { pack: packId, currency });
+      if (!o.orderId) throw new Error(o.error || 'Could not start checkout.');
+      const rz = new Razorpay({
+        key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
+        name: 'Remove The BG', description: o.label + ' · HD downloads, valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#3b82ff' },
+        handler: async resp => {
+          RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
+          try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
+          catch (e) { RTBG.modal('Payment received, code pending', e.message + ' Your payment ID is ' + resp.razorpay_payment_id + '. Enter it on the Account page, or send it to us on WhatsApp ' + '+91 90042 50422 and we will add your credits.', [{ label: 'Open Account page', href: document.body.dataset.root + 'account/', primary: true }, { label: 'Close' }]); }
+        }
+      });
+      rz.on('payment.failed', resp => RTBG.modal('Payment failed', (resp.error && resp.error.description) || 'The payment did not go through. No money was taken. Please try again.', [{ label: 'OK', primary: true }]));
+      rz.open();
+    } catch (e) {
+      RTBG.modal('Checkout problem', e.message + ' If money was taken, contact us with your payment ID.', [{ label: 'OK', primary: true }]);
+    }
+  };
+  document.querySelectorAll('[data-checkout]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); RTBG.buy(b.dataset.checkout); }));
+  // owner's one-off Rs 1 live test: /pricing/?testpack
+  if (/[?&]testpack\b/.test(location.search) && document.querySelector('.plans')) {
+    const t = document.createElement('p'); t.className = 'center'; t.style.marginTop = '20px';
+    t.innerHTML = '<button class="btn btn-primary" type="button">Test payment: ₹1 for 1 credit</button>';
+    t.querySelector('button').addEventListener('click', () => RTBG.buy('ptest'));
+    document.querySelector('.plans').after(t);
+  }
+
+  // account page: credit codes on this device, add a code, recover a code from a payment ID
+  const acct = document.getElementById('crLeft');
+  if (acct) {
+    const card = acct.closest('.card');
+    const box = document.createElement('div');
+    box.innerHTML = '<div id="codeList" style="margin-top:18px;display:grid;gap:8px"></div>'
+      + '<form id="addCode" style="display:grid;gap:8px;margin-top:20px"><label class="lbl" for="codeIn">Have a credit code?</label><input type="text" id="codeIn" placeholder="RTBG-XXXX-XXXX" autocomplete="off" style="text-transform:uppercase"><button class="btn btn-ghost">Add code</button></form>'
+      + '<form id="payIn" style="display:grid;gap:8px;margin-top:16px"><label class="lbl" for="payId">Lost your code? Enter your Razorpay payment ID</label><input type="text" id="payId" placeholder="pay_XXXXXXXXXXXXXX" autocomplete="off"><button class="btn btn-ghost">Find my credits</button></form>';
+    card.appendChild(box);
+    const paint = () => {
+      const info = RTBG.codeInfo();
+      document.getElementById('crLeft').textContent = RTBG.credits();
+      const e = RTBG.creditExpiry(); document.getElementById('crExp').textContent = e ? new Date(e).toLocaleDateString() : '–';
+      document.getElementById('crSize').textContent = RTBG.credits() ? 'Up to 4000 px' : '1080 px';
+      document.getElementById('codeList').innerHTML = info.map(c => '<div class="tag" style="display:flex;justify-content:space-between;gap:10px"><b style="color:inherit">' + c.code + '</b><span>' + (c.expired ? 'expired' : c.left + ' left · until ' + new Date(c.expires).toLocaleDateString()) + '</span></div>').join('');
+    };
+    document.addEventListener('rtbg:credits', paint); paint();
+    RTBG.refreshCredits().catch(() => {});
+    document.getElementById('addCode').addEventListener('submit', async ev => {
+      ev.preventDefault(); const v = document.getElementById('codeIn').value.trim().toUpperCase();
+      const got = await RTBG.addCode(v);
+      RTBG.modal(got ? 'Code added' : 'Code not found', got ? v + ' has ' + got.left + ' credits.' : 'Check the code and try again.', [{ label: 'OK', primary: true }]);
+    });
+    document.getElementById('payIn').addEventListener('submit', async ev => {
+      ev.preventDefault();
+      try { const r = await RTBG.claimPayment(document.getElementById('payId').value.trim()); RTBG.showCode(r.code, r.left, r.expires); }
+      catch (e) { RTBG.modal('Not found', e.message, [{ label: 'OK', primary: true }]); }
+    });
+  }
 
   // forms in preview: handle locally
   document.querySelectorAll('form[data-preview]').forEach(f => f.addEventListener('submit', e => {
@@ -115,3 +224,5 @@ RTBG.config = {
 
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 }
+// Real results: tap to toggle the original on touch screens
+document.querySelectorAll('.result').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));

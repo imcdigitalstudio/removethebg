@@ -1,32 +1,99 @@
-// Makes hero-orig.webp, hero-cut.webp and og.jpg from the sample photo using the same cutout model as the site.
+// Makes the site's product images with the owner's model, run exactly as the editor runs it (320 x 320, unchanged):
+//   p-<key>-orig.webp / p-<key>-cut.webp for each product photo (Unsplash License, see PHOTOS below),
+//   hero-orig.webp / hero-cut.webp (the hero product), sample-product.jpg (the editor's "real photo" sample), og.jpg.
+// If no product photo could be downloaded, falls back to the old sample-dog.jpg.
 import sharp from 'sharp';
+import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-const src = sharp(dir + 'sample-dog.jpg').resize({ width: 1000 }).removeAlpha();
-const { data: rgb, info } = await src.clone().raw().toBuffer({ resolveWithObject: true });
-const W = info.width, H = info.height;
-await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 78 }).toFile(dir + 'hero-orig.webp');
-const N = 320;
-const small = await sharp(dir + 'sample-dog.jpg').resize(N, N, { fit: 'fill' }).removeAlpha().raw().toBuffer();
-const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], plane = N * N, t = new Float32Array(3 * plane);
-for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (small[i * 3 + k] / 255 - mean[k]) / std[k];
-const s = await ort.InferenceSession.create('site/assets/models/cutout.onnx');
-const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, N, N]) });
-const m = out[s.outputNames[0]].data;
-let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
-const mask8 = Buffer.alloc(plane); for (let i = 0; i < plane; i++) mask8[i] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255);
-const mk = await sharp(mask8, { raw: { width: N, height: N, channels: 1 } }).resize(W, H, { fit: 'fill' }).blur(0.8).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
-if (mk.info.channels !== 1 || info.channels !== 3) throw new Error('unexpected channels ' + mk.info.channels + '/' + info.channels);
-const mask = mk.data;
-const rgba = Buffer.alloc(W * H * 4);
-for (let i = 0; i < W * H; i++) { rgba[i * 4] = rgb[i * 3]; rgba[i * 4 + 1] = rgb[i * 3 + 1]; rgba[i * 4 + 2] = rgb[i * 3 + 2]; rgba[i * 4 + 3] = mask[i]; }
-const cut = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).webp({ quality: 82 }).toBuffer();
-await sharp(cut).toFile(dir + 'hero-cut.webp');
+export const PHOTOS = ['shoe', 'perfume'];
+const HERO = 'shoe', SAMPLE = 'perfume';
+
+const session = await ort.InferenceSession.create('site/assets/models/cutout.onnx');
+
+async function cutout(file, width) {
+  const base = sharp(file).rotate().resize({ width, withoutEnlargement: true }).removeAlpha();
+  const { data: rgb, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width, H = info.height;
+  const mw = 320, mh = 320;
+  const px = await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(mw, mh, { fit: 'fill' }).raw().toBuffer();
+  const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], plane = mw * mh, t = new Float32Array(3 * plane);
+  for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 3 + k] / 255 - mean[k]) / std[k];
+  const m = (await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, mh, mw]) }))[session.outputNames[0]].data;
+  let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
+  const mask8 = Buffer.alloc(mw * mh);
+  for (let i = 0; i < mw * mh; i++) mask8[i] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255);
+  const mask = (await sharp(mask8, { raw: { width: mw, height: mh, channels: 1 } }).resize(W, H, { fit: 'fill' }).extractChannel(0).raw().toBuffer());
+  const rgba = Buffer.alloc(W * H * 4);
+  for (let i = 0; i < W * H; i++) { rgba[i * 4] = rgb[i * 3]; rgba[i * 4 + 1] = rgb[i * 3 + 1]; rgba[i * 4 + 2] = rgb[i * 3 + 2]; rgba[i * 4 + 3] = mask[i]; }
+  return { rgb, rgba, W, H };
+}
+
+async function make(key, src, wide) {
+  let { rgb, rgba, W, H } = await cutout(src, 1000);
+  if (wide && Math.abs(W / H - 1.5) > .02) {
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    let cw = W, ch = Math.round(W / 1.5); if (ch > H) { ch = H; cw = Math.round(H * 1.5); }
+    const cx = Math.round(Math.min(W - cw, Math.max(0, (x0 + x1) / 2 - cw / 2))), cy = Math.round(Math.min(H - ch, Math.max(0, (y0 + y1) / 2 - ch / 2)));
+    const crop = (buf, c) => { const o = Buffer.alloc(cw * ch * c); for (let y = 0; y < ch; y++) buf.copy(o, y * cw * c, ((cy + y) * W + cx) * c, ((cy + y) * W + cx + cw) * c); return o; };
+    rgb = crop(rgb, 3); rgba = crop(rgba, 4); W = cw; H = ch;
+  }
+  await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 80 }).toFile(`${dir}p-${key}-orig.webp`);
+  // trim the transparent border so the product fills its frame
+  const cut = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
+  const trimmed = await sharp(cut).trim({ threshold: 1 }).extend({ top: 24, bottom: 24, left: 24, right: 24, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
+  await sharp(cut).webp({ quality: 84, alphaQuality: 90 }).toFile(`${dir}p-${key}-cut.webp`);
+  await sharp(trimmed).toFile(`${dir}p-${key}-trim.webp`);
+  return { W, H, cut };
+}
+
+const have = PHOTOS.filter(k => fs.existsSync(`${dir}p-${k}.jpg`));
+let hero;
+for (const k of have) { const r = await make(k, `${dir}p-${k}.jpg`, k === HERO); if (k === HERO) hero = r; console.log('made product images for', k); }
+if (have.includes(SAMPLE)) await sharp(`${dir}p-${SAMPLE}.jpg`).rotate().resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 86 }).toFile(dir + 'sample-product.jpg');
+else if (fs.existsSync(dir + 'sample-dog.jpg')) fs.copyFileSync(dir + 'sample-dog.jpg', dir + 'sample-product.jpg');
+
+if (!hero) { // no product photos: old behaviour with the dog sample
+  const k = have[0];
+  hero = k ? await make('hero', `${dir}p-${k}.jpg`, true) : await make('hero', dir + 'sample-dog.jpg', true);
+  fs.copyFileSync(`${dir}p-hero-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-hero-cut.webp`, dir + 'hero-cut.webp');
+} else {
+  fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
+}
+const { W, H, cut } = hero;
 const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#f3f4f7}.b{fill:#6aa2ff}.s{font:28px sans-serif;fill:#a3a8b5}</style>
 <text x="60" y="230" class="t">Product photos</text><text x="60" y="300" class="t">that sell, in</text><text x="60" y="370" class="t b">seconds.</text>
 <text x="60" y="450" class="s">Free background remover + 3D scenes</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
-const cutSmall = await sharp(cut).resize({ width: 560 }).png().toBuffer();
+const cutSmall = await sharp(cut).resize({ width: 560, height: 560, fit: 'inside' }).png().toBuffer();
+const cm = await sharp(cutSmall).metadata();
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#08090c' } })
-  .composite([{ input: cutSmall, left: 610, top: Math.round((630 - Math.round(560 * H / W)) / 2) }, { input: text, left: 0, top: 0 }])
+  .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
-console.log('made hero-orig.webp, hero-cut.webp, og.jpg');
+console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
+
+// Favicon from the logo mark (blue corner over a checkerboard): PNG sizes, favicon.ico, and links in every page.
+{
+  const svg = fs.readFileSync('site/assets/img/favicon.svg');
+  const png = s => sharp(svg, { density: 72 * s / 64 * 4 }).resize(s, s).png().toBuffer();
+  fs.writeFileSync(dir + 'icon.png', await png(192));
+  fs.writeFileSync(dir + 'apple-touch-icon.png', await png(180));
+  fs.writeFileSync(dir + 'icon-512.png', await png(512));
+  // favicon.ico holding 16, 32 and 48 px PNG images
+  const imgs = await Promise.all([16, 32, 48].map(png));
+  const head = Buffer.alloc(6 + 16 * imgs.length); head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(imgs.length, 4);
+  let off = head.length;
+  imgs.forEach((b, i) => { const s = [16, 32, 48][i], e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(b.length, e + 8); head.writeUInt32LE(off, e + 12); off += b.length; });
+  fs.writeFileSync('site/favicon.ico', Buffer.concat([head, ...imgs]));
+  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#08090c', background_color: '#08090c', display: 'standalone', start_url: '/' }));
+  // new file contents need new addresses: browsers keep /assets/ files for a year
+  const v = (await import('crypto')).createHash('sha1').update(svg).digest('hex').slice(0, 8);
+  const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
+  let n = 0;
+  for (const f of walk('site').filter(f => f.endsWith('.html'))) {
+    const html = fs.readFileSync(f, 'utf8').replace(/<link rel="icon" href="([^"]*?)assets\/img\/icon\.png">/, (m, r) =>
+      `<link rel="icon" href="${r}assets/img/favicon.svg?v=${v}" type="image/svg+xml"><link rel="icon" href="${r}assets/img/icon.png?v=${v}" sizes="192x192"><link rel="apple-touch-icon" href="${r}assets/img/apple-touch-icon.png?v=${v}"><link rel="manifest" href="/site.webmanifest">`);
+    fs.writeFileSync(f, html); n++;
+  }
+  console.log('made favicon from the logo, linked in', n, 'pages');
+}
