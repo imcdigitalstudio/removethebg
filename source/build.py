@@ -8,6 +8,8 @@ OUT, MODE = sys.argv[1], sys.argv[2]
 DOMAIN = 'https://removethebg.com'
 TODAY = '2026-12-08'
 BIZ = 'Remove The BG'
+OWNER = 'Ibrahim Mohamedali Chunawala'
+BIZ_FULL = f'{BIZ}, owned by {OWNER}, India'
 EMAIL = 'removethebg.com@gmail.com'
 PHONE = '+91 90042 50422'
 WA = 'https://wa.me/919004250422'
@@ -87,7 +89,7 @@ def header(path):
     </nav>
     <div class="head-right">
       <span class="plan-pill" data-credit-pill>0 credits</span>
-      <a class="btn btn-ghost btn-sm" href="{L(path, 'account/')}">Log in</a>
+      <a class="btn btn-ghost btn-sm" href="{L(path, 'account/')}">My credits</a>
       <a class="btn btn-primary btn-sm" href="{L(path, '#app')}">Start free</a>
       <button class="burger" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
@@ -108,7 +110,7 @@ def footer(path, scripts=''):
       <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, '#studio')}">Prompt Studio</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">Account</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
-    <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Photos are processed on your device</span></div>
+    <div class="copy"><span>© <span data-year>2026</span> {BIZ} · owned by {OWNER} · India</span><span>Photos are processed on your device</span></div>
   </div>
 </footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><h3 id="modalTitle"></h3><p></p><div class="modal-actions" style="display:flex;gap:10px;flex-wrap:wrap"></div></div></div>
@@ -153,7 +155,7 @@ def pricing_block(path, h='h2'):
     <a class="btn btn-ghost" href="{L(path, '#app')}">Start free</a>
   </div>{cards}
 </div>
-<p class="pay center reveal">Credit packs open soon. One-time payment, no auto-renew, same price everywhere. UPI and cards via Razorpay. Tax is added where the law requires it.</p>'''
+<p class="pay center reveal">One-time payment through Razorpay: UPI, cards or net banking. No auto-renew, no sign-up, same price everywhere.</p>'''
 
 FAQ_HOME = [
   ('Is it really free?', 'Yes. Background removal, Prompt Studio and standard downloads up to 1080 px are free with no watermark. Credit packs add HD downloads up to 4000 px and batches of 100.'),
@@ -374,9 +376,10 @@ document.querySelectorAll('a[href$="#studio"]').forEach(a=>a.addEventListener('c
 FAQ_PRICING = [
   ('What does Free include?', 'Background removal on your device, Prompt Studio scenes, standard downloads up to 1080 px with no watermark, and batches of 5 photos.'),
   ('What is a credit?', 'One credit is one HD download (up to 4000 px) or one HD Prompt Studio scene (2048 px). Removing backgrounds and trying scenes never uses credits; only the HD download does. Failed downloads do not use a credit.'),
-  ('Do credits expire?', 'Yes. 50 credits are valid for 1 month, 500 credits for 6 months and 1,000 credits for 12 months from the day you buy. The expiry date is shown at checkout and in your account.'),
+  ('Do credits expire?', 'Yes. 50 credits are valid for 1 month, 500 credits for 6 months and 1,000 credits for 12 months from the day you buy. The expiry date is shown after you pay and on the My credits page.'),
+  ('How do I use my credits on another phone?', 'After you pay you get a credit code like RTBG-7K2M-9XQ4. Your credits work right away on that device. To use them on another phone or computer, open My credits there and enter the code. Keep the code private: anyone with it can use your credits.'),
   ('Is this a subscription?', 'No. Each pack is a one-time payment and never renews on its own. Buy another pack when you need more.'),
-  ('Which payment methods do you take?', 'Credit packs open soon with secure Razorpay checkout: UPI, cards and net banking in India, and cards worldwide. Prices are the same in India and abroad; tax is added at checkout where the law requires it.'),
+  ('Which payment methods do you take?', 'Secure Razorpay checkout: UPI (Google Pay, PhonePe, Paytm and more), cards, net banking and wallets. Prices are the same in India and abroad.'),
   ('Is there a refund?', 'See the refund policy for unused credits and duplicate charges.'),
 ]
 def pricing():
@@ -398,7 +401,7 @@ def help_page():
     p = 'help/'
     groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Choose images. The background is removed on your device in a few seconds.'), ('How do I put my product on white?', 'In the Background tab pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add several photos together; each appears as a thumbnail you can adjust. Download all as one ZIP. Free batches hold 5 photos; with credits a batch holds 100.'), ('How do I see the original?', 'Press and hold "Hold to see original" above the image.')]),
               ('Prompt Studio', [('What can I type?', 'Tap a one-tap scene, or type in English, Hindi or Hinglish. Surfaces: marble, wood, concrete, granite, terrazzo, tiles, linen, velvet, sand, grass, brick, paper. Props: podium, hexagon, cube, steps, pillar, tray or thali, slab, arch. Light: studio, soft morning, bright daylight, golden sunset, candle glow, cool blue hour, dramatic, neon. Shadows: leaves, window, blinds, jaali. Decor: spheres, pebbles, flower petals, diyas, confetti, green leaves, little blocks. Camera: front, angle, low, top view. Plus colours and themes like Diwali, Holi, wedding, Eid, rakhi, pooja, jewellery, perfume, food and shoes.'), ('Can I type in Hindi?', 'Yes. Words like lal, gulabi, sunehra, makhmal, lakdi, diya, phool, shaadi and Diwali work, in Roman letters or Devanagari.'), ('What if I make a spelling mistake?', 'The studio corrects small mistakes, such as marbel to marble or diwli to Diwali, and shows what it understood. A word it still does not know is crossed out; the scene uses the rest, and you can fine-tune with the menus.'), ('Does it change my product?', 'No. Your real cutout is placed into the 3D scene. Only the surroundings are generated.')]),
-              ('Credits and billing', FAQ_PRICING[:5]),
+              ('Credits and billing', FAQ_PRICING[:6]),
               ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('Do you use cookies or tracking?', 'No tracking or advertising cookies are used today. If we add ads or usage statistics later, we will ask you first and update the privacy policy.')])]
     inner = ''.join(f'<h2 class="reveal" style="font-size:26px;margin-top:28px">{esc(g)}</h2>' + faq(items) for g, items in groups)
     inner += f'<p class="center reveal" style="margin-top:40px">Still stuck? <a class="inline-link" href="{L(p, "contact/")}">Contact support</a>.</p>'
@@ -407,14 +410,13 @@ def help_page():
 def account_page():
     p = 'account/'
     inner = f'''<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr));margin-top:0">
-  <div class="card glass"><h3>Sign in</h3><p>Accounts open together with credit packs, very soon. You will sign in with your email, and your credits will stay with your account on every device.</p><p style="margin-top:14px">Until then the editor and Prompt Studio are free to use without an account.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="margin-top:18px">Open the editor</a></div>
+  <div class="card glass"><h3>How credits work</h3><p>No sign-up needed. When you buy a credit pack you get a credit code like <b>RTBG-7K2M-9XQ4</b>. Your credits work right away on the device you paid on.</p><p style="margin-top:14px">To use them on another phone or computer, open this page there and add your code. Lost the code? Enter the Razorpay payment ID from your payment SMS or email and we will find it.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><a class="btn btn-primary" href="{L(p, 'pricing/')}">Buy credits</a><a class="btn btn-ghost" href="{L(p, '#app')}">Open the editor</a></div></div>
   <div class="card glass"><h3>Your credits</h3>
     <dl class="kv"><dt>Credits</dt><dd id="crLeft">0</dd><dt>Valid until</dt><dd id="crExp">–</dd><dt>Download size</dt><dd id="crSize">1080 px</dd></dl>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-primary" href="{L(p, 'pricing/')}">Buy credits</a></div>
-    <p class="note" style="margin-top:14px">Receipts and credit history will appear here after sign-in.</p></div>
+  </div>
 </div>'''
     js = '''<script>{const c=RTBG.credits(),e=RTBG.creditExpiry();document.getElementById('crLeft').textContent=c;document.getElementById('crExp').textContent=c&&e?new Date(e).toLocaleDateString():'–';document.getElementById('crSize').textContent=c?'Up to 4000 px':'1080 px';}</script>'''
-    return simple(p, 'Account', 'Accounts and credit packs open soon.', inner, 'Account | RemoveTheBG', 'Sign in to RemoveTheBG to see your credits and receipts.', js, noindex=True)
+    return simple(p, 'My credits', 'Your HD credits and credit codes on this device.', inner, 'My Credits | RemoveTheBG', 'See your RemoveTheBG credits, add a credit code, or find your credits from a payment ID.', js, noindex=True)
 
 def contact_page():
     p = 'contact/'
@@ -423,7 +425,7 @@ def contact_page():
   <div class="card glass"><h3>WhatsApp</h3><p>Quick questions, in English or Hindi.</p><a class="btn btn-primary" href="{WA}" rel="noopener" style="margin-top:18px">{PHONE}</a></div>
 </div>
 <div class="prose reveal" style="margin-top:32px"><p>We usually reply within one working day. Please don't send card numbers, UPI PINs or private photos. For a payment issue, include the email you used and the Razorpay payment ID.</p>
-<p>{BIZ} · removethebg.com · India</p>
+<p>{BIZ_FULL} · removethebg.com</p>
 <p>Most answers are in the <a href="{L(p, 'help/')}">help center</a>.</p></div>'''
     return simple(p, 'Contact', 'Email or WhatsApp us. We usually reply within one working day.', inner, 'Contact Support | RemoveTheBG', 'Contact RemoveTheBG by email or WhatsApp about the editor, Prompt Studio, credits or privacy.')
 
@@ -438,32 +440,32 @@ def about_page():
 
 EFFECTIVE = '8 December 2026'
 LEGAL = {
-'privacy': ('Privacy policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy explains what {BIZ} (removethebg.com, India) collects when you use the website.</p>
+'privacy': ('Privacy policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy explains what {BIZ_FULL} (removethebg.com) collects when you use the website.</p>
 <h2>Your photos</h2><p>Background removal and Prompt Studio run inside your own browser. Your photos are not uploaded to our servers, and we never see them. They stay in your browser's memory and are cleared when you close the page.</p>
-<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>Credits on this device.</strong> Your credit balance and currency choice are saved in your browser's local storage on your device.</li></ul>
-<h2>Accounts and payments</h2><p>When accounts and credit packs open, we will store your email address, credit balance and purchase history. Payments will be processed by Razorpay; we receive the payment ID, amount and status, never your card, UPI or bank details. This policy will be updated before those features go live.</p>
+<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>On your device.</strong> Your credit codes, credit balance and currency choice are saved in your browser's local storage.</li></ul>
+<h2>Payments and credits</h2><p>Payments are processed by Razorpay. We receive the payment ID, amount, status, and the email address and phone number you give Razorpay, and use them to deliver your credits and to help you with any problem. We never receive your card, UPI or bank details. We store each credit code with its balance, expiry date and the payment it came from. Your browser also saves your credit codes so your credits work on that device.</p>
 <h2>Cookies, ads and analytics</h2><p>We do not use advertising or tracking cookies today. If we add ads or usage statistics later, we will ask for your consent first and update this policy.</p>
 <h2>Sharing</h2><p>We do not sell your personal data. We share it only with the service providers above, to run the website, or when the law requires it.</p>
-<h2>Retention and your rights</h2><p>We keep messages and, later, payment records only as long as needed to help you and to meet legal and tax requirements. You can ask us to see, correct or delete your personal data by writing to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
+<h2>Retention and your rights</h2><p>We keep messages and payment records only as long as needed to help you and to meet legal and tax requirements. You can ask us to see, correct or delete your personal data by writing to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>Children</h2><p>The service is not intended for children under 18 without a parent or guardian.</p>
-<h2>Grievances and contact</h2><p>For any privacy question or complaint, contact {BIZ} at <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp {PHONE}. We aim to respond within 7 days.</p>
+<h2>Grievances and contact</h2><p>For any privacy question or complaint, contact {OWNER} ({BIZ}) at <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp {PHONE}. We aim to respond within 7 days.</p>
 <h2>Changes</h2><p>We will post any changes on this page with a new effective date.</p>'''),
-'terms': ('Terms of service', f'''<p><strong>Effective {EFFECTIVE}.</strong> These terms apply to your use of removethebg.com, run by {BIZ}, India. By using the website you agree to them.</p>
+'terms': ('Terms of service', f'''<p><strong>Effective {EFFECTIVE}.</strong> These terms apply to your use of removethebg.com, run by {BIZ_FULL}. By using the website you agree to them.</p>
 <h2>Using the service</h2><p>You may use the editor and Prompt Studio for images you own or have permission to use, for lawful purposes. You are responsible for your images and for checking results before you publish them. Results depend on the photo, and we do not promise a perfect cutout every time. Do not use the service to break the law, infringe anyone's rights, or disrupt the website.</p>
 <h2>Free use</h2><p>Background removal, Prompt Studio and standard downloads up to 1080 px are free, with no watermark. We may change free limits in future and will show them on the pricing page.</p>
-<h2>Credits</h2><p>One credit gives one HD download: an editor image up to 4000 px or a Prompt Studio scene at 2048 px. Failed downloads do not use a credit, and packing images you have already downloaded into a ZIP does not use extra credits.</p>
-<h2>Credit packs, prices and expiry</h2><p>Credit packs are one-time purchases at the same price worldwide: 50 credits for ₹499 or US$4.99, valid 1 month; 500 credits for ₹2,999 or US$29.99, valid 6 months; 1,000 credits for ₹4,999 or US$49.99, valid 12 months. Validity starts on the date of purchase and is shown at checkout. Unused credits expire at the end of that period. Taxes are added where the law requires. Packs do not renew automatically.</p>
+<h2>Credits</h2><p>Credits are linked to a credit code that you receive after paying. Keep it private: anyone who has the code can use its credits. One credit gives one HD download: an editor image up to 4000 px or a Prompt Studio scene at 2048 px. Failed downloads do not use a credit, and packing images you have already downloaded into a ZIP does not use extra credits.</p>
+<h2>Credit packs, prices and expiry</h2><p>Credit packs are one-time purchases at the same price worldwide: 50 credits for ₹499 or US$4.99, valid 1 month; 500 credits for ₹2,999 or US$29.99, valid 6 months; 1,000 credits for ₹4,999 or US$49.99, valid 12 months. Validity starts on the date of purchase and is shown at checkout. Unused credits expire at the end of that period. Packs do not renew automatically.</p>
 <h2>Your content</h2><p>Your images remain yours. Because they are processed on your device, we do not receive, store or claim any rights to them.</p>
 <h2>Availability and liability</h2><p>We work to keep the site running but it may sometimes change or be unavailable. To the extent the law allows, our total liability to you is limited to the amount you paid us in the 12 months before the claim. Nothing in these terms removes rights you have under Indian consumer law.</p>
 <h2>Law</h2><p>These terms are governed by the laws of India.</p>
 <h2>Contact</h2><p><a href="mailto:{EMAIL}">{EMAIL}</a> · WhatsApp {PHONE}</p>'''),
-'refunds': ('Refund and cancellation policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy applies to credit packs bought on removethebg.com from {BIZ}, India.</p>
+'refunds': ('Refund and cancellation policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy applies to credit packs bought on removethebg.com from {BIZ_FULL}.</p>
 <h2>Try before you buy</h2><p>You can remove backgrounds, build Prompt Studio scenes and download standard-size images for free, so please check that the results suit your photos before buying credits.</p>
 <h2>Refunds</h2><ul><li><strong>Charged but no credits:</strong> if your payment succeeded but credits were not added, write to us within 7 days and we will add the credits or refund you in full.</li><li><strong>Duplicate payment:</strong> refunded in full.</li><li><strong>Unused pack:</strong> if you have not used any credits from a pack, you can ask for a full refund within 7 days of purchase.</li><li><strong>Used credits:</strong> credits that have been used for downloads are not refundable.</li><li><strong>Expired credits:</strong> credits that expire unused are not refundable.</li></ul>
 <h2>Cancellation</h2><p>Credit packs are one-time payments, not subscriptions, so there is nothing to cancel and you are never charged again automatically.</p>
-<h2>How to ask for a refund</h2><p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp {PHONE} with the email you used and your Razorpay payment ID. Please do not send card numbers or UPI PINs. Approved refunds go back to the original payment method, usually within 5 to 7 working days, depending on your bank.</p>'''),
-'delivery': ('Delivery policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> {BIZ} sells digital credits only. Nothing is shipped.</p>
-<h2>How credits are delivered</h2><p>After a successful payment, credits are added to your account instantly and can be used right away for HD downloads on removethebg.com. You will also get a payment receipt by email.</p>
+<h2>How to ask for a refund</h2><p>Email <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp {PHONE} with your Razorpay payment ID (it is in the payment SMS or email from Razorpay). Please do not send card numbers or UPI PINs. Approved refunds go back to the original payment method, usually within 5 to 7 working days, depending on your bank.</p>'''),
+'delivery': ('Delivery policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> {BIZ_FULL} sells digital credits only. Nothing is shipped.</p>
+<h2>How credits are delivered</h2><p>Right after a successful payment, your credit code is shown on screen and your credits are ready to use for HD downloads on that device. You can copy the code or send it to your own WhatsApp, and add it on the My credits page of any other device. Razorpay also sends you a payment receipt.</p>
 <h2>If credits don't arrive</h2><p>If your credits do not appear within 30 minutes of a successful payment, contact us at <a href="mailto:{EMAIL}">{EMAIL}</a> or WhatsApp {PHONE} with your payment ID and we will fix it, or refund you as described in the <a href="/refunds/">refund policy</a>.</p>'''),
 }
 
