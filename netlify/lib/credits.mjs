@@ -15,8 +15,6 @@ export const PACKS = {
   p50: { credits: 50, months: 1, INR: 49900, USD: 499, label: "50 credits" },
   p500: { credits: 500, months: 6, INR: 299900, USD: 2999, label: "500 credits" },
   p1000: { credits: 1000, months: 12, INR: 499900, USD: 4999, label: "1,000 credits" },
-  // Owner's one-off live test: Rs 1 for 1 credit. Remove after the first real payment works.
-  ptest: { credits: 1, months: 1, INR: 100, label: "Test pack", until: "2026-12-20" },
 };
 
 export const store = () => getStore({ name: "credits", consistency: "strong" });

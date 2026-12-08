@@ -155,8 +155,8 @@ RTBG.config = {
     return r;
   };
   RTBG.buy = async packId => {
-    const pk = RTBG.config.packs[packId] || (packId === 'ptest' ? { credits: 1 } : null); if (!pk) return;
-    const currency = packId === 'ptest' ? 'INR' : RTBG.currency;
+    const pk = RTBG.config.packs[packId]; if (!pk) return;
+    const currency = RTBG.currency;
     try {
       await loadRzp();
       const o = await api('create-order', { pack: packId, currency });
@@ -168,7 +168,7 @@ RTBG.config = {
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
-          catch (e) { RTBG.modal('Payment received, code pending', e.message + ' Your payment ID is ' + resp.razorpay_payment_id + '. Enter it on the Account page, or send it to us on WhatsApp ' + '+91 90042 50422 and we will add your credits.', [{ label: 'Open Account page', href: document.body.dataset.root + 'account/', primary: true }, { label: 'Close' }]); }
+          catch (e) { RTBG.modal('Payment received, code pending', e.message + ' Your payment ID is ' + resp.razorpay_payment_id + '. Enter it on the My credits page, or send it to us on WhatsApp ' + '+91 90042 50422 and we will add your credits.', [{ label: 'Open My credits', href: document.body.dataset.root + 'account/', primary: true }, { label: 'Close' }]); }
         }
       });
       rz.on('payment.failed', resp => RTBG.modal('Payment failed', (resp.error && resp.error.description) || 'The payment did not go through. No money was taken. Please try again.', [{ label: 'OK', primary: true }]));
@@ -178,14 +178,6 @@ RTBG.config = {
     }
   };
   document.querySelectorAll('[data-checkout]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); RTBG.buy(b.dataset.checkout); }));
-  // owner's one-off Rs 1 live test: /pricing/?testpack
-  if (/[?&]testpack\b/.test(location.search) && document.querySelector('.plans')) {
-    const t = document.createElement('p'); t.className = 'center'; t.style.marginTop = '20px';
-    t.innerHTML = '<button class="btn btn-primary" type="button">Test payment: ₹1 for 1 credit</button>';
-    t.querySelector('button').addEventListener('click', () => RTBG.buy('ptest'));
-    document.querySelector('.plans').after(t);
-  }
-
   // account page: credit codes on this device, add a code, recover a code from a payment ID
   const acct = document.getElementById('crLeft');
   if (acct) {
@@ -207,7 +199,7 @@ RTBG.config = {
     document.getElementById('addCode').addEventListener('submit', async ev => {
       ev.preventDefault(); const v = document.getElementById('codeIn').value.trim().toUpperCase();
       const got = await RTBG.addCode(v);
-      RTBG.modal(got ? 'Code added' : 'Code not found', got ? v + ' has ' + got.left + ' credits.' : 'Check the code and try again.', [{ label: 'OK', primary: true }]);
+      RTBG.modal(got ? 'Code added' : 'Code not found', got ? v + ' has ' + got.left + (got.left === 1 ? ' credit.' : ' credits.') : 'Check the code and try again.', [{ label: 'OK', primary: true }]);
     });
     document.getElementById('payIn').addEventListener('submit', async ev => {
       ev.preventDefault();
