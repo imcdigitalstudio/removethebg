@@ -117,7 +117,7 @@
     const imgs = [...files].filter(f => f.type.startsWith('image/'));
     if (!imgs.length) return say('Choose a JPG, PNG or WebP image.');
     const limit = RTBG.isPro() ? cfg.proBatch : cfg.freeBatch;
-    if (imgs.length > limit) RTBG.upgrade(`Free batches hold ${cfg.freeBatch} photos; you added ${imgs.length}. The first ${limit} will be processed.`);
+    if (imgs.length > limit) RTBG.upgrade(`Free batches hold ${cfg.freeBatch} photos; you added ${imgs.length}. The first ${limit} will be processed. With credits a batch holds ${cfg.proBatch}.`);
     const batch = imgs.slice(0, limit).map(f => addItem({ name: f.name.replace(/\.[^.]+$/, ''), file: f }));
     $('empty').classList.add('hidden');
     for (const [n, it] of batch.entries()) {
@@ -202,11 +202,11 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     $('understood').innerHTML = out.hits.map(([k, v]) => `<span class="tag"><b>${esc(k)}</b>${esc(v)}</span>`).join('') + out.miss.map(w => `<span class="tag miss" title="Not in the studio vocabulary yet">${esc(w)}</span>`).join('');
     syncStudio(); pushStudio();
-    say(out.miss.length ? `Scene ready · ${out.miss.length} word(s) not understood` : 'Scene ready');
+    say(out.fixed.length ? `Scene ready · fixed spelling: ${out.fixed.map(([o, w]) => o + ' → ' + w).join(', ')}` : out.miss.length ? `Scene ready · ${out.miss.length} word(s) not understood` : 'Scene ready');
   }
   $('promptGo').addEventListener('click', applyPrompt);
   $('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); applyPrompt(); } });
-  $('examples').addEventListener('click', e => { if (e.target.classList.contains('ex')) { $('prompt').value = e.target.textContent; applyPrompt(); } });
+  $('examples').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (!c) return; document.querySelectorAll('#examples .on').forEach(x => x.classList.remove('on')); c.classList.add('on'); $('prompt').value = c.dataset.p; applyPrompt(); });
   [['sSurface', 'surface'], ['sProp', 'prop'], ['sLight', 'light'], ['sGobo', 'gobo'], ['sCam', 'cam'], ['sDecor', 'decor']].forEach(([id, k]) => $(id).addEventListener('change', e => { Studio.set(k, e.target.value); syncStudio(); }));
   $('sBack').addEventListener('input', e => Studio.set('back', e.target.value));
   $('sMain').addEventListener('input', e => Studio.set('main', e.target.value));
@@ -225,7 +225,7 @@
 
   /* ---------- export ---------- */
   document.querySelectorAll('input[name=quality]').forEach(r => r.addEventListener('change', e => {
-    if (e.target.value === 'full' && !RTBG.isPro()) { e.target.checked = false; document.querySelector('input[name=quality][value=std]').checked = true; RTBG.upgrade('Full resolution up to ' + cfg.proMaxPx + ' px is part of Pro.'); return; }
+    if (e.target.value === 'full' && !RTBG.isPro()) { e.target.checked = false; document.querySelector('input[name=quality][value=std]').checked = true; RTBG.upgrade('HD up to ' + cfg.proMaxPx + ' px uses 1 credit per photo.'); return; }
     state.quality = e.target.value;
   }));
   $('format').addEventListener('change', e => { state.format = e.target.value; });
@@ -238,16 +238,29 @@
   });
   $('dlBtn').addEventListener('click', async () => {
     const it = current(); if (!it || !it.trimmed) return say('Add a photo first.');
-    if (state.mode === 'studio') { const b = await Studio.toBlob(RTBG.isPro() && state.quality === 'full' ? 2048 : cfg.freeMaxPx); save(b, it.name + '-scene.png'); }
-    else { const size = Math.min(exportSize(), Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5)); save(await blobOf(it, Math.round(size)), it.name + '-removethebg.' + state.format); }
-    say('Saved');
+    const hd = state.quality === 'full' && RTBG.isPro();
+    let b, name;
+    if (state.mode === 'studio') { b = await Studio.toBlob(hd ? 2048 : cfg.freeMaxPx); name = it.name + '-scene.png'; }
+    else { const size = Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5)); b = await blobOf(it, Math.round(size)); name = it.name + '-removethebg.' + state.format; }
+    if (!b) return say('Download failed, no credit used.');
+    if (hd) RTBG.useCredit();
+    save(b, name);
+    say(hd ? 'Saved in HD · ' + RTBG.credits() + ' credits left' : 'Saved');
   });
   $('zipBtn').addEventListener('click', async () => {
     say('Packing ZIP…', true);
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
     const zip = new JSZip();
-    for (const it of state.items.filter(i => i.trimmed)) zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(exportSize(), Math.max(it.cut.width, it.cut.height))));
-    save(await zip.generateAsync({ type: 'blob' }), 'removethebg-batch.zip'); say('ZIP saved');
+    const ready = state.items.filter(i => i.trimmed);
+    let hdLeft = state.quality === 'full' ? RTBG.credits() : 0, used = 0;
+    for (const it of ready) {
+      const hd = hdLeft > 0; if (hd) { hdLeft--; used++; }
+      zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height))));
+    }
+    const blob = await zip.generateAsync({ type: 'blob' });
+    for (let i = 0; i < used; i++) RTBG.useCredit();
+    save(blob, 'removethebg-batch.zip');
+    say(used ? 'ZIP saved · ' + used + ' in HD · ' + RTBG.credits() + ' credits left' : 'ZIP saved');
   });
 
   /* ---------- inputs ---------- */
