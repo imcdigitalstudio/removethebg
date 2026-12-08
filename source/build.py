@@ -13,6 +13,7 @@ BIZ_FULL = f'{BIZ}, owned by {OWNER}, India'
 EMAIL = 'removethebg.com@gmail.com'
 PHONE = '+91 90042 50422'
 WA = 'https://wa.me/919004250422'
+ADS_CLIENT = 'ca-pub-5868009323790590'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
 
@@ -71,6 +72,8 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <link rel="icon" href="{r}assets/img/icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter-tight@5.1.0/index.css">
 <link rel="stylesheet" href="{r}assets/css/site.css">
+<script>try{{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}}catch(e){{}}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}" crossorigin="anonymous"></script>
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0])}</script>
 </head>
 '''
@@ -402,7 +405,7 @@ def help_page():
     groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Choose images. The background is removed on your device in a few seconds.'), ('How do I put my product on white?', 'In the Background tab pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add several photos together; each appears as a thumbnail you can adjust. Download all as one ZIP. Free batches hold 5 photos; with credits a batch holds 100.'), ('How do I see the original?', 'Press and hold "Hold to see original" above the image.')]),
               ('Prompt Studio', [('What can I type?', 'Tap a one-tap scene, or type in English, Hindi or Hinglish. Surfaces: marble, wood, concrete, granite, terrazzo, tiles, linen, velvet, sand, grass, brick, paper. Props: podium, hexagon, cube, steps, pillar, tray or thali, slab, arch. Light: studio, soft morning, bright daylight, golden sunset, candle glow, cool blue hour, dramatic, neon. Shadows: leaves, window, blinds, jaali. Decor: spheres, pebbles, flower petals, diyas, confetti, green leaves, little blocks. Camera: front, angle, low, top view. Plus colours and themes like Diwali, Holi, wedding, Eid, rakhi, pooja, jewellery, perfume, food and shoes.'), ('Can I type in Hindi?', 'Yes. Words like lal, gulabi, sunehra, makhmal, lakdi, diya, phool, shaadi and Diwali work, in Roman letters or Devanagari.'), ('What if I make a spelling mistake?', 'The studio corrects small mistakes, such as marbel to marble or diwli to Diwali, and shows what it understood. A word it still does not know is crossed out; the scene uses the rest, and you can fine-tune with the menus.'), ('Does it change my product?', 'No. Your real cutout is placed into the 3D scene. Only the surroundings are generated.')]),
               ('Credits and billing', FAQ_PRICING[:6]),
-              ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('Do you use cookies or tracking?', 'No tracking or advertising cookies are used today. If we add ads or usage statistics later, we will ask you first and update the privacy policy.')])]
+              ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('Do you show ads or use cookies?', 'Free pages show Google ads, which may use cookies. People with credits see no ads. We do not track you ourselves. The privacy policy explains how to turn off personalised ads.')])]
     inner = ''.join(f'<h2 class="reveal" style="font-size:26px;margin-top:28px">{esc(g)}</h2>' + faq(items) for g, items in groups)
     inner += f'<p class="center reveal" style="margin-top:40px">Still stuck? <a class="inline-link" href="{L(p, "contact/")}">Contact support</a>.</p>'
     return simple(p, 'Help center', 'Answers about the editor, Prompt Studio, plans and privacy.', inner, 'Help Center | RemoveTheBG', 'How to remove backgrounds, use Prompt Studio, manage your plan and keep photos private with RemoveTheBG.')
@@ -444,7 +447,7 @@ LEGAL = {
 <h2>Your photos</h2><p>Background removal and Prompt Studio run inside your own browser. Your photos are not uploaded to our servers, and we never see them. They stay in your browser's memory and are cleared when you close the page.</p>
 <h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>On your device.</strong> Your credit codes, credit balance and currency choice are saved in your browser's local storage.</li></ul>
 <h2>Payments and credits</h2><p>Payments are processed by Razorpay. We receive the payment ID, amount, status, and the email address and phone number you give Razorpay, and use them to deliver your credits and to help you with any problem. We never receive your card, UPI or bank details. We store each credit code with its balance, expiry date and the payment it came from. Your browser also saves your credit codes so your credits work on that device.</p>
-<h2>Cookies, ads and analytics</h2><p>We do not use advertising or tracking cookies today. If we add ads or usage statistics later, we will ask for your consent first and update this policy.</p>
+<h2>Cookies and ads</h2><p>Free pages show ads from Google AdSense. People with credits do not see ads. Google and its partners may use cookies and similar technology to show ads based on your visits to this and other websites. You can turn off personalised ads at <a href=\"https://adssettings.google.com\">Google Ad Settings</a>, and read how Google uses this data at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. We do not use analytics or tracking cookies of our own.</p>
 <h2>Sharing</h2><p>We do not sell your personal data. We share it only with the service providers above, to run the website, or when the law requires it.</p>
 <h2>Retention and your rights</h2><p>We keep messages and payment records only as long as needed to help you and to meet legal and tax requirements. You can ask us to see, correct or delete your personal data by writing to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>Children</h2><p>The service is not intended for children under 18 without a parent or guardian.</p>
@@ -520,5 +523,6 @@ pages = ['', 'pricing/', 'help/', 'about/', 'contact/', 'privacy/', 'terms/', 'r
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/api.html  /contact/  301\n')
+open(OUT + '/ads.txt', 'w').write('google.com, ' + ADS_CLIENT.replace('ca-', '') + ', DIRECT, f08c47fec0942fa0\n')
 open(OUT + '/_headers', 'w').write('/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/models/*\n  Content-Type: application/octet-stream\n/*.wasm\n  Content-Type: application/wasm\n')
 print('built', MODE, OUT)
