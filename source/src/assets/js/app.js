@@ -41,7 +41,7 @@
     mg.putImageData(mi, 0, 0);
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
     const W = Math.round(iw * sc), H = Math.round(ih * sc), cut = document.createElement('canvas'); cut.width = W; cut.height = H;
-    const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H);
+    const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H); cg.globalCompositeOperation = 'source-over';
     const id = cg.getImageData(0, 0, W, H); cleanEdges(id.data, W, H); cg.putImageData(id, 0, 0);
     RTBG.track && RTBG.track('remove');
     return cut;
@@ -170,7 +170,7 @@
   function dab(it, cx, cy, rad) {
     const g = it.cut.getContext('2d'); g.save(); g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2);
     if (brush === 'erase') { g.globalCompositeOperation = 'destination-out'; g.fill(); }
-    else if (it.img && it.img !== it.cut) { g.clip(); g.clearRect(cx - rad - 1, cy - rad - 1, rad * 2 + 2, rad * 2 + 2); g.drawImage(it.img, 0, 0, it.cut.width, it.cut.height); }
+    else if (it.img && it.img !== it.cut) { g.globalCompositeOperation = 'source-over'; g.clip(); g.clearRect(cx - rad - 1, cy - rad - 1, rad * 2 + 2, rad * 2 + 2); g.drawImage(it.img, 0, 0, it.cut.width, it.cut.height); }
     g.restore();
   }
   function brushTo(e) {
