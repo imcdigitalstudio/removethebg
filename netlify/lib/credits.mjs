@@ -123,3 +123,10 @@ export async function claim(paymentId) {
   }
   return { ok: true, code, ...(await balance(code)) };
 }
+
+// Gives back the most recent credit use (when the server could not finish the job).
+export async function refund(code) {
+  const s = store();
+  const n = await used(code);
+  if (n > 0) await s.delete(`spend/${code}/${String(n).padStart(5, "0")}`);
+}
