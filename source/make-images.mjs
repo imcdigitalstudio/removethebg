@@ -1,4 +1,4 @@
-// Makes the site's product images with the same v3 cutout model the editor uses:
+// Makes the site's product images with the owner's model, run exactly as the editor runs it (320 x 320, unchanged):
 //   p-<key>-orig.webp / p-<key>-cut.webp for each product photo (Unsplash License, see PHOTOS below),
 //   hero-orig.webp / hero-cut.webp (the hero product), sample-product.jpg (the editor's "real photo" sample), og.jpg.
 // If no product photo could be downloaded, falls back to the old sample-dog.jpg.
@@ -9,27 +9,20 @@ const dir = 'site/assets/img/';
 export const PHOTOS = ['shoe', 'perfume'];
 const HERO = 'shoe', SAMPLE = 'perfume';
 
-const session = await ort.InferenceSession.create(fs.existsSync('site/assets/models/cutout-v3.onnx') ? 'site/assets/models/cutout-v3.onnx' : 'site/assets/models/cutout.onnx');
+const session = await ort.InferenceSession.create('site/assets/models/cutout.onnx');
 
 async function cutout(file, width) {
   const base = sharp(file).rotate().resize({ width, withoutEnlargement: true }).removeAlpha();
   const { data: rgb, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
-  // model input: photo shape kept, 320 px long side, sides multiples of 32 (falls back to 320 x 320)
-  const r32 = v => Math.max(32, Math.round(v * 320 / Math.max(W, H) / 32) * 32);
-  let mw = r32(W), mh = r32(H), m;
-  const run = async (w, h) => {
-    const px = await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(w, h, { fit: 'fill' }).raw().toBuffer();
-    let mx = 1; for (const v of px) if (v > mx) mx = v;
-    const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], plane = w * h, t = new Float32Array(3 * plane);
-    for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 3 + k] / mx - mean[k]) / std[k];
-    const out = await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, h, w]) });
-    return out[session.outputNames[0]].data;
-  };
-  try { m = await run(mw, mh); } catch (e) { mw = mh = 320; m = await run(mw, mh); }
+  const mw = 320, mh = 320;
+  const px = await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(mw, mh, { fit: 'fill' }).raw().toBuffer();
+  const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], plane = mw * mh, t = new Float32Array(3 * plane);
+  for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 3 + k] / 255 - mean[k]) / std[k];
+  const m = (await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, mh, mw]) }))[session.outputNames[0]].data;
   let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
   const mask8 = Buffer.alloc(mw * mh);
-  for (let i = 0; i < mw * mh; i++) mask8[i] = Math.round(Math.min(1, Math.max(0, ((m[i] - lo) / (hi - lo + 1e-8) - 0.2) / 0.6)) * 255);
+  for (let i = 0; i < mw * mh; i++) mask8[i] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255);
   const mask = (await sharp(mask8, { raw: { width: mw, height: mh, channels: 1 } }).resize(W, H, { fit: 'fill' }).extractChannel(0).raw().toBuffer());
   const rgba = Buffer.alloc(W * H * 4);
   for (let i = 0; i < W * H; i++) { rgba[i * 4] = rgb[i * 3]; rgba[i * 4 + 1] = rgb[i * 3 + 1]; rgba[i * 4 + 2] = rgb[i * 3 + 2]; rgba[i * 4 + 3] = mask[i]; }
