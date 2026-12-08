@@ -115,3 +115,5 @@ RTBG.config = {
 
   document.querySelectorAll('[data-year]').forEach(el => { el.textContent = new Date().getFullYear(); });
 }
+// Real results: tap to toggle the original on touch screens
+document.querySelectorAll('.result').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));

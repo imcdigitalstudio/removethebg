@@ -272,8 +272,8 @@
   $('samplePhoto').addEventListener('click', async () => {
     try {
       $('empty').classList.add('hidden');
-      const it = addItem({ name: 'sample-dog-photo' }); say('Removing background…', true);
-      it.img = await loadImg(root + 'assets/img/sample-dog.jpg'); it.cut = await cutout(it.img); it.trimmed = trim(it.cut);
+      const it = addItem({ name: 'sample-perfume-photo' }); say('Removing background…', true);
+      it.img = await loadImg(root + 'assets/img/sample-product.jpg'); it.cut = await cutout(it.img); it.trimmed = trim(it.cut);
       paintStrip(); render(); if (state.mode === 'studio') pushStudio(); say('Background removed on your device');
     } catch (e) { say('Could not run the AI here: ' + e.message); }
   });
