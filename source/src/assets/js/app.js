@@ -198,7 +198,7 @@
     if (state.mode === 'studio') { b = await Studio.toBlob(hd ? 2048 : cfg.freeMaxPx); name = it.name + '-scene.png'; }
     else { const size = Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5)); b = await blobOf(it, Math.round(size)); name = it.name + '-removethebg.' + state.format; }
     if (!b) return say('Download failed, no credit used.');
-    if (hd) RTBG.useCredit();
+    if (hd) { say('Using 1 credit…', true); const r = await RTBG.useCredit(1); if (!r.ok) return say(r.error + ' Choose Standard to download free.'); }
     save(b, name);
     say(hd ? 'Saved in HD · ' + RTBG.credits() + ' credits left' : 'Saved');
   });
@@ -207,13 +207,14 @@
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
     const zip = new JSZip();
     const ready = state.items.filter(i => i.trimmed);
-    let hdLeft = state.quality === 'full' ? RTBG.credits() : 0, used = 0;
+    let used = 0;
+    if (state.quality === 'full' && RTBG.credits() > 0) { const r = await RTBG.useCredit(Math.min(ready.length, RTBG.credits())); used = r.used; }
+    let hdLeft = used;
     for (const it of ready) {
-      const hd = hdLeft > 0; if (hd) { hdLeft--; used++; }
+      const hd = hdLeft > 0; if (hd) hdLeft--;
       zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height))));
     }
     const blob = await zip.generateAsync({ type: 'blob' });
-    for (let i = 0; i < used; i++) RTBG.useCredit();
     save(blob, 'removethebg-batch.zip');
     say(used ? 'ZIP saved · ' + used + ' in HD · ' + RTBG.credits() + ' credits left' : 'ZIP saved');
   });
