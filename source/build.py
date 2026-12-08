@@ -14,8 +14,13 @@ EMAIL = 'removethebg.com@gmail.com'
 PHONE = '+91 90042 50422'
 WA = 'https://wa.me/919004250422'
 ADS_CLIENT = 'ca-pub-5868009323790590'
+GSC_TOKEN = ''  # Google Search Console: paste the content="..." value of its HTML tag here
+GA_ID = 'G-Y70X0615FS'  # Google Analytics 4
+GA_HEAD = ('<script async src="https://www.googletagmanager.com/gtag/js?id=' + GA_ID + '"></script>\n<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag(\'js\',new Date());gtag(\'config\',\'' + GA_ID + '\');</script>\n')
+ADS_HEAD = ('<meta name="google-adsense-account" content="' + ADS_CLIENT + '">\n<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + ADS_CLIENT + '" crossorigin="anonymous"></script>')
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
+from guides import GUIDES
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -54,6 +59,7 @@ def head(path, title, desc, extra_ld=None, noindex=False):
         crumbs = [{"@type": "ListItem", "position": 1, "name": "Home", "item": DOMAIN + "/"}, {"@type": "ListItem", "position": 2, "name": title.split(' | ')[0], "item": canon}]
         ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs})
     if extra_ld: ld += extra_ld
+    gsc = f'<meta name="google-site-verification" content="{GSC_TOKEN}">\n' if GSC_TOKEN and not path else ''
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -73,7 +79,7 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter-tight@5.1.0/index.css">
 <link rel="stylesheet" href="{r}assets/css/site.css">
 <script>try{{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}}catch(e){{}}</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}" crossorigin="anonymous"></script>
+{gsc}{"" if path.startswith("admin") else GA_HEAD + ADS_HEAD}
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0])}</script>
 </head>
 '''
@@ -88,6 +94,7 @@ def header(path):
       <a href="{L(path, '#studio')}">Prompt Studio</a>
       <details><summary>Use cases</summary><div class="menu">{uc}</div></details>
       <a href="{L(path, 'pricing/')}">Pricing</a>
+      <a href="{L(path, 'guides/')}">Guides</a>
       <a href="{L(path, 'help/')}">Help</a>
     </nav>
     <div class="head-right">
@@ -110,7 +117,7 @@ def footer(path, scripts=''):
       <div><a class="logo" href="{L(path, '')}"><span class="logo-mark checker"></span><span>removethe<b>bg</b></span></a><p style="margin-top:12px;max-width:280px">Background removal and product scenes that run on your own device. Free to start, no sign-up.</p><p style="margin-top:12px;overflow-wrap:anywhere"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{WA}" rel="noopener">WhatsApp {PHONE}</a></p></div>
       <div><h4>Use cases</h4>{tools}</div>
       <div><h4>More</h4>{more}</div>
-      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, '#studio')}">Prompt Studio</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">Account</a></div>
+      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, '#studio')}">Prompt Studio</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="#" class="install-btn">Install the app</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
     <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Photos are processed on your device</span></div>
@@ -177,7 +184,7 @@ APP_LD = {"@context": "https://schema.org", "@type": "SoftwareApplication", "nam
 
 def app_section(path):
     scenes = [('🤍', 'Plain white', 'pure white ecommerce background', '#ffffff,#e9e9e9'),
-              ('🪔', 'Diwali', 'diwali marble podium, gold, diyas, candle light', '#6e1f2a,#d4af37'),
+              ('🪯', 'Diwali', 'diwali marble podium, gold, diyas, candle light', '#6e1f2a,#d4af37'),
               ('💍', 'Wedding', 'wedding red velvet podium, gold, rose petals', '#8a1f2e,#e8b4a0'),
               ('🎨', 'Holi', 'holi bright colours, confetti, sunny', '#ffd23f,#ff3d7f'),
               ('✨', 'Luxury', 'luxury black and gold, dramatic', '#1a1a1c,#d4af37'),
@@ -223,6 +230,9 @@ def app_section(path):
           <select id="ratio"><option value="original">Original shape</option><option value="square">Square 1:1 (marketplaces)</option><option value="portrait">Portrait 4:5 (social, catalogs)</option><option value="story">Story 9:16</option><option value="landscape">Landscape 16:9</option></select></div>
         <div class="field hidden" id="fillRow"><label class="lbl" for="fill">Product size <span id="fillVal" style="float:right">85%</span></label><input type="range" id="fill" min="50" max="98" value="85"></div>
         <label class="toggle-row"><span>Soft shadow under product</span><input type="checkbox" id="shadow" checked></label>
+        <div><span class="lbl">Touch up</span>
+          <div class="seg"><button type="button" data-brush="erase">Erase</button><button type="button" data-brush="restore">Restore</button><button type="button" id="undoBtn" disabled>Undo</button></div>
+          <div class="field hidden" id="brushSizeRow" style="margin-top:12px"><label class="lbl" for="brushSize">Brush size</label><input type="range" id="brushSize" min="6" max="120" value="34"></div></div>
       </div>
 
       <div id="panelStudio" class="hidden" style="display:grid;gap:16px">
@@ -262,6 +272,8 @@ def app_section(path):
       <div class="status" id="appStatus" style="opacity:0"></div>
     </div>
   </div>
+  <div class="after-dl glass hidden" id="afterDl"><div class="after-row"><div><strong>Saved ✓</strong><span>Like the result? Tell a friend who sells online.</span></div><div class="after-btns"><button class="btn btn-ghost btn-sm" id="shareFile" type="button" hidden>Share photo</button><a class="btn btn-primary btn-sm" id="shareWa" href="https://wa.me/" target="_blank" rel="noopener">Share on WhatsApp</a></div></div><div data-ad="after"></div></div>
+  <div class="ad-wrap" data-ad="banner"></div>
 </div>
 </section>'''
 
@@ -288,12 +300,13 @@ def home():
         <input type="file" id="heroFile" accept="image/*" multiple hidden>
       </label></div>
       <div class="trust"><span>Photos never leave your device</span><span>No watermark</span><span>Works on phones</span></div>
+      <button class="btn btn-ghost btn-sm install-btn" type="button" style="margin-top:16px">Install the app</button>
     </div>
-    <div class="stage" id="stage" data-orig="{r}assets/img/hero-orig.webp" data-cut="{r}assets/img/hero-cut.webp">
+    <div class="stage" id="stage" data-orig="{r}assets/img/hero-orig.webp" data-cut="{r}assets/img/hero-cut.webp" data-product="{r}assets/img/p-perfume-cut.webp">
       <div class="still checker"><img src="{r}assets/img/hero-cut.webp" alt="A sneaker photo with its background removed" width="1000" height="667" fetchpriority="high"></div>
       <div class="stat s1"><b>1080 px</b>free exports</div>
       <div class="stat s2"><b>0 uploads</b>runs on device</div>
-      <div class="chip" id="chip"><i></i><span id="chipText">Original photo</span></div>
+      <div class="chip" id="chip"><i></i><span id="chipText">Live 3D studio</span></div>
     </div>
   </div>
 </section>
@@ -405,8 +418,9 @@ def help_page():
     groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Choose images. The background is removed on your device in a few seconds.'), ('How do I put my product on white?', 'In the Background tab pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add several photos together; each appears as a thumbnail you can adjust. Download all as one ZIP. Free batches hold 5 photos; with credits a batch holds 100.'), ('How do I see the original?', 'Press and hold "Hold to see original" above the image.')]),
               ('Prompt Studio', [('What can I type?', 'Tap a one-tap scene, or type in English, Hindi or Hinglish. Surfaces: marble, wood, concrete, granite, terrazzo, tiles, linen, velvet, sand, grass, brick, paper. Props: podium, hexagon, cube, steps, pillar, tray or thali, slab, arch. Light: studio, soft morning, bright daylight, golden sunset, candle glow, cool blue hour, dramatic, neon. Shadows: leaves, window, blinds, jaali. Decor: spheres, pebbles, flower petals, diyas, confetti, green leaves, little blocks. Camera: front, angle, low, top view. Plus colours and themes like Diwali, Holi, wedding, Eid, rakhi, pooja, jewellery, perfume, food and shoes.'), ('Can I type in Hindi?', 'Yes. Words like lal, gulabi, sunehra, makhmal, lakdi, diya, phool, shaadi and Diwali work, in Roman letters or Devanagari.'), ('What if I make a spelling mistake?', 'The studio corrects small mistakes, such as marbel to marble or diwli to Diwali, and shows what it understood. A word it still does not know is crossed out; the scene uses the rest, and you can fine-tune with the menus.'), ('Does it change my product?', 'No. Your real cutout is placed into the 3D scene. Only the surroundings are generated.')]),
               ('Credits and billing', FAQ_PRICING[:6]),
-              ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('Do you show ads or use cookies?', 'Free pages show Google ads, which may use cookies. People with credits see no ads. We do not track you ourselves. The privacy policy explains how to turn off personalised ads.')])]
+              ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('Do you show ads or use cookies?', 'Free pages show Google ads, and we use Google Analytics to see how the site is used. Both use cookies. People with credits see no ads. The privacy policy explains how to opt out.')])]
     inner = ''.join(f'<h2 class="reveal" style="font-size:26px;margin-top:28px">{esc(g)}</h2>' + faq(items) for g, items in groups)
+    inner += '<div class="ad-wrap" data-ad="banner"></div>'
     inner += f'<p class="center reveal" style="margin-top:40px">Still stuck? <a class="inline-link" href="{L(p, "contact/")}">Contact support</a>.</p>'
     return simple(p, 'Help center', 'Answers about the editor, Prompt Studio, plans and privacy.', inner, 'Help Center | RemoveTheBG', 'How to remove backgrounds, use Prompt Studio, manage your plan and keep photos private with RemoveTheBG.')
 
@@ -420,6 +434,51 @@ def account_page():
 </div>'''
     js = '''<script>{const c=RTBG.credits(),e=RTBG.creditExpiry();document.getElementById('crLeft').textContent=c;document.getElementById('crExp').textContent=c&&e?new Date(e).toLocaleDateString():'–';document.getElementById('crSize').textContent=c?'Up to 4000 px':'1080 px';}</script>'''
     return simple(p, 'My credits', 'Your HD credits and credit codes on this device.', inner, 'My Credits | RemoveTheBG', 'See your RemoveTheBG credits, add a credit code, or find your credits from a payment ID.', js, noindex=True)
+
+def guide_body(body):
+    out = ''
+    for h, parts in body:
+        out += f'<h2>{esc(h)}</h2>'
+        for part in parts:
+            if isinstance(part, list):
+                tag = 'ol' if h.lower().startswith(('step', 'how', 'shoot', 'make')) else 'ul'
+                out += f'<{tag}>' + ''.join(f'<li>{esc(x)}</li>' for x in part) + f'</{tag}>'
+            else:
+                out += f'<p>{esc(part)}</p>'
+    return out
+
+def guides_index():
+    p = 'guides/'
+    cards = ''.join(f'<a class="mk glass reveal" href="{L(p, "guides/" + g["slug"] + "/")}"><h3>{esc(g["title"])}</h3><p>{esc(g["card"])}</p></a>' for g in GUIDES)
+    inner = f'<div class="mk-grid" style="margin-top:0">{cards}</div><div class="ad-wrap" data-ad="banner"></div>'
+    return simple(p, 'Guides', 'Short, practical guides for better product photos.', inner, 'Product Photo Guides | RemoveTheBG', 'Practical guides to product photos: removing backgrounds, white backgrounds for marketplaces, phone photography, sizes and formats.')
+
+def guide_page(g):
+    p = 'guides/' + g['slug'] + '/'
+    others = ''.join(f'<a class="mk glass" href="{L(p, "guides/" + o["slug"] + "/")}"><h3>{esc(o["title"])}</h3><p>{esc(o["card"])}</p></a>' for o in GUIDES if o is not g)
+    inner = f'''<div class="with-aside"><div class="prose reveal">{guide_body(g['body'])}
+<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}" style="text-decoration:none;color:#fff">Open the free editor</a></p>
+<div class="ad-wrap" data-ad="banner"></div></div>
+<aside class="aside glass"><h3>Try it free</h3><p>Remove the background on your device, then put your product on white or in a 3D scene. No sign-up, no watermark.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Start free</a></aside></div>
+<div class="center" style="margin-top:56px"><h2 style="font-size:28px">More guides</h2></div><div class="mk-grid">{others}</div>'''
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": g['title'], "description": g['desc'], "datePublished": TODAY, "author": {"@type": "Organization", "name": "RemoveTheBG"}, "publisher": {"@type": "Organization", "name": "RemoveTheBG", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/icon-512.png"}}, "mainEntityOfPage": DOMAIN + "/" + p}]
+    return simple(p, g['title'], g['desc'], inner, g['title'] + ' | RemoveTheBG', g['desc'], '', ld=ld)
+
+def admin_page():
+    p = 'admin/'
+    inner = '''<p class="note" id="adMsg" style="margin-bottom:16px"></p>
+<form class="card glass" id="adLoginF" style="max-width:420px"><div id="adLogin" style="display:grid;gap:12px"><label class="lbl" for="adPw">Admin password</label><input type="password" id="adPw" autocomplete="current-password" required><button class="btn btn-primary">Open admin</button><p class="note">This is the ADMIN_PASSWORD you saved in Netlify.</p></div></form>
+<div id="adMain" class="hidden">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px"><select id="adDays" aria-label="Days"><option value="7">Last 7 days</option><option value="14" selected>Last 14 days</option><option value="30">Last 30 days</option><option value="60">Last 60 days</option></select><button class="btn btn-ghost btn-sm" id="adRefresh" type="button">Refresh</button><button class="btn btn-ghost btn-sm" id="adCsv" type="button">Download all codes (CSV)</button><button class="btn btn-ghost btn-sm" id="adOut" type="button">Log out</button></div>
+  <div class="cards" id="adTotals" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:0"></div>
+  <h2 class="sec">Every day</h2><div class="tbl"><table class="compare" id="adDaysT"></table></div>
+  <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+    <form class="card glass" id="adFindF" style="display:grid;gap:10px"><h3>Find a customer</h3><input type="text" id="adQ" placeholder="RTBG-XXXX-XXXX or pay_XXXX" required><button class="btn btn-primary">Find</button><div id="adFound"></div></form>
+    <form class="card glass" id="adGiftF" style="display:grid;gap:10px"><h3>Give free credits</h3><label class="lbl" for="adCr">Credits</label><input type="number" id="adCr" min="1" max="5000" value="10" required><label class="lbl" for="adMo">Valid for</label><select id="adMo"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select><label class="lbl" for="adNote">Note (only you see it)</label><input type="text" id="adNote" maxlength="120" placeholder="e.g. refund for Priya"><button class="btn btn-primary">Create code</button><div id="adGift"></div></form>
+  </div>
+  <h2 class="sec">Credit codes (newest first)</h2><div class="tbl"><table class="compare" id="adCodes"></table></div>
+</div>'''
+    return simple(p, 'Admin', 'Sales, credit codes and daily counts. Only you can open this.', inner, 'Admin | RemoveTheBG', 'Admin.', f'<script src="{rootrel(p)}assets/js/admin.js"></script>', noindex=True)
 
 def contact_page():
     p = 'contact/'
@@ -445,9 +504,10 @@ EFFECTIVE = '8 December 2026'
 LEGAL = {
 'privacy': ('Privacy policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy explains what {BIZ_FULL} (removethebg.com) collects when you use the website.</p>
 <h2>Your photos</h2><p>Background removal and Prompt Studio run inside your own browser. Your photos are not uploaded to our servers, and we never see them. They stay in your browser's memory and are cleared when you close the page.</p>
-<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>On your device.</strong> Your credit codes, credit balance and currency choice are saved in your browser's local storage.</li></ul>
+<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>Usage counts.</strong> We count page visits, background removals and downloads per day, without cookies and without storing your IP address or anything else that identifies you.</li><li><strong>On your device.</strong> Your credit codes, credit balance and currency choice are saved in your browser's local storage.</li></ul>
 <h2>Payments and credits</h2><p>Payments are processed by Razorpay. We receive the payment ID, amount, status, and the email address and phone number you give Razorpay, and use them to deliver your credits and to help you with any problem. We never receive your card, UPI or bank details. We store each credit code with its balance, expiry date and the payment it came from. Your browser also saves your credit codes so your credits work on that device.</p>
-<h2>Cookies and ads</h2><p>Free pages show ads from Google AdSense. People with credits do not see ads. Google and its partners may use cookies and similar technology to show ads based on your visits to this and other websites. You can turn off personalised ads at <a href=\"https://adssettings.google.com\">Google Ad Settings</a>, and read how Google uses this data at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. We do not use analytics or tracking cookies of our own.</p>
+<h2>Cookies and ads</h2><p>Free pages show ads from Google AdSense. People with credits do not see ads. Google and its partners may use cookies and similar technology to show ads based on your visits to this and other websites. You can turn off personalised ads at <a href=\"https://adssettings.google.com\">Google Ad Settings</a>, and read how Google uses this data at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. </p>
+<h2>Analytics</h2><p>We use Google Analytics to understand how the site is used, such as which pages are visited, the type of device and the approximate country. It uses cookies. You can opt out with the <a href=\"https://tools.google.com/dlpage/gaoptout\">Google Analytics opt-out add-on</a>. We also count page visits, background removals and downloads ourselves, without cookies.</p>
 <h2>Sharing</h2><p>We do not sell your personal data. We share it only with the service providers above, to run the website, or when the law requires it.</p>
 <h2>Retention and your rights</h2><p>We keep messages and payment records only as long as needed to help you and to meet legal and tax requirements. You can ask us to see, correct or delete your personal data by writing to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>Children</h2><p>The service is not intended for children under 18 without a parent or guardian.</p>
@@ -492,6 +552,7 @@ def use_case(slug, short, title):
   <h2 class="sec">Tips</h2><ul class="checks">{tips}</ul>
   <h2 class="sec">Questions</h2>{faq(u['faq'])}
   <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor free</a></p>
+  <div class="ad-wrap" data-ad="banner"></div>
 </div>
 <aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background on your device, then export in the size you need. Free downloads up to 1080 px, no watermark. HD from ₹5 (5¢) a photo.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Start free</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See credit packs</a></p></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
@@ -512,17 +573,31 @@ if MODE == 'preview':
     open(OUT + '/assets/models/cutout-model.js', 'w').write('window.RTBG_MODEL_B64="' + base64.b64encode(open(OUT + '/assets/models/cutout.onnx', 'rb').read()).decode() + '";')
     os.remove(OUT + '/assets/models/cutout.onnx')
 write('', home()); write('pricing/', pricing()); write('help/', help_page()); write('account/', account_page())
-write('contact/', contact_page()); write('about/', about_page())
+write('contact/', contact_page()); write('admin/', admin_page()); write('guides/', guides_index())
+write('about/', about_page())
+for g in GUIDES: write('guides/' + g['slug'] + '/', guide_page(g))
 write('privacy/', legal('privacy', 'Privacy policy', 'Privacy Policy | RemoveTheBG'))
 write('terms/', legal('terms', 'Terms of service', 'Terms of Service | RemoveTheBG'))
 write('refunds/', legal('refunds', 'Refund policy', 'Refund Policy | RemoveTheBG'))
 write('delivery/', legal('delivery', 'Delivery policy', 'Delivery Policy | RemoveTheBG'))
 for s, short, t in USE_CASES: write(s + '/', use_case(s, short, t))
 write('404.html', notfound())
-pages = ['', 'pricing/', 'help/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + [s + '/' for s, _, _ in USE_CASES]
+pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/api.html  /contact/  301\n')
 open(OUT + '/ads.txt', 'w').write('google.com, ' + ADS_CLIENT.replace('ca-', '') + ', DIRECT, f08c47fec0942fa0\n')
-open(OUT + '/_headers', 'w').write('/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/models/*\n  Content-Type: application/octet-stream\n/*.wasm\n  Content-Type: application/wasm\n')
+open(OUT + '/google41285e326e833fb2.html', 'w').write('google-site-verification: google41285e326e833fb2.html')
+SW = '''const C = 'rtbg-v1';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname.startsWith('/admin') || u.pathname.startsWith('/.netlify/')) return;
+  if (u.pathname.startsWith('/assets/')) { e.respondWith(caches.open(C).then(c => c.match(r).then(m => m || fetch(r).then(res => { if (res.ok) c.put(r, res.clone()); return res; })))); return; }
+  if (r.mode === 'navigate') e.respondWith(fetch(r).then(res => { const cl = res.clone(); caches.open(C).then(c => c.put(r, cl)); return res; }).catch(() => caches.match(r).then(m => m || caches.match('/'))));
+});
+'''
+open(OUT + '/sw.js', 'w').write(SW)
+open(OUT + '/_headers', 'w').write('/sw.js\n  Cache-Control: no-cache\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/models/*\n  Content-Type: application/octet-stream\n/*.wasm\n  Content-Type: application/wasm\n')
 print('built', MODE, OUT)
