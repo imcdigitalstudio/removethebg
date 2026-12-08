@@ -159,7 +159,7 @@ const DEFAULT_MAIN={marble:'#f2f0ec',wood:'#b8865a',concrete:'#b9b7b2',granite:'
 
 let glowA, glowB, flameMat, clayMat, goboTex, canvas, wrap, renderer, scene, camera, world, hemi, key, fill, neonA, neonB, sweep, table, wall, backMat, tableMat, propMat, accentMat, propGroup, decorGroup, prodMat, prod, contact, goboMat, gobo, goboTexs, prodTex=null, prodAspect=1, running=true, ready=false, contact2, prodFoot={c:.5,w:1}, prodBase={x:0,z:0}, prodShift=0;
 const S={surface:'marble',prop:'cylinder',light:'morning',gobo:'leaves',cam:'front',decor:'none',back:'#ece7df',main:'#f2f0ec',accent:'#d4af37',metal:true,marigold:false};
-let yaw=0,pitch=0,tYaw=0,tPitch=0;
+let yaw=0,pitch=0,tYaw=0,tPitch=0;let spin=false;
 function setup(){
 renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -335,7 +335,7 @@ const PROP_FRONT={cylinder:1.35,hexagon:1.25,cube:1.15,steps:1.25,pillar:.95,tra
 function placeProduct(top){
   if(!prodTex)return;
   prodMat.map=prodTex; prodMat.emissiveMap=prodTex; prodMat.needsUpdate=true; prod.customDepthMaterial.map=prodTex; prod.customDepthMaterial.alphaMap=null; prod.customDepthMaterial.needsUpdate=true;
-  let h=S.cam==='top'?2.8:(S.prop==='none'?2.7:2.3), w=h*prodAspect; const maxW=S.cam==='top'?3.4:3.2; if(w>maxW){w=maxW;h=w/prodAspect;}
+  const k=S.k||1; let h=(S.cam==='top'?2.8:(S.prop==='none'?2.7:2.3))*k, w=h*prodAspect; const maxW=(S.cam==='top'?3.4:3.2)*k; if(w>maxW){w=maxW;h=w/prodAspect;}
   prod.scale.set(w,h,1);
   const foot=Math.max(.25,prodFoot.w)*w;
   if(S.cam==='top'){prod.rotation.set(-Math.PI/2,0,0);prod.position.set(0,.12,0);prodBase.x=0;prodBase.z=0;prodShift=0;contact.visible=contact2.visible=false;return;}
@@ -358,6 +358,7 @@ function resize(){if(!wrap)return;const r=wrap.getBoundingClientRect();if(!r.wid
 function frame(){
   requestAnimationFrame(frame);
   if(!running||document.hidden)return;
+  if(spin)tYaw=Math.sin(performance.now()/2600)*.6;
   yaw+=(tYaw-yaw)*.12; pitch+=(tPitch-pitch)*.12;
   const v=camera.userData.view; if(v){const t=new THREE.Vector3(...v.t);const p=new THREE.Vector3(...v.p).sub(t);
     if(S.cam!=='top'){p.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const side=new THREE.Vector3().crossVectors(p,new THREE.Vector3(0,1,0)).normalize();p.applyAxisAngle(side,pitch);}
@@ -432,7 +433,7 @@ function init(c,w){
   canvas=c; wrap=w; setup(); ready=true;
   new ResizeObserver(resize).observe(wrap); resize();
   let drag=null;
-  canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,tYaw,tPitch];canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener('pointerdown',e=>{spin=false;drag=[e.clientX,e.clientY,tYaw,tPitch];canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener('pointermove',e=>{if(!drag)return;tYaw=Math.max(-.6,Math.min(.6,drag[2]-(e.clientX-drag[0])/400));tPitch=Math.max(-.25,Math.min(.35,drag[3]+(e.clientY-drag[1])/500));});
   canvas.addEventListener('pointerup',()=>{drag=null;});
   build(); requestAnimationFrame(frame);
@@ -441,7 +442,7 @@ function set(k,v){S[k]=v;if(k==='surface')S.main=DEFAULT_MAIN[v];if(k==='main'||
 function toBlob(size){return new Promise(res=>{const pr=renderer.getPixelRatio();renderer.setPixelRatio(1);renderer.setSize(size,size,false);camera.aspect=1;camera.zoom=1;camera.updateProjectionMatrix();yaw=tYaw;pitch=tPitch;
   const v=camera.userData.view;if(v){const t=new THREE.Vector3(...v.t);const p=new THREE.Vector3(...v.p).sub(t);if(S.cam!=='top'){p.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);}camera.position.copy(t).add(p);camera.lookAt(t);}
   renderer.render(scene,camera);canvas.toBlob(b=>{renderer.setPixelRatio(pr);resize();res(b);},'image/png');});}
-return {read:readPrompt,init,setProduct,applyPrompt,set,state:S,toBlob,sampleProduct:makeSampleProduct,pause:v=>{running=!v;},dispose:()=>{running=false;renderer.dispose();renderer.forceContextLoss&&renderer.forceContextLoss();},
+return {read:readPrompt,init,setProduct,applyPrompt,set,state:S,toBlob,sampleProduct:makeSampleProduct,pause:v=>{running=!v;},spin:v=>{spin=!!v;},dispose:()=>{running=false;renderer.dispose();renderer.forceContextLoss&&renderer.forceContextLoss();},
   options:{surface:SURFACES,prop:PROPS,light:LIGHTS,gobo:GOBOS,cam:CAMS,decor:DECORS}};
 };
 window.Studio = window.createStudio();
