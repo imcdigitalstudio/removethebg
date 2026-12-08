@@ -82,7 +82,7 @@ def header(path):
       <a href="{L(path, 'help/')}">Help</a>
     </nav>
     <div class="head-right">
-      <span class="plan-pill">PRO</span>
+      <span class="plan-pill" data-credit-pill>0 credits</span>
       <a class="btn btn-ghost btn-sm" href="{L(path, 'account/')}">Log in</a>
       <a class="btn btn-primary btn-sm" href="{L(path, '#app')}">Start free</a>
       <button class="burger" aria-label="Menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -120,37 +120,42 @@ def body_open(path): return f'<body data-root="{rootrel(path)}" data-pricing="{L
 def page(path, title, desc, main, scripts='', ld=None, noindex=False):
     return head(path, title, desc, ld, noindex) + body_open(path) + header(path) + '<main>\n' + main + '\n</main>\n' + footer(path, scripts)
 
+PACKS = [('p50', 50, '1 month', 'For a few listings', ''), ('p500', 500, '6 months', 'For sellers who list every week', 'Most popular'), ('p1000', 1000, '12 months', 'For big catalogs and agencies', 'Best value')]
+PACK_USD = {'p50': 4.99, 'p500': 29.99, 'p1000': 49.99}
+
 def pricing_block(path, h='h2'):
+    cards = ''
+    for pid, n, valid, desc, badge in PACKS:
+        hot = ' hot' if badge == 'Most popular' else ''
+        b = f'<span class="badge">{badge}</span>' if badge else ''
+        usd = PACK_USD[pid]
+        cards += f'''
+  <div class="plan glass{hot} reveal">{b}
+    <h3>{n:,} credits</h3><p class="desc">{desc}</p>
+    <div class="amt" data-pack-price="{pid}">${usd}</div><div class="per" data-pack-per="{pid}">${usd / n:.3f} per photo</div>
+    <ul><li>{n:,} HD downloads or Studio scenes</li><li>Up to 4000 px; Studio at 2048 px</li><li>Batches of 100 + ZIP</li><li>No ads</li><li>Credits valid for {valid}</li></ul>
+    <a class="btn {'btn-primary' if hot else 'btn-ghost'}" href="#" data-checkout="{pid}">Buy {n:,} credits</a>
+  </div>'''
     return f'''<div class="center reveal">
   <div class="kicker">Pricing</div>
-  <{h}>Free for everyday use. Pro when you sell at scale.</{h}>
-  <p class="lead">One simple paid plan. Cancel anytime.</p>
-  <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;align-items:center">
-    <div class="period" role="group" aria-label="Billing period"><button data-period="month">Monthly</button><button data-period="year">Yearly <em data-save>save 25%</em></button></div>
-    <label class="sr" for="cur-{h}">Currency</label><select class="cur" id="cur-{h}" style="margin-top:24px"><option value="USD">USD $</option><option value="INR">INR ₹</option></select>
-  </div>
+  <{h}>Free to use. Pay only for HD.</{h}>
+  <p class="lead">No subscription. Buy a credit pack when you need full-resolution photos. 1 credit = 1 HD download or 1 HD Studio scene.</p>
+  <label class="sr" for="cur-{h}">Currency</label><select class="cur" id="cur-{h}" style="margin-top:20px"><option value="USD">USD $</option><option value="INR">INR ₹</option></select>
 </div>
-<div class="plans">
+<div class="plans plans4">
   <div class="plan glass reveal">
     <h3>Free</h3><p class="desc">For trying it and occasional listings</p>
-    <div class="amt" data-price-free>$0 <small>forever</small></div><div class="per">No card, no sign-up</div>
-    <ul><li>Unlimited background removal</li><li>Export up to 1080 px, no watermark</li><li>Prompt Studio 3D scenes</li><li>Batch of 5 photos</li><li>All backgrounds and size presets</li><li class="no">Ads on the page</li></ul>
-    <a class="btn btn-ghost" href="{L(path, '#app')}" data-plan-free>Start free</a>
-  </div>
-  <div class="plan glass hot reveal">
-    <span class="badge">Pro</span>
-    <h3>Pro</h3><p class="desc">For sellers who list every week</p>
-    <div class="amt" data-price="pro">$62.99 <small>/year</small></div><div class="per" data-per="pro">About $5.25 a month, billed yearly</div>
-    <ul><li>Everything in Free</li><li>Full resolution up to 4000 px</li><li>Prompt Studio exports at 2048 px</li><li>Batch of 100 photos + ZIP</li><li>No ads</li><li>Priority email support</li></ul>
-    <a class="btn btn-primary" href="#" data-checkout>Get Pro</a>
-  </div>
+    <div class="amt" data-price-free>$0</div><div class="per">No card, no sign-up</div>
+    <ul><li>Background removal on your device</li><li>Standard downloads up to 1080 px</li><li>Prompt Studio 3D scenes</li><li>Batches of 5 photos</li><li>No watermark</li><li class="no">A short ad unlocks each free download</li></ul>
+    <a class="btn btn-ghost" href="{L(path, '#app')}">Start free</a>
+  </div>{cards}
 </div>
-<p class="pay center reveal">Cards, UPI in India and other local methods at checkout. Prices shown before tax; tax is added where required.</p>'''
+<p class="pay center reveal">One-time payment, no auto-renew. Cards worldwide; UPI in India. Same price everywhere. Tax is added where the law requires it.</p>'''
 
 FAQ_HOME = [
-  ('Is it really free?', 'Yes. Background removal is unlimited and exports up to 1080 px with no watermark. Pro adds full resolution, bigger batches and no ads.'),
+  ('Is it really free?', 'Yes. Background removal and standard downloads up to 1080 px are free with no watermark; a short ad unlocks each free download. Credit packs add HD downloads up to 4000 px, batches of 100 and no ads.'),
   ('Are my photos uploaded?', 'No. The AI model downloads once and runs inside your browser, so your photos stay on your device. Only account and payment details go to our servers.'),
-  ('What is Prompt Studio?', 'Describe a scene, like "white marble podium, soft morning light", and your product appears in a live 3D studio with real light and shadow. It builds the scene on your device in seconds, with no large download.'),
+  ('What is Prompt Studio?', 'Tap a ready scene like Diwali, Wedding or Luxury, or describe one in English, Hindi or Hinglish, such as "white marble podium, soft morning light" or "lal makhmal, sunehra, diya". Your product appears in a live 3D studio with real light and shadow. Spelling mistakes are fixed for you.'),
   ('Which photos work best?', 'A sharp photo where the product stands out from the background. Busy backgrounds, glass and very fine hair can leave rough edges; check the result before you publish it.'),
   ('Will images meet marketplace rules?', 'Presets give you pure white backgrounds, centred products and common sizes. Marketplace rules change, so check your seller dashboard before uploading in bulk.'),
   ('Does it work on my phone?', 'Yes, in current versions of Chrome, Safari, Edge and Firefox. The first load downloads the AI model once; after that it is cached.'),
@@ -160,11 +165,24 @@ def faq(items): return '<div class="faq">' + ''.join(f'<details class="glass rev
 def faq_ld(items): return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
 APP_LD = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RemoveTheBG", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser",
-  "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro monthly", "price": "6.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "Pro yearly", "price": "62.99", "priceCurrency": "USD"}]}
+  "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "50 credits", "price": "4.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "500 credits", "price": "29.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "1000 credits", "price": "49.99", "priceCurrency": "USD"}]}
 
 def app_section(path):
-    ex = ['white marble podium, soft morning light, leaf shadows', 'luxury black and gold, dramatic', 'pastel pink cylinder with spheres', 'wooden table, warm sunset, window shadows', 'sage linen with pebbles, spa', 'summer beach sand, bright sunny', 'neon cyberpunk cube', 'top view flat lay on terrazzo', 'pure white ecommerce background']
-    exh = ''.join(f'<button class="ex" type="button">{esc(e)}</button>' for e in ex)
+    scenes = [('🤍', 'Plain white', 'pure white ecommerce background', '#ffffff,#e9e9e9'),
+              ('🪔', 'Diwali', 'diwali marble podium, gold, diyas, candle light', '#6e1f2a,#d4af37'),
+              ('💍', 'Wedding', 'wedding red velvet podium, gold, rose petals', '#8a1f2e,#e8b4a0'),
+              ('🎨', 'Holi', 'holi bright colours, confetti, sunny', '#ffd23f,#ff3d7f'),
+              ('✨', 'Luxury', 'luxury black and gold, dramatic', '#1a1a1c,#d4af37'),
+              ('💎', 'Jewellery', 'jewellery navy velvet podium, gold, dramatic', '#1d2a4d,#c9a44c'),
+              ('🌿', 'Ayurveda', 'ayurveda sage linen, green leaves, morning light', '#a9b8a0,#e9e1d3'),
+              ('🌸', 'Pastel', 'pastel pink cylinder with spheres', '#f6d3dc,#f2b8c6'),
+              ('☕', 'Wooden table', 'wooden table, warm sunset, window shadows', '#b8865a,#f6c3a1'),
+              ('🕌', 'Eid', 'eid emerald, gold, jaali shadows, candle light', '#1f7a55,#d4af37'),
+              ('🏖️', 'Beach', 'summer beach sand, bright sunny, pebbles', '#9fd0f2,#e2cda7'),
+              ('👟', 'Street', 'shoes concrete cube, blinds shadows', '#9a9ca1,#d9d7d2'),
+              ('🌃', 'Neon', 'neon cyberpunk cube', '#15132b,#e23cb4'),
+              ('📐', 'Flat lay', 'top view flat lay on terrazzo', '#efe9df,#c97b5d')]
+    exh = ''.join(f'<button class="scene-card" type="button" data-p="{esc(pr)}" style="--g:linear-gradient(135deg,{g})"><i>{ic}</i><span>{esc(nm)}</span></button>' for ic, nm, pr, g in scenes)
     return f'''<section id="app" style="padding-top:40px">
 <div class="wrap">
   <div class="center">
@@ -200,10 +218,10 @@ def app_section(path):
       </div>
 
       <div id="panelStudio" class="hidden" style="display:grid;gap:16px">
-        <div class="field"><label class="lbl" for="prompt">Describe the scene</label>
+        <div><span class="lbl">One-tap scenes</span><div class="scene-grid" id="examples">{exh}</div></div>
+        <div class="field"><label class="lbl" for="prompt">Or describe it in your words <small style="font-weight:500;color:var(--dim)">English, Hindi or Hinglish · spelling mistakes are OK</small></label>
           <textarea id="prompt">white marble podium, soft morning light, leaf shadows</textarea>
           <button class="btn btn-primary" id="promptGo" type="button">Create scene</button></div>
-        <div><span class="lbl">Try</span><div class="sw-row" id="examples">{exh}</div></div>
         <div><span class="lbl">Understood</span><div class="chips" id="understood"></div></div>
         <div class="grid2">
           <div class="field"><label class="lbl" for="sSurface">Surface</label><select id="sSurface"></select></div>
@@ -221,11 +239,11 @@ def app_section(path):
         <span class="lbl">Export</span>
         <div class="radio-row">
           <label class="radio"><input type="radio" name="quality" value="std" checked> Standard <small>up to 1080 px</small></label>
-          <label class="radio"><input type="radio" name="quality" value="full"> Full resolution <small>up to 4000 px <span class="pro-badge">PRO</span></small></label>
+          <label class="radio"><input type="radio" name="quality" value="full"> Full resolution <small>up to 4000 px <span class="pro-badge">1 CREDIT</span></small></label>
         </div>
         <div class="grid2"><select id="format" aria-label="File format"><option value="png">PNG</option><option value="jpg">JPG</option></select><button class="btn btn-primary" id="dlBtn" type="button">Download</button></div>
         <button class="btn btn-ghost hidden" id="zipBtn" type="button">Download all as ZIP</button>
-        <p class="note">Free: batches of 5. Pro: batches of 100.</p>
+        <p class="note" id="creditNote">Free: batches of 5, standard size. With credits: HD and batches of 100.</p>
       </div>
     </aside>
     <div class="canvas-wrap checker" id="stageWrap">
@@ -311,7 +329,7 @@ def home():
       <div class="card glass reveal"><div class="ic">◍</div><h3>Soft shadows</h3><p>Ground the product so it looks photographed, not pasted.</p></div>
       <div class="card glass reveal"><div class="ic">⬚</div><h3>Smart sizing</h3><p>Square, 4:5, 9:16 and 16:9 with the product centred and scaled to fill.</p></div>
       <div class="card glass reveal"><div class="ic">✦</div><h3>3D scenes</h3><p>Marble, wood, linen, terrazzo, sand; podiums, arches, leaf and window shadows.</p></div>
-      <div class="card glass reveal"><div class="ic">⇩</div><h3>No watermark</h3><p>Free exports are clean. Pro unlocks full resolution up to 4000 px.</p></div>
+      <div class="card glass reveal"><div class="ic">⇩</div><h3>No watermark</h3><p>Free exports are clean. Credits unlock HD up to 4000 px.</p></div>
     </div>
   </div>
 </section>
@@ -352,21 +370,22 @@ document.querySelectorAll('a[href$="#studio"]').forEach(a=>a.addEventListener('c
                 main, scripts, [{"@context": "https://schema.org", "@type": "WebSite", "name": "RemoveTheBG", "url": DOMAIN}, APP_LD, faq_ld(FAQ_HOME)])
 
 FAQ_PRICING = [
-  ('What does Free include?', 'Unlimited background removal, Prompt Studio scenes, exports up to 1080 px with no watermark, and batches of 5 photos. Free pages show ads.'),
-  ('What does Pro add?', 'Full-resolution exports up to 4000 px, Prompt Studio exports at 2048 px, batches of 100 with ZIP download, no ads, and priority email support.'),
-  ('Can I cancel anytime?', 'Yes. Cancel from your account and Pro stays active until the end of the period you paid for.'),
-  ('Which payment methods do you take?', 'Major cards worldwide. In India you can also pay with UPI. Tax is added at checkout where the law requires it.'),
-  ('Is there a refund?', 'See the refund policy for details on first-time subscriptions and duplicate charges.'),
+  ('What does Free include?', 'Background removal on your device, Prompt Studio scenes, standard downloads up to 1080 px with no watermark, and batches of 5 photos. A short ad unlocks each free download.'),
+  ('What is a credit?', 'One credit is one HD download (up to 4000 px) or one HD Prompt Studio scene (2048 px). Removing backgrounds and trying scenes never uses credits; only the HD download does. Failed downloads do not use a credit.'),
+  ('Do credits expire?', 'Yes. 50 credits are valid for 1 month, 500 credits for 6 months and 1,000 credits for 12 months from the day you buy. The expiry date is shown at checkout and in your account.'),
+  ('Is this a subscription?', 'No. Each pack is a one-time payment and never renews on its own. Buy another pack when you need more.'),
+  ('Which payment methods do you take?', 'Major cards worldwide. In India you can also pay with UPI. Prices are the same in India and abroad; tax is added at checkout where the law requires it.'),
+  ('Is there a refund?', 'See the refund policy for unused credits and duplicate charges.'),
 ]
 def pricing():
     p = 'pricing/'
-    cmp = [('Background removal', 'Unlimited', 'Unlimited'), ('Export size', '1080 px', '4000 px'), ('Prompt Studio export', '1080 px', '2048 px'), ('Batch size', '5', '100 + ZIP'), ('Watermark', 'None', 'None'), ('Ads', 'Yes', 'No'), ('Support', 'Help center', 'Priority email')]
+    cmp = [('Background removal', 'Free', 'Free'), ('Download size', '1080 px', '4000 px'), ('Prompt Studio download', '1080 px', '2048 px'), ('Batch size', '5', '100 + ZIP'), ('Watermark', 'None', 'None'), ('Ads', 'Short ad per download', 'None'), ('Cost', '₹0 / $0', 'From ₹5 / 5¢ per photo')]
     rows = ''.join(f'<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for a, b, c in cmp)
     main = f'''<section class="page-hero" style="padding-bottom:60px"><div class="wrap">{pricing_block(p, 'h1')}
-  <div class="reveal" style="max-width:860px;margin:40px auto 0"><table class="compare"><thead><tr><th>Compare</th><th>Free</th><th>Pro</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <div class="reveal" style="max-width:860px;margin:40px auto 0"><table class="compare"><thead><tr><th>Compare</th><th>Free</th><th>With credits</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
 <section style="padding-top:20px"><div class="wrap"><div class="center reveal"><h2>Billing questions</h2></div>{faq(FAQ_PRICING).replace('the refund policy', f'<a class="inline-link" href="{L(p, "refunds/")}">the refund policy</a>')}</div></section>'''
-    return page(p, 'Pricing: Free and Pro Plans | RemoveTheBG', 'Remove backgrounds free with no watermark. Pro adds 4000 px exports, batches of 100 and no ads for $6.99 a month or $62.99 a year.', main, '', [APP_LD, faq_ld(FAQ_PRICING)])
+    return page(p, 'Pricing: Free + Credit Packs from ₹499 | RemoveTheBG', 'Remove backgrounds free. Buy HD credits when you need them: 50 for ₹499 ($4.99), 500 for ₹2,999 ($29.99), 1,000 for ₹4,999 ($49.99). No subscription.', main, '', [APP_LD, faq_ld(FAQ_PRICING)])
 
 def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False, ld=None):
     main = f'''<section class="page-hero"><div class="wrap"><div class="crumbs"><a href="{L(p, '')}">Home</a> / {esc(h1)}</div><h1 style="font-size:clamp(34px,4.4vw,52px)">{esc(h1)}</h1>{f'<p class="lead">{esc(lead)}</p>' if lead else ''}</div></section>
@@ -375,9 +394,9 @@ def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False, ld=None):
 
 def help_page():
     p = 'help/'
-    groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Choose images. The background is removed on your device in a few seconds.'), ('How do I put my product on white?', 'In the Background tab pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add several photos together; each appears as a thumbnail you can adjust. Download all as one ZIP. Free batches hold 5 photos, Pro holds 100.'), ('How do I see the original?', 'Press and hold "Hold to see original" above the image.')]),
-              ('Prompt Studio', [('What can I type?', 'Surfaces (marble, wood, concrete, terrazzo, linen, sand, paper), props (podium, cube, steps, arch), light (studio, soft morning, bright daylight, golden sunset, dramatic, neon), shadow patterns (leaves, window, blinds), decor (spheres, pebbles), camera (front, angle, low, top view) and colours.'), ('Why is a word crossed out?', 'It is not in the studio vocabulary yet. The scene uses the words it understood; you can fine-tune with the menus.'), ('Does it change my product?', 'No. Your real cutout is placed into the 3D scene. Only the surroundings are generated.')]),
-              ('Plans and billing', FAQ_PRICING[:4]),
+    groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Choose images. The background is removed on your device in a few seconds.'), ('How do I put my product on white?', 'In the Background tab pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add several photos together; each appears as a thumbnail you can adjust. Download all as one ZIP. Free batches hold 5 photos; with credits a batch holds 100.'), ('How do I see the original?', 'Press and hold "Hold to see original" above the image.')]),
+              ('Prompt Studio', [('What can I type?', 'Tap a one-tap scene, or type in English, Hindi or Hinglish. Surfaces: marble, wood, concrete, granite, terrazzo, tiles, linen, velvet, sand, grass, brick, paper. Props: podium, hexagon, cube, steps, pillar, tray or thali, slab, arch. Light: studio, soft morning, bright daylight, golden sunset, candle glow, cool blue hour, dramatic, neon. Shadows: leaves, window, blinds, jaali. Decor: spheres, pebbles, flower petals, diyas, confetti, green leaves, little blocks. Camera: front, angle, low, top view. Plus colours and themes like Diwali, Holi, wedding, Eid, rakhi, pooja, jewellery, perfume, food and shoes.'), ('Can I type in Hindi?', 'Yes. Words like lal, gulabi, sunehra, makhmal, lakdi, diya, phool, shaadi and Diwali work, in Roman letters or Devanagari.'), ('What if I make a spelling mistake?', 'The studio corrects small mistakes, such as marbel to marble or diwli to Diwali, and shows what it understood. A word it still does not know is crossed out; the scene uses the rest, and you can fine-tune with the menus.'), ('Does it change my product?', 'No. Your real cutout is placed into the 3D scene. Only the surroundings are generated.')]),
+              ('Credits and billing', FAQ_PRICING[:5]),
               ('Privacy', [('Do you upload my photos?', 'No. Editing happens in your browser. We never receive your image pixels.'), ('What does the cookie choice control?', 'Optional ads and anonymous usage statistics. Essential only turns both off.')])]
     inner = ''.join(f'<h2 class="reveal" style="font-size:26px;margin-top:28px">{esc(g)}</h2>' + faq(items) for g, items in groups)
     inner += f'<p class="center reveal" style="margin-top:40px">Still stuck? <a class="inline-link" href="{L(p, "contact/")}">Contact support</a>.</p>'
@@ -389,20 +408,20 @@ def account_page():
   <div class="card glass"><h3>Sign in</h3><p>We email you a secure link. No password to remember.</p>
     <form data-preview="Sign-in by email link is switched on when the account system is connected." data-title="Almost there" style="display:grid;gap:12px;margin-top:18px">
       <label class="lbl" for="email">Email</label><input type="email" id="email" required placeholder="you@example.com" autocomplete="email"><button class="btn btn-primary">Email me a sign-in link</button></form></div>
-  <div class="card glass"><h3>Your plan</h3>
-    <dl class="kv"><dt>Plan</dt><dd id="planName">Free</dd><dt>Export size</dt><dd id="planSize">1080 px</dd><dt>Batch</dt><dd id="planBatch">5 photos</dd></dl>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-primary" href="{L(p, 'pricing/')}" id="upBtn">Upgrade to Pro</a><button class="btn btn-ghost" data-plan-free id="freeBtn">Switch preview back to Free</button></div>
-    <p class="note" style="margin-top:14px">Invoices and subscription management appear here after sign-in.</p></div>
+  <div class="card glass"><h3>Your credits</h3>
+    <dl class="kv"><dt>Credits</dt><dd id="crLeft">0</dd><dt>Valid until</dt><dd id="crExp">–</dd><dt>Download size</dt><dd id="crSize">1080 px</dd></dl>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-primary" href="{L(p, 'pricing/')}">Buy credits</a></div>
+    <p class="note" style="margin-top:14px">Receipts and credit history appear here after sign-in.</p></div>
 </div>'''
-    js = '''<script>{const pro=RTBG.isPro();document.getElementById('planName').textContent=pro?'Pro':'Free';document.getElementById('planSize').textContent=pro?'4000 px':'1080 px';document.getElementById('planBatch').textContent=pro?'100 photos':'5 photos';document.getElementById('upBtn').classList.toggle('hidden',pro);document.getElementById('freeBtn').classList.toggle('hidden',!pro);document.getElementById('freeBtn').addEventListener('click',()=>location.reload());}</script>'''
-    return simple(p, 'Account', 'Sign in to manage Pro, invoices and your settings.', inner, 'Account | RemoveTheBG', 'Sign in to RemoveTheBG to manage your plan and invoices.', js, noindex=True)
+    js = '''<script>{const c=RTBG.credits(),e=RTBG.creditExpiry();document.getElementById('crLeft').textContent=c;document.getElementById('crExp').textContent=c&&e?new Date(e).toLocaleDateString():'–';document.getElementById('crSize').textContent=c?'Up to 4000 px':'1080 px';}</script>'''
+    return simple(p, 'Account', 'Sign in to see your credits and receipts.', inner, 'Account | RemoveTheBG', 'Sign in to RemoveTheBG to see your credits and receipts.', js, noindex=True)
 
 def contact_page():
     p = 'contact/'
     inner = '''<div class="with-aside" style="padding-bottom:0"><form class="glass card" data-preview="Support messages are delivered once the support inbox is connected." data-title="Message ready" style="display:grid;gap:14px">
   <label class="lbl" for="cn">Name</label><input type="text" id="cn" autocomplete="name">
   <label class="lbl" for="ce">Email</label><input type="email" id="ce" required autocomplete="email">
-  <label class="lbl" for="ct">Topic</label><select id="ct"><option>Editor or Prompt Studio</option><option>Billing and Pro</option><option>Privacy</option><option>Something else</option></select>
+  <label class="lbl" for="ct">Topic</label><select id="ct"><option>Editor or Prompt Studio</option><option>Credits and billing</option><option>Privacy</option><option>Something else</option></select>
   <label class="lbl" for="cm">Message</label><textarea id="cm" required rows="6"></textarea>
   <p class="note">Please don't attach private photos or card details.</p>
   <button class="btn btn-primary">Send message</button></form>
@@ -412,14 +431,24 @@ def contact_page():
 def about_page():
     p = 'about/'
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover and product photo studio that runs in your browser. We built it for people who sell online and need clean, consistent images without a studio, a designer or an upload to someone else's server.</p>
-<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 2.4 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. One Pro plan adds full resolution and big batches.</li></ul>
+<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 2.4 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. Credit packs from ₹5 (5¢) a photo add HD downloads and big batches, with no subscription.</li></ul>
 <h2>Our principles</h2><p>Show the result before asking for money. Never redraw the customer's product. Keep photos on the customer's device.</p>
 <h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License: sneaker by Paul Gaudriault, perfume bottles by Fulvio Ciccolo.</p>
 <p><a class="btn btn-primary" href="{L(p, '#app')}" style="text-decoration:none;color:#fff">Open the editor</a></p></div>'''
     return simple(p, 'About RemoveTheBG', 'Private, fast product photos for sellers everywhere.', inner, 'About | RemoveTheBG', 'RemoveTheBG removes image backgrounds on your device and builds 3D product scenes from a text prompt.')
 
+LEGAL_PATCH = [  # (page, old text, new text): pricing changes applied on top of content.json
+  ('terms', 'One credit authorizes one new successful full-resolution PNG export.', 'One credit authorizes one new successful HD download: an editor image up to 4000 px or a Prompt Studio scene at 2048 px, in PNG or JPG.'),
+  ('terms', 'Free daily usage is separate from paid credits. Paid credits initially do not expire, subject to applicable law and accounting review.</p>', 'Free usage is separate from paid credits; free standard downloads may require viewing a short advertisement.</p><h2>Credit packs and expiry</h2><p>Credit packs are one-time purchases at the same price worldwide: 50 credits for ₹499 or US$4.99, valid 1 month; 500 credits for ₹2,999 or US$29.99, valid 6 months; 1,000 credits for ₹4,999 or US$49.99, valid 12 months. Validity runs from the date of purchase and is shown at checkout and in your account. Unused credits expire at the end of that period. Taxes are added where required by law.</p>'),
+  ('refunds', 'Credit packs are one-time purchases and do not automatically renew.', 'Credit packs are one-time purchases and do not automatically renew. Each pack has a validity period (1, 6 or 12 months, shown at checkout); unused credits expire at the end of it.'),
+]
+
 def legal(slug, h1, title):
     m = CONTENT[slug]
+    for k, o, n in LEGAL_PATCH:
+        if k == slug:
+            assert o in m, 'legal text changed: ' + o[:40]
+            m = m.replace(o, n)
     m = re.sub(r'<a href="/">RemoveTheBG</a>', '', m, count=1)
     m = re.sub(r'(?s)<h1>.*?</h1>', '', m, count=1)
     m = m.replace('href="/refunds.html"', f'href="{L(slug + "/", "refunds/")}"').replace('href="/privacy.html"', f'href="{L(slug + "/", "privacy/")}"').replace('href="/terms.html"', f'href="{L(slug + "/", "terms/")}"').replace('href="/contact.html"', f'href="{L(slug + "/", "contact/")}"').replace('href="/pricing.html"', f'href="{L(slug + "/", "pricing/")}"')
@@ -440,7 +469,7 @@ def use_case(slug, short, title):
   <h2 class="sec">Questions</h2>{faq(u['faq'])}
   <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor free</a></p>
 </div>
-<aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background on your device, then export in the size you need. Free exports up to 1080 px, no watermark.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Start free</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See Pro</a></p></aside></div>
+<aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background on your device, then export in the size you need. Free downloads up to 1080 px, no watermark. HD from ₹5 (5¢) a photo.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Start free</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See credit packs</a></p></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
     return simple(p, u['h1'], u['lead'], inner, f'{title}: Free Online Tool | RemoveTheBG', u['lead'][:155], '', ld=[faq_ld(u['faq'])])
 
