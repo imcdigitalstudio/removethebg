@@ -2,6 +2,7 @@
 # Builds removethebg.com on Netlify: pages from source/, large files fetched from permanent public addresses.
 set -euo pipefail
 python3 source/build.py site prod
+python3 source/cachebust.py site
 mkdir -p site/assets/vendor site/assets/models site/assets/img
 LIVE="https://removethebg.com"
 OLD="https://6afbf4b56f35e20ddcb4a364--jolly-cascaron-091445.netlify.app"
