@@ -22,12 +22,13 @@ else
   echo "warning: could not build the v3 model; using the original (the editor falls back to 320x320)"
   cp site/assets/models/cutout.onnx site/assets/models/cutout-v3.onnx
 fi
-get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg"
 get site/assets/img/icon.png "$LIVE/assets/img/icon.png" "$OLD/brand-icon.png"
 get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png"
-if get site/assets/img/hero-orig.webp "$LIVE/assets/img/hero-orig.webp" && get site/assets/img/hero-cut.webp "$LIVE/assets/img/hero-cut.webp" && get site/assets/img/og.jpg "$LIVE/assets/img/og.jpg"; then
-  echo "reused images from the live site"
-else
-  node source/make-images.mjs
-fi
+# Product photos (Unsplash License, free for commercial use; credits on the About page).
+U="https://images.unsplash.com"
+get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&fm=jpg" || true
+get site/assets/img/p-perfume.jpg "$U/photo-1594125311687-3b1b3eafa9f4?w=1600&q=85&fm=jpg" || true
+get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg" || true
+# Cut the product photos out with the v3 model: hero, editor sample, page images and og.jpg
+node source/make-images.mjs
 echo "build complete"
