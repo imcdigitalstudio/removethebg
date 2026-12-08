@@ -130,8 +130,8 @@ propGroup=new THREE.Group(), decorGroup=new THREE.Group(); world.add(propGroup,d
 
 // product card
 prodTex=null, prodAspect=1;
-prodMat=new THREE.MeshBasicMaterial({transparent:true,alphaTest:.02,side:THREE.DoubleSide,toneMapped:false});
-prod=new THREE.Mesh(new THREE.PlaneGeometry(1,1),prodMat); prod.castShadow=true;
+prodMat=new THREE.MeshLambertMaterial({transparent:true,alphaTest:.02,side:THREE.DoubleSide,color:0xffffff,emissive:0xffffff,toneMapped:false});
+prod=new THREE.Mesh(new THREE.PlaneGeometry(1,1),prodMat); prod.castShadow=true; prod.receiveShadow=true;
 prod.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaTest:.5});
 world.add(prod);
 // contact shadow
@@ -155,7 +155,8 @@ function buildProp(){
   propGroup.clear(); let top=0;
   const add=(geo,y,x=0,z=0)=>{const m=new THREE.Mesh(geo,propMat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;propGroup.add(m);return m;};
   if(S.cam==='top'){return 0;}
-  if(S.prop==='cylinder'){add(new THREE.CylinderGeometry(1.35,1.35,.7,96),.35);top=.7;}
+  if(S.prop==='cylinder'){add(new THREE.CylinderGeometry(1.35,1.35,.7,96),.35);top=.7;
+    if(S.metal){const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.035,16,120),accentMat);ring.rotation.x=Math.PI/2;ring.position.y=.7;ring.castShadow=true;propGroup.add(ring);}}
   if(S.prop==='cube'){add(new THREE.BoxGeometry(2.3,1,2.3),.5);top=1;}
   if(S.prop==='steps'){add(new THREE.CylinderGeometry(1.7,1.7,.35,96),.175);add(new THREE.CylinderGeometry(1.25,1.25,.35,96),.525);top=.7;}
   if(S.prop==='arch'){add(new THREE.CylinderGeometry(1.2,1.2,.45,96),.225);top=.45;
@@ -166,7 +167,7 @@ function buildProp(){
 function buildDecor(top){
   decorGroup.clear(); if(S.decor==='none'||S.cam==='top'&&S.decor==='none')return;
   const r0=S.prop==='none'||S.cam==='top'?1.8:(S.prop==='steps'?2.1:1.9);
-  const spots=[[-1,.6],[1,.9],[-1.4,-.4],[1.5,-.2],[.3,1.4]];
+  const spots=[[-1.5,.35],[1.6,.55],[-1.2,-.9],[1.3,-.85],[2.3,-.1]];
   spots.forEach(([dx,dz],i)=>{
     const ang=Math.atan2(dz,dx), x=Math.cos(ang)*r0+dx*.3, z=Math.sin(ang)*r0*.7+dz*.4;
     let m;
@@ -176,12 +177,12 @@ function buildDecor(top){
   });
 }
 const LIGHTSET={
-  studio:{c:0xffffff,i:1.45,pos:[-4,8,6],h:.62,hc:[0xffffff,0x9a9a9a],exp:1.05,fill:.4},
-  morning:{c:0xffe2bf,i:1.7,pos:[-8,5.5,4],h:.5,hc:[0xdfe9ff,0x8f857a],exp:1.05,fill:.25},
-  noon:{c:0xfff8ee,i:2.1,pos:[1.5,11,3.5],h:.55,hc:[0xcfe6ff,0xa08f78],exp:1.02,fill:.25},
-  sunset:{c:0xff9f5c,i:2.0,pos:[-9,3,2.5],h:.38,hc:[0xffc9a0,0x5d4a5a],exp:1.0,fill:.15},
-  dramatic:{c:0xfff1e0,i:2.6,pos:[-6,7,2.5],h:.3,hc:[0xffffff,0x3a3a3a],exp:1.0,fill:.3},
-  neon:{c:0xb49cff,i:.9,pos:[-4,8,6],h:.3,hc:[0x6b4cff,0x1a1a33],exp:1.05,fill:.1}
+  studio:{c:0xffffff,i:1.45,pos:[-4,8,6],h:.62,hc:[0xffffff,0x9a9a9a],exp:1.05,fill:.4,pe:[0xffffff,0.56],pl:0.24},
+  morning:{c:0xffe2bf,i:1.7,pos:[-8,5.5,4],h:.5,hc:[0xdfe9ff,0x8f857a],exp:1.05,fill:.25,pe:[0xfff2e4,0.5],pl:0.27},
+  noon:{c:0xfff8ee,i:2.1,pos:[1.5,11,3.5],h:.55,hc:[0xcfe6ff,0xa08f78],exp:1.02,fill:.25,pe:[0xffffff,0.52],pl:0.22},
+  sunset:{c:0xff9f5c,i:2.0,pos:[-9,3,2.5],h:.38,hc:[0xffc9a0,0x5d4a5a],exp:1.0,fill:.15,pe:[0xffd9bd,0.46],pl:0.3},
+  dramatic:{c:0xfff1e0,i:2.6,pos:[-6,7,2.5],h:.3,hc:[0xffffff,0x3a3a3a],exp:1.0,fill:.3,pe:[0xfff2e8,0.36],pl:0.3},
+  neon:{c:0xb49cff,i:.9,pos:[-4,8,6],h:.3,hc:[0x6b4cff,0x1a1a33],exp:1.05,fill:.1,pe:[0xd4c6ff,0.42],pl:0.5}
 };
 function build(){
   const lift=h=>{const [r,g,b]=rgb(h);const l=(.2126*r+.7152*g+.0722*b)/255;return l<.16?mix(h,'#ffffff',.16-l+.05):h;};
@@ -208,6 +209,7 @@ function build(){
   const L=LIGHTSET[S.light]; key.color.setHex(L.c); key.intensity=L.i; key.position.set(...L.pos); key.target.position.set(0,.8,0);
   hemi.intensity=L.h; hemi.color.setHex(L.hc[0]); hemi.groundColor.setHex(L.hc[1]); fill.intensity=L.fill; fill.position.set(6,4,8);
   renderer.toneMappingExposure=L.exp;
+  prodMat.emissive.setHex(L.pe[0]); prodMat.emissiveIntensity=L.pe[1]; prodMat.color.setScalar(L.pl);
   neonA.intensity=S.light==='neon'?2.4:0; neonB.intensity=S.light==='neon'?2.4:0; neonA.position.set(-3.5,2.6,2.5); neonB.position.set(3.5,2.2,2);
   scene.background=null;
 
@@ -222,8 +224,8 @@ function build(){
 const PROP_FRONT={cylinder:1.35,cube:1.15,steps:1.25,arch:1.2,none:0};
 function placeProduct(top){
   if(!prodTex)return;
-  prodMat.map=prodTex; prodMat.needsUpdate=true; prod.customDepthMaterial.map=prodTex; prod.customDepthMaterial.alphaMap=null; prod.customDepthMaterial.needsUpdate=true;
-  let h=S.cam==='top'?2.8:(S.prop==='none'?2.6:2.1), w=h*prodAspect; const maxW=S.cam==='top'?3.4:3.0; if(w>maxW){w=maxW;h=w/prodAspect;}
+  prodMat.map=prodTex; prodMat.emissiveMap=prodTex; prodMat.needsUpdate=true; prod.customDepthMaterial.map=prodTex; prod.customDepthMaterial.alphaMap=null; prod.customDepthMaterial.needsUpdate=true;
+  let h=S.cam==='top'?2.8:(S.prop==='none'?2.7:2.3), w=h*prodAspect; const maxW=S.cam==='top'?3.4:3.2; if(w>maxW){w=maxW;h=w/prodAspect;}
   prod.scale.set(w,h,1);
   const foot=Math.max(.25,prodFoot.w)*w;
   if(S.cam==='top'){prod.rotation.set(-Math.PI/2,0,0);prod.position.set(0,.12,0);prodBase.x=0;prodBase.z=0;prodShift=0;contact.visible=contact2.visible=false;return;}
@@ -237,7 +239,7 @@ function placeProduct(top){
   contact2.scale.set(foot*.95,Math.max(.14,foot*.16),1); contact2.position.set(0,top+.008,front+.02);
 }
 function setCamera(){
-  const views={front:{p:[0,2.4,9.5],t:[0,1.25,0]},angle:{p:[5.2,3.1,8.2],t:[0,1.2,0]},low:{p:[0,.7,9],t:[0,1.6,0]},top:{p:[0,11,.001],t:[0,0,0]}};
+  const views={front:{p:[0,2.35,8.6],t:[0,1.45,0]},angle:{p:[4.8,3.0,7.4],t:[0,1.4,0]},low:{p:[0,.8,8.2],t:[0,1.75,0]},top:{p:[0,11,.001],t:[0,0,0]}};
   camera.userData.view=views[S.cam];
 }
 
