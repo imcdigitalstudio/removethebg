@@ -78,9 +78,9 @@ if (!hero) { // no product photos: old behaviour with the dog sample
   fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
 }
 const { W, H, cut } = hero;
-const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#f3f4f7}.b{fill:#6aa2ff}.s{font:28px sans-serif;fill:#a3a8b5}</style>
+const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#f3f4f7}.b{fill:#ff9a66}.s{font:28px sans-serif;fill:#a3a8b5}</style>
 <text x="60" y="230" class="t">Product photos</text><text x="60" y="300" class="t">that sell, in</text><text x="60" y="370" class="t b">seconds.</text>
-<text x="60" y="450" class="s">Free background remover + 3D scenes</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
+<text x="60" y="450" class="s">Background remover for product photos</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
 const cutSmall = await sharp(cut).resize({ width: 560, height: 560, fit: 'inside' }).png().toBuffer();
 const cm = await sharp(cutSmall).metadata();
 await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#08090c' } })
