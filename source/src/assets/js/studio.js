@@ -91,7 +91,7 @@ const ROUGH={marble:.22,wood:.62,concrete:.92,terrazzo:.55,linen:.95,sand:.98,pa
 const DEFAULT_MAIN={marble:'#f2f0ec',wood:'#b8865a',concrete:'#b9b7b2',terrazzo:'#efe9df',linen:'#e9e1d3',sand:'#e2cda7',paper:'#efeeea'};
 
 
-let goboTex, canvas, wrap, renderer, scene, camera, world, hemi, key, fill, neonA, neonB, sweep, table, wall, backMat, tableMat, propMat, accentMat, propGroup, decorGroup, prodMat, prod, contact, goboMat, gobo, goboTexs, prodTex=null, prodAspect=1, running=true, ready=false;
+let goboTex, canvas, wrap, renderer, scene, camera, world, hemi, key, fill, neonA, neonB, sweep, table, wall, backMat, tableMat, propMat, accentMat, propGroup, decorGroup, prodMat, prod, contact, goboMat, gobo, goboTexs, prodTex=null, prodAspect=1, running=true, ready=false, contact2, prodFoot={c:.5,w:1}, prodBase={x:0,z:0}, prodShift=0;
 const S={surface:'marble',prop:'cylinder',light:'morning',gobo:'leaves',cam:'front',decor:'none',back:'#ece7df',main:'#f2f0ec',accent:'#d4af37',metal:true};
 let yaw=0,pitch=0,tYaw=0,tPitch=0;
 function setup(){
@@ -135,9 +135,11 @@ prod=new THREE.Mesh(new THREE.PlaneGeometry(1,1),prodMat); prod.castShadow=true;
 prod.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,alphaTest:.5});
 world.add(prod);
 // contact shadow
-const cs=document.createElement('canvas');cs.width=256;cs.height=128;{const g=cs.getContext('2d');const r=g.createRadialGradient(128,64,6,128,64,124);r.addColorStop(0,'rgba(0,0,0,.6)');r.addColorStop(.5,'rgba(0,0,0,.22)');r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,256,128);}
-contact=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cs),transparent:true,depthWrite:false,toneMapped:false}));
-contact.rotation.x=-Math.PI/2; world.add(contact);
+// two layers: a wide soft shadow and a tight dark one where the product touches the surface
+const shadowMesh=(stops)=>{const cs=document.createElement('canvas');cs.width=cs.height=256;const g=cs.getContext('2d');const r=g.createRadialGradient(128,128,0,128,128,128);stops.forEach(([o,a])=>r.addColorStop(o,'rgba(0,0,0,'+a+')'));g.fillStyle=r;g.fillRect(0,0,256,256);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cs),transparent:true,depthWrite:false,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));m.rotation.x=-Math.PI/2;m.renderOrder=1;world.add(m);return m;};
+contact=shadowMesh([[0,.5],[.45,.26],[.75,.08],[1,0]]);
+contact2=shadowMesh([[0,.78],[.35,.5],[.7,.12],[1,0]]);
 
 // gobo (shadow pattern) - invisible card in the light path that only casts shadow
 goboTex=function(kind){const cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');g.clearRect(0,0,512,512);g.fillStyle='#000';
@@ -216,13 +218,23 @@ function build(){
   placeProduct(top);
   setCamera();
 }
+// how far in front of the podium centre the product stands, so it sits on the near part of the top
+const PROP_FRONT={cylinder:1.35,cube:1.15,steps:1.25,arch:1.2,none:0};
 function placeProduct(top){
   if(!prodTex)return;
   prodMat.map=prodTex; prodMat.needsUpdate=true; prod.customDepthMaterial.map=prodTex; prod.customDepthMaterial.alphaMap=null; prod.customDepthMaterial.needsUpdate=true;
   let h=S.cam==='top'?2.8:(S.prop==='none'?2.6:2.1), w=h*prodAspect; const maxW=S.cam==='top'?3.4:3.0; if(w>maxW){w=maxW;h=w/prodAspect;}
   prod.scale.set(w,h,1);
-  if(S.cam==='top'){prod.rotation.set(-Math.PI/2,0,0);prod.position.set(0,.12,0);contact.visible=false;}
-  else{prod.rotation.set(0,0,0);prod.position.set(0,top+h/2,0);contact.visible=true;contact.scale.set(w*1.05,Math.min(1.2,w*.35),1);contact.position.set(0,top+.004,.05);}
+  const foot=Math.max(.25,prodFoot.w)*w;
+  if(S.cam==='top'){prod.rotation.set(-Math.PI/2,0,0);prod.position.set(0,.12,0);prodBase.x=0;prodBase.z=0;prodShift=0;contact.visible=contact2.visible=false;return;}
+  prod.rotation.set(0,0,0);
+  const front=S.prop==='none'?.35:PROP_FRONT[S.prop]*.38;
+  prodBase.x=0; prodBase.z=front; prodShift=(.5-prodFoot.c)*w;
+  // sink the card very slightly so the lowest pixels meet the surface instead of hovering above it
+  prod.position.set(0,top+h/2-h*.006,front);
+  contact.visible=contact2.visible=true;
+  contact.scale.set(foot*1.3,Math.max(.35,foot*.42),1); contact.position.set(0,top+.006,front+.02);
+  contact2.scale.set(foot*.95,Math.max(.14,foot*.16),1); contact2.position.set(0,top+.008,front+.02);
 }
 function setCamera(){
   const views={front:{p:[0,2.4,9.5],t:[0,1.25,0]},angle:{p:[5.2,3.1,8.2],t:[0,1.2,0]},low:{p:[0,.7,9],t:[0,1.6,0]},top:{p:[0,11,.001],t:[0,0,0]}};
@@ -238,7 +250,7 @@ function frame(){
     if(S.cam!=='top'){p.applyAxisAngle(new THREE.Vector3(0,1,0),yaw);const side=new THREE.Vector3().crossVectors(p,new THREE.Vector3(0,1,0)).normalize();p.applyAxisAngle(side,pitch);}
     camera.position.copy(t).add(p);camera.lookAt(t);
     if(S.cam==='top')camera.up.set(0,0,-1);else camera.up.set(0,1,0);
-    if(S.cam!=='top'){prod.rotation.y=Math.atan2(camera.position.x-prod.position.x,camera.position.z-prod.position.z);}}
+    if(S.cam!=='top'){const ry=Math.atan2(camera.position.x-prodBase.x,camera.position.z-prodBase.z);prod.rotation.y=ry;prod.position.x=prodBase.x+prodShift*Math.cos(ry);prod.position.z=prodBase.z-prodShift*Math.sin(ry);}}
   renderer.render(scene,camera);
 }
 function applyPrompt(text){
@@ -296,6 +308,9 @@ function setProduct(cv){
   if(x1<=x0||y1<=y0)return false;
   const out=document.createElement('canvas');out.width=x1-x0+2;out.height=y1-y0+2;out.getContext('2d').drawImage(cv,-x0,-y0);
   prodTex&&prodTex.dispose(); prodTex=new THREE.CanvasTexture(out); prodTex.encoding=THREE.sRGBEncoding; prodTex.anisotropy=8;
+  const fh=out.height,fw=out.width,fd=out.getContext('2d').getImageData(0,0,fw,fh).data,y0f=Math.floor(fh*.88);let fx0=fw,fx1=-1;
+  for(let y=y0f;y<fh;y++)for(let x=0;x<fw;x++)if(fd[(y*fw+x)*4+3]>60){if(x<fx0)fx0=x;if(x>fx1)fx1=x;}
+  prodFoot=fx1>fx0?{c:(fx0+fx1)/2/fw,w:(fx1-fx0)/fw}:{c:.5,w:1};
   prodAspect=out.width/out.height; if(ready)build(); return true;
 }
 function init(c,w){
