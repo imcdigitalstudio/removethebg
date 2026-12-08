@@ -1,11 +1,13 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Free + one Pro plan.
-  prices: {
-    USD: { symbol: '$', locale: 'en-US', month: 6.99, year: 62.99 },
-    INR: { symbol: '₹', locale: 'en-IN', month: 199, year: 1399 }
+  // Edit prices here. Same price in India and abroad (about ₹100 = $1). No subscription.
+  packs: {
+    p50:   { credits: 50,   months: 1,  INR: 499,  USD: 4.99 },
+    p500:  { credits: 500,  months: 6,  INR: 2999, USD: 29.99 },
+    p1000: { credits: 1000, months: 12, INR: 4999, USD: 49.99 }
   },
+  prices: { USD: { symbol: '$', locale: 'en-US' }, INR: { symbol: '₹', locale: 'en-IN' } },
   freeMaxPx: 1080,
   proMaxPx: 4000,
   freeBatch: 5,
@@ -18,10 +20,27 @@ RTBG.config = {
   };
   RTBG.store = store;
 
-  // plan (front-end preview: real plan comes from the account API once connected)
-  RTBG.isPro = () => store.get('rtbg.plan', 'free') === 'pro';
-  const paintPlan = () => document.documentElement.classList.toggle('is-pro', RTBG.isPro());
+  // credits (front-end only for now; the real balance will come from the account server)
+  RTBG.credits = () => {
+    const exp = +store.get('rtbg.creditsExp', 0);
+    if (exp && Date.now() > exp) { store.set('rtbg.credits', '0'); store.set('rtbg.creditsExp', '0'); }
+    return Math.max(0, parseInt(store.get('rtbg.credits', '0'), 10) || 0);
+  };
+  RTBG.creditExpiry = () => +store.get('rtbg.creditsExp', 0);
+  RTBG.isPro = () => RTBG.credits() > 0;
+  const paintPlan = () => {
+    const c = RTBG.credits();
+    document.documentElement.classList.toggle('is-pro', c > 0);
+    document.querySelectorAll('[data-credit-pill]').forEach(el => { el.textContent = c.toLocaleString() + (c === 1 ? ' credit' : ' credits'); });
+  };
+  RTBG.useCredit = () => {
+    const c = RTBG.credits(); if (c < 1) return false;
+    store.set('rtbg.credits', String(c - 1)); paintPlan(); return true;
+  };
+  RTBG.paintPlan = paintPlan;
   paintPlan();
+  // test hosts (Netlify previews, local) can add test credits; the live site cannot
+  RTBG.isTestHost = !/(^|\.)removethebg\.com$/.test(location.hostname);
 
   // currency: India sees INR, everyone else USD; the user can switch
   const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
@@ -63,8 +82,8 @@ RTBG.config = {
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
   }
-  RTBG.upgrade = (why) => RTBG.modal('This is a Pro feature', (why ? why + ' ' : '') + 'Pro is ' + RTBG.money(RTBG.config.prices[RTBG.currency].month) + ' a month or ' + RTBG.money(RTBG.config.prices[RTBG.currency].year) + ' a year.', [
-    { label: 'See Pro', href: document.body.dataset.pricing, primary: true },
+  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 HD photos. No subscription.', [
+    { label: 'See credit packs', href: document.body.dataset.pricing, primary: true },
     { label: 'Not now' }
   ]);
 
@@ -78,34 +97,39 @@ RTBG.config = {
 
   // pricing widgets (pricing page + home)
   const paintPrices = () => {
-    const p = RTBG.config.prices[RTBG.currency];
-    const period = store.get('rtbg.period', 'year');
-    document.querySelectorAll('[data-price="pro"]').forEach(el => {
-      el.innerHTML = RTBG.money(period === 'year' ? p.year : p.month) + ' <small>/' + (period === 'year' ? 'year' : 'month') + '</small>';
+    const cur = RTBG.currency;
+    Object.entries(RTBG.config.packs).forEach(([id, pk]) => {
+      const per = pk[cur] / pk.credits;
+      document.querySelectorAll('[data-pack-price="' + id + '"]').forEach(el => { el.textContent = RTBG.money(pk[cur]); });
+      document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => {
+        el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
+      });
     });
-    document.querySelectorAll('[data-per="pro"]').forEach(el => {
-      el.textContent = period === 'year' ? 'About ' + RTBG.money(p.year / 12) + ' a month, billed yearly' : 'or ' + RTBG.money(p.year) + ' a year, save ' + Math.round((1 - p.year / (p.month * 12)) * 100) + '%';
-    });
-    document.querySelectorAll('[data-price-free]').forEach(el => { el.innerHTML = RTBG.money(0) + ' <small>forever</small>'; });
-    document.querySelectorAll('.period button').forEach(b => b.classList.toggle('on', b.dataset.period === period));
-    document.querySelectorAll('.cur').forEach(s => { s.value = RTBG.currency; });
-    document.querySelectorAll('[data-save]').forEach(el => { el.textContent = 'save ' + Math.round((1 - p.year / (p.month * 12)) * 100) + '%'; });
+    document.querySelectorAll('[data-price-free]').forEach(el => { el.textContent = RTBG.money(0); });
+    document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
-  document.querySelectorAll('.period button').forEach(b => b.addEventListener('click', () => { store.set('rtbg.period', b.dataset.period); paintPrices(); }));
   document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => { RTBG.currency = s.value; store.set('rtbg.cur', s.value); paintPrices(); }));
   paintPrices();
 
-  // checkout buttons (payments connect in the backend step)
+  // checkout buttons (Razorpay connects in the payments step)
   document.querySelectorAll('[data-checkout]').forEach(b => b.addEventListener('click', e => {
     e.preventDefault();
-    const period = store.get('rtbg.period', 'year');
-    RTBG.modal('Checkout is being connected', 'In the live site this opens secure checkout for Pro (' + (period === 'year' ? 'yearly' : 'monthly') + ', ' + RTBG.currency + '). For this preview you can switch Pro on to test the Pro features.', [
-      { label: 'Preview as Pro', primary: true, onClick: () => { store.set('rtbg.plan', 'pro'); paintPlan(); } },
+    const pk = RTBG.config.packs[b.dataset.checkout]; if (!pk) return;
+    const what = pk.credits.toLocaleString() + ' credits for ' + RTBG.money(pk[RTBG.currency]) + ', valid ' + pk.months + (pk.months === 1 ? ' month' : ' months');
+    if (!RTBG.isTestHost) {
+      RTBG.modal('Credit packs open soon', what + '. Payments are being connected. Free downloads work now.', [{ label: 'OK', primary: true }]);
+      return;
+    }
+    RTBG.modal('Test checkout', what + '. This is a test site, so no payment is taken. Add test credits to try HD downloads.', [
+      { label: 'Add test credits', primary: true, onClick: () => {
+        store.set('rtbg.credits', String(RTBG.credits() + pk.credits));
+        store.set('rtbg.creditsExp', String(Date.now() + pk.months * 30 * 864e5));
+        paintPlan();
+      } },
       { label: 'Close' }
     ]);
   }));
-  document.querySelectorAll('[data-plan-free]').forEach(b => b.addEventListener('click', () => { store.set('rtbg.plan', 'free'); paintPlan(); }));
 
   // forms in preview: handle locally
   document.querySelectorAll('form[data-preview]').forEach(f => f.addEventListener('submit', e => {
