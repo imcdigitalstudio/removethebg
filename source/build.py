@@ -337,7 +337,7 @@ def home():
   <div class="wrap">
     <div class="split glass reveal">
       <div><div class="kicker" style="color:var(--green)">Private by design</div><h2>Your photos never leave your device</h2>
-        <p class="lead">The cutout model is 2.4 MB and runs inside your browser. Unreleased products, customer photos and personal pictures stay with you.</p>
+        <p class="lead">The cutout model is 4.6 MB and runs inside your browser. Unreleased products, customer photos and personal pictures stay with you.</p>
         <ul class="checks"><li>No image upload for editing</li><li>Works on slow connections after the first load</li><li>No sign-up needed</li></ul></div>
       <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
@@ -431,7 +431,7 @@ def contact_page():
 def about_page():
     p = 'about/'
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover and product photo studio that runs in your browser. We built it for people who sell online and need clean, consistent images without a studio, a designer or an upload to someone else's server.</p>
-<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 2.4 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. Credit packs from ₹5 (5¢) a photo add HD downloads and big batches, with no subscription.</li></ul>
+<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 4.6 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. Credit packs from ₹5 (5¢) a photo add HD downloads and big batches, with no subscription.</li></ul>
 <h2>Our principles</h2><p>Show the result before asking for money. Never redraw the customer's product. Keep photos on the customer's device.</p>
 <h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License: sneaker by Paul Gaudriault, perfume bottles by Fulvio Ciccolo.</p>
 <p><a class="btn btn-primary" href="{L(p, '#app')}" style="text-decoration:none;color:#fff">Open the editor</a></p></div>'''
