@@ -13,6 +13,15 @@ for f in ort.min.js ort-wasm-simd-threaded.wasm ort-wasm-simd-threaded.mjs; do
 done
 # U2-Net-p (Apache-2.0), identical to the model the site used before
 get site/assets/models/cutout.onnx https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx "$LIVE/assets/models/cutout.onnx"
+# v3: same U2-Net-p weights, any input size, 16-bit weights (2.4 MB). New file name so browsers fetch it fresh.
+V3_MD5="df4c0ddf708d625ddadfb9bcb0964a2b"
+if pip install --quiet --disable-pip-version-check onnx==1.23.2 && python3 source/make-model.py site/assets/models/cutout.onnx site/assets/models/cutout-v3.onnx; then
+  sum=$(md5sum site/assets/models/cutout-v3.onnx | cut -d' ' -f1)
+  [ "$sum" = "$V3_MD5" ] && echo "v3 model verified" || echo "warning: v3 model checksum $sum differs from the tested one"
+else
+  echo "warning: could not build the v3 model; using the original (the editor falls back to 320x320)"
+  cp site/assets/models/cutout.onnx site/assets/models/cutout-v3.onnx
+fi
 get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg"
 get site/assets/img/icon.png "$LIVE/assets/img/icon.png" "$OLD/brand-icon.png"
 get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png"
