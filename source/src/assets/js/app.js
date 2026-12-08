@@ -1,4 +1,4 @@
-/* RemoveTheBG editor: on-device cutout, background editor, Prompt Studio, batch, export. */
+/* RemoveTheBG editor: server cutout (1 credit per photo) with on-device fallback, background editor, batch, export. */
 {
   const $ = id => document.getElementById(id);
   const root = document.body.dataset.root || './';
@@ -26,7 +26,7 @@
   })().catch(e => { sessionP = null; throw e; }));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image we can read.')); i.src = src; });
 
-  /* ---------- cutout with the owner's 4.6 MB model, unchanged (320 × 320 mask, scaled up) ---------- */
+  /* ---------- on-device cutout with the 4.6 MB model, unchanged (320 × 320 mask, scaled up). Used as the fallback and for the free sample. ---------- */
   async function cutout(img) {
     const s = await getSession();
     const N = 320, c = document.createElement('canvas'); c.width = c.height = N;
@@ -39,12 +39,34 @@
     const mc = document.createElement('canvas'); mc.width = mc.height = N; const mg = mc.getContext('2d'), mi = mg.createImageData(N, N);
     for (let i = 0; i < plane; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; mi.data[i * 4 + 3] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255); }
     mg.putImageData(mi, 0, 0);
+    return compose(img, mc);
+  }
+  // Puts the photo and a mask (any image whose alpha channel is the cutout) together at the photo's own size.
+  function compose(img, mask) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
     const W = Math.round(iw * sc), H = Math.round(ih * sc), cut = document.createElement('canvas'); cut.width = W; cut.height = H;
-    const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mc, 0, 0, W, H); cg.globalCompositeOperation = 'source-over';
+    const cg = cut.getContext('2d'); cg.drawImage(img, 0, 0, W, H); cg.globalCompositeOperation = 'destination-in'; cg.imageSmoothingQuality = 'high'; cg.drawImage(mask, 0, 0, W, H); cg.globalCompositeOperation = 'source-over';
     const id = cg.getImageData(0, 0, W, H); cleanEdges(id.data, W, H); cg.putImageData(id, 0, 0);
-    RTBG.track && RTBG.track('remove');
     return cut;
+  }
+  // Server cutout: the photo (shrunk to 1536 px) goes to our server, which uses 1 credit and sends back a cutout.
+  // Returns the cut canvas, or null when the server is not available (then the caller falls back to the device).
+  async function serverCutout(img) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, 1536 / Math.max(iw, ih));
+    const c = document.createElement('canvas'); c.width = Math.round(iw * k); c.height = Math.round(ih * k);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height);
+    const data = c.toDataURL('image/jpeg', .9); let lastErr = '';
+    for (const info of RTBG.codeInfo().filter(x => x.left > 0)) {
+      let r; try { r = await fetch('/api/cutout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: info.code, image: data }) }); } catch (e) { return null; }
+      if (r.ok && /image\/png/.test(r.headers.get('content-type') || '')) {
+        const url = URL.createObjectURL(await r.blob());
+        try { const m = await loadImg(url); return compose(img, m); } finally { URL.revokeObjectURL(url); }
+      }
+      if (r.status === 402) { lastErr = 'These credits are used up or have expired.'; continue; }
+      if (r.status === 503 || r.status === 502) return null;
+      const j = await r.json().catch(() => ({})); throw new Error(j.error || 'Could not remove the background.');
+    }
+    throw new Error(lastErr || 'No credits left.');
   }
   // Cleaner edges (after the model, which stays unchanged): drops the faint halo and recolours
   // half-transparent edge pixels from the product next to them, so no background colour bleeds in.
@@ -82,25 +104,34 @@
     });
     $('zipBtn').classList.toggle('hidden', state.items.filter(i => i.trimmed).length < 2);
   }
-  function select(i) { state.cur = i; paintStrip(); render(); if (state.mode === 'studio') pushStudio(); if (typeof paintUndo === 'function') paintUndo(); }
+  function select(i) { state.cur = i; paintStrip(); render(); if (typeof paintUndo === 'function') paintUndo(); }
   const current = () => state.items[state.cur];
 
-  async function addFiles(files) {
+  // Removing a background costs 1 credit (server). If the server is not switched on or fails, the photo is done on the device instead, with no charge.
+  async function removeBg(img) {
+    let cut = null;
+    try { cut = await serverCutout(img); } catch (e) { throw e; }
+    if (!cut) cut = await cutout(img);
+    RTBG.track && RTBG.track('remove');
+    return cut;
+  }
+  async function addFiles(files, sample) {
     const imgs = [...files].filter(f => f.type.startsWith('image/'));
     if (!imgs.length) return say('Choose a JPG, PNG or WebP image.');
-    const limit = RTBG.isPro() ? cfg.proBatch : cfg.freeBatch;
-    if (imgs.length > limit) RTBG.upgrade(`Free batches hold ${cfg.freeBatch} photos; you added ${imgs.length}. The first ${limit} will be processed. With credits a batch holds ${cfg.proBatch}.`);
+    if (!RTBG.isPro()) return RTBG.upgrade('Removing a background costs 1 credit per photo. Try the free sample first, then buy a credit pack.');
+    const limit = Math.min(cfg.proBatch, RTBG.credits());
+    if (imgs.length > limit) say(`You have ${RTBG.credits()} credit${RTBG.credits() === 1 ? '' : 's'}, so the first ${limit} photo${limit === 1 ? '' : 's'} will be done.`);
     const batch = imgs.slice(0, limit).map(f => addItem({ name: f.name.replace(/\.[^.]+$/, ''), file: f }));
     $('empty').classList.add('hidden');
     for (const [n, it] of batch.entries()) {
       try {
-        if (it.file.size > 15 * 1024 * 1024) throw new Error('Images must be under 15 MB.');
+        if (it.file.size > 25 * 1024 * 1024) throw new Error('Images must be under 25 MB.');
         say(batch.length > 1 ? `Removing background ${n + 1} of ${batch.length}…` : 'Removing background…', true);
         it.img = await loadImg(URL.createObjectURL(it.file));
-        it.cut = await cutout(it.img); it.trimmed = trim(it.cut);
+        it.cut = await removeBg(it.img); it.trimmed = trim(it.cut);
         if (!it.trimmed) throw new Error('No clear subject found in this photo.');
       } catch (e) { it.error = e.message; say(e.message); }
-      paintStrip(); if (state.items.indexOf(it) === state.cur) { render(); if (state.mode === 'studio') pushStudio(); }
+      paintStrip(); if (state.items.indexOf(it) === state.cur) render();
     }
     if (batch.some(b => b.trimmed)) say(batch.length > 1 ? 'Batch ready' : 'Background removed');
   }
@@ -135,14 +166,14 @@
   const GRADS = { gradSky: ['#dbe8ff', '#9cc1ff'], gradPeach: ['#fde3d3', '#f3a98d'], gradMint: ['#e2f6ec', '#9fd9bd'], gradNight: ['#1d2338', '#3b2f5c'] };
   function render() {
     const it = current();
-    wrapEl.classList.toggle('checker', state.mode === 'clean' && state.bg === 'transparent');
+    wrapEl.classList.toggle('checker', state.bg === 'transparent');
     if (!it || !it.trimmed) { clean.classList.add('hidden'); return; }
-    clean.classList.toggle('hidden', state.mode !== 'clean');
+    clean.classList.remove('hidden');
     drawScene(clean, it, 1200);
   }
   // before/after
   const peek = $('peekBtn');
-  const showOrig = on => { const it = current(); if (!it || !it.img || state.mode !== 'clean') return; if (on) { const g = clean.getContext('2d'); g.clearRect(0, 0, clean.width, clean.height); const s = Math.min(clean.width / it.img.naturalWidth, clean.height / it.img.naturalHeight); const w = it.img.naturalWidth * s, h = it.img.naturalHeight * s; g.drawImage(it.img, (clean.width - w) / 2, (clean.height - h) / 2, w, h); } else render(); };
+  const showOrig = on => { const it = current(); if (!it || !it.img) return; if (on) { const g = clean.getContext('2d'); g.clearRect(0, 0, clean.width, clean.height); const s = Math.min(clean.width / it.img.naturalWidth, clean.height / it.img.naturalHeight); const w = it.img.naturalWidth * s, h = it.img.naturalHeight * s; g.drawImage(it.img, (clean.width - w) / 2, (clean.height - h) / 2, w, h); } else render(); };
   ['pointerdown', 'keydown'].forEach(ev => peek.addEventListener(ev, e => { if (ev === 'keydown' && e.key !== ' ' && e.key !== 'Enter') return; showOrig(true); }));
   ['pointerup', 'pointerleave', 'keyup', 'blur'].forEach(ev => peek.addEventListener(ev, () => showOrig(false)));
 
@@ -184,7 +215,7 @@
     if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); });
   }
   clean.addEventListener('pointerdown', e => {
-    const it = current(); if (!brush || state.mode !== 'clean' || !it || !it.cut) return;
+    const it = current(); if (!brush || !it || !it.cut) return;
     e.preventDefault(); clean.setPointerCapture(e.pointerId);
     const snap = document.createElement('canvas'); snap.width = it.cut.width; snap.height = it.cut.height; snap.getContext('2d').drawImage(it.cut, 0, 0);
     (it.undo = it.undo || []).push(snap); if (it.undo.length > 8) it.undo.shift();
@@ -199,55 +230,9 @@
     it.trimmed = trim(it.cut) || it.trimmed; it.thumb = null; paintStrip(); render(); paintUndo();
   });
 
-  /* ---------- Prompt Studio (3D) ---------- */
-  const sCanvas = $('studioCanvas');
-  let studioReady = false;
-  async function ensureStudio() {
-    if (studioReady) return;
-    if (!window.THREE) await loadScript(root + 'assets/vendor/three.min.js');
-    if (!window.Studio) await loadScript(root + 'assets/js/studio.js');
-    Studio.init(sCanvas, wrapEl); studioReady = true;
-    const fillSel = (id, obj) => { $(id).innerHTML = Object.entries(obj).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); };
-    fillSel('sSurface', Studio.options.surface); fillSel('sProp', Studio.options.prop); fillSel('sLight', Studio.options.light);
-    fillSel('sGobo', Studio.options.gobo); fillSel('sCam', Studio.options.cam); fillSel('sDecor', Studio.options.decor);
-    applyPrompt();
-  }
-  function pushStudio() { const it = current(); if (studioReady && it && it.cut) Studio.setProduct(it.cut); }
-  const syncStudio = () => { const S = Studio.state; $('sSurface').value = S.surface; $('sProp').value = S.prop; $('sLight').value = S.light; $('sGobo').value = S.gobo; $('sCam').value = S.cam; $('sDecor').value = S.decor; $('sBack').value = S.back; $('sMain').value = S.main; };
-  function applyPrompt() {
-    const out = Studio.applyPrompt($('prompt').value);
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    $('understood').innerHTML = out.hits.map(([k, v]) => `<span class="tag"><b>${esc(k)}</b>${esc(v)}</span>`).join('') + out.miss.map(w => `<span class="tag miss" title="Not in the studio vocabulary yet">${esc(w)}</span>`).join('');
-    syncStudio(); pushStudio();
-    say(out.fixed.length ? `Scene ready · fixed spelling: ${out.fixed.map(([o, w]) => o + ' → ' + w).join(', ')}` : out.miss.length ? `Scene ready · ${out.miss.length} word(s) not understood` : 'Scene ready');
-  }
-  $('promptGo').addEventListener('click', applyPrompt);
-  $('prompt').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); applyPrompt(); } });
-  $('examples').addEventListener('click', e => { const c = e.target.closest('[data-p]'); if (!c) return; document.querySelectorAll('#examples .on').forEach(x => x.classList.remove('on')); c.classList.add('on'); $('prompt').value = c.dataset.p; applyPrompt(); });
-  [['sSurface', 'surface'], ['sProp', 'prop'], ['sLight', 'light'], ['sGobo', 'gobo'], ['sCam', 'cam'], ['sDecor', 'decor']].forEach(([id, k]) => $(id).addEventListener('change', e => { Studio.set(k, e.target.value); syncStudio(); }));
-  $('sBack').addEventListener('input', e => Studio.set('back', e.target.value));
-  $('sMain').addEventListener('input', e => Studio.set('main', e.target.value));
-
-  /* ---------- modes ---------- */
-  async function setMode(m) {
-    state.mode = m;
-    document.querySelectorAll('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.mode === m); b.setAttribute('aria-selected', b.dataset.mode === m); });
-    $('panelClean').classList.toggle('hidden', m !== 'clean'); $('panelStudio').classList.toggle('hidden', m !== 'studio');
-    sCanvas.classList.toggle('hidden', m !== 'studio'); peek.classList.toggle('hidden', m !== 'clean');
-    if (m === 'studio') { say('Opening Prompt Studio…', true); try { await ensureStudio(); Studio.pause(false); pushStudio(); } catch (e) { say('3D needs WebGL, which this browser has turned off.'); } }
-    else if (studioReady) Studio.pause(true);
-    render();
-  }
-  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
-
   /* ---------- export ---------- */
-  document.querySelectorAll('input[name=quality]').forEach(r => r.addEventListener('change', e => {
-    if (e.target.value === 'full' && !RTBG.isPro()) { e.target.checked = false; document.querySelector('input[name=quality][value=std]').checked = true; RTBG.upgrade('HD up to ' + cfg.proMaxPx + ' px uses 1 credit per photo.'); return; }
-    state.quality = e.target.value;
-  }));
   $('format').addEventListener('change', e => { state.format = e.target.value; });
   const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
-  const exportSize = () => (state.quality === 'full' && RTBG.isPro()) ? cfg.proMaxPx : cfg.freeMaxPx;
   const blobOf = (it, size) => new Promise(res => {
     const cv = document.createElement('canvas'); drawScene(cv, it, size);
     if (state.format === 'jpg') { const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const g = o.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(cv, 0, 0); o.toBlob(res, 'image/jpeg', .92); }
@@ -255,36 +240,24 @@
   });
   $('dlBtn').addEventListener('click', async () => {
     const it = current(); if (!it || !it.trimmed) return say('Add a photo first.');
-    const hd = state.quality === 'full' && RTBG.isPro();
-    let b, name;
-    if (state.mode === 'studio') { b = await Studio.toBlob(hd ? 2048 : cfg.freeMaxPx); name = it.name + '-scene.png'; }
-    else { const size = Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5)); b = await blobOf(it, Math.round(size)); name = it.name + '-removethebg.' + state.format; }
-    if (!b) return say('Download failed, no credit used.');
-    if (hd) { say('Using 1 credit…', true); const r = await RTBG.useCredit(1); if (!r.ok) return say(r.error + ' Choose Standard to download free.'); }
-    save(b, name); afterDownload(b, name, hd);
-    say(hd ? 'Saved in HD · ' + RTBG.credits() + ' credits left' : 'Saved');
+    const size = Math.min(cfg.proMaxPx, Math.max(it.cut.width, it.cut.height) * (state.ratio === 'original' ? 1 : 1.5));
+    const b = await blobOf(it, Math.round(size)); if (!b) return say('Download failed. Try again.');
+    save(b, it.name + '-removethebg.' + state.format); afterDownload(b, it.name + '-removethebg.' + state.format);
+    say('Saved');
   });
   $('zipBtn').addEventListener('click', async () => {
     say('Packing ZIP…', true);
     await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
     const zip = new JSZip();
-    const ready = state.items.filter(i => i.trimmed);
-    let used = 0;
-    if (state.quality === 'full' && RTBG.credits() > 0) { const r = await RTBG.useCredit(Math.min(ready.length, RTBG.credits())); used = r.used; }
-    let hdLeft = used;
-    for (const it of ready) {
-      const hd = hdLeft > 0; if (hd) hdLeft--;
-      zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(hd ? cfg.proMaxPx : cfg.freeMaxPx, Math.max(it.cut.width, it.cut.height))));
-    }
-    const blob = await zip.generateAsync({ type: 'blob' });
-    save(blob, 'removethebg-batch.zip'); afterDownload(null, '', used > 0);
-    say(used ? 'ZIP saved · ' + used + ' in HD · ' + RTBG.credits() + ' credits left' : 'ZIP saved');
+    for (const it of state.items.filter(i => i.trimmed)) zip.file(it.name + '-removethebg.' + state.format, await blobOf(it, Math.min(cfg.proMaxPx, Math.max(it.cut.width, it.cut.height))));
+    save(await zip.generateAsync({ type: 'blob' }), 'removethebg-batch.zip'); afterDownload(null, '');
+    say('ZIP saved');
   });
 
   const SHARE_TEXT = 'I made my product photo free on removethebg.com: background removed in seconds, no sign-up. https://removethebg.com';
   let lastFile = null;
-  function afterDownload(blob, name, hd) {
-    RTBG.track && RTBG.track(hd ? 'hd' : 'download');
+  function afterDownload(blob, name) {
+    RTBG.track && RTBG.track('download');
     const box = $('afterDl'); box.classList.remove('hidden');
     lastFile = blob && name && window.File ? new File([blob], name, { type: blob.type }) : null;
     $('shareFile').hidden = !(lastFile && navigator.canShare && navigator.canShare({ files: [lastFile] }));
@@ -303,26 +276,13 @@
   dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
   addEventListener('paste', e => { const f = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (f.length) RTBG.addFiles(f); });
 
-  // samples
-  async function sampleBottle() {
-    if (!window.THREE) await loadScript(root + 'assets/vendor/three.min.js');
-    if (!window.Studio) await loadScript(root + 'assets/js/studio.js');
-    const cv = Studio.sampleProduct();
-    $('empty').classList.add('hidden');
-    addItem({ name: 'sample-serum-bottle', img: cv, cut: cv, trimmed: trim(cv) });
-  }
-  $('sampleBottle').addEventListener('click', () => sampleBottle().catch(e => say(e.message)));
+  // free sample: runs the on-device model, no credit needed, so visitors can see a result first
   $('samplePhoto').addEventListener('click', async () => {
     try {
       $('empty').classList.add('hidden');
-      const it = addItem({ name: 'sample-perfume-photo' }); say('Removing background…', true);
+      const it = addItem({ name: 'sample-photo' }); say('Removing background…', true);
       it.img = await loadImg(root + 'assets/img/sample-product.jpg'); it.cut = await cutout(it.img); it.trimmed = trim(it.cut);
-      paintStrip(); render(); if (state.mode === 'studio') pushStudio(); say('Background removed on your device');
-    } catch (e) { say('Could not run the AI here: ' + e.message); }
+      paintStrip(); render(); say('Sample done on your device. Buy credits to do your own photos.');
+    } catch (e) { say('Could not run the sample here: ' + e.message); }
   });
-
-  // open mid-use: load the sample product when the editor scrolls into view
-  let auto = false;
-  new IntersectionObserver(es => { if (es[0].isIntersecting && !auto && !state.items.length) { auto = true; sampleBottle().catch(() => {}); } }, { rootMargin: '200px' }).observe(app);
-  if (location.hash === '#studio') setMode('studio');
 }
