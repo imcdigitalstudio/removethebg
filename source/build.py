@@ -7,6 +7,8 @@ CONTENT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
 OUT, MODE = sys.argv[1], sys.argv[2]
 DOMAIN = 'https://removethebg.com'
 TODAY = '2026-12-08'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from usecases import UC
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -229,7 +231,7 @@ def app_section(path):
     <div class="canvas-wrap checker" id="stageWrap">
       <canvas id="cleanCanvas" class="hidden" aria-label="Edited image"></canvas>
       <canvas id="studioCanvas" class="full hidden" aria-label="3D product scene, drag to look around" style="touch-action:none;cursor:grab"></canvas>
-      <div class="empty" id="empty"><strong>Drop a product photo here</strong>or try a sample:<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="ex" id="sampleBottle" type="button">Serum bottle</button><button class="ex" id="samplePhoto" type="button">Real photo (runs the AI)</button></div></div>
+      <div class="empty" id="empty"><strong>Drop a product photo here</strong>or try a sample:<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="ex" id="sampleBottle" type="button">Serum bottle</button><button class="ex" id="samplePhoto" type="button">Perfume photo (runs the AI)</button></div></div>
       <div class="toolbar"><button class="btn btn-ghost btn-sm" id="peekBtn" type="button" style="background:rgba(8,9,12,.7)">Hold to see original</button></div>
       <div class="status" id="appStatus" style="opacity:0"></div>
     </div>
@@ -238,10 +240,14 @@ def app_section(path):
 </div>
 </section>'''
 
+def results_html(r):
+    items = [('hero', 'Sneaker on a yellow backdrop'), ('p-perfume', 'Glass perfume bottles outdoors')]
+    return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp" alt="" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
+
 def home():
     p = ''
     r = rootrel(p)
-    cases = ''.join(f'<a class="mk glass reveal" href="{L(p, s + "/")}"><h3>{esc(lbl)}</h3><p>{esc(t)}</p></a>' for s, lbl, t in USE_CASES[:8])
+    cases = ''.join(f'<a class="mk glass reveal" href="{L(p, s + "/")}"><h3>{esc(lbl)}</h3><p>{esc(UC[s]["card"])}</p></a>' for s, lbl, t in USE_CASES[:8])
     gal = [('studio-marble.webp', 'white marble podium, soft morning light, leaf shadows'), ('studio-luxury.webp', 'luxury black and gold, dramatic'), ('studio-spa.webp', 'sage linen with pebbles, spa'), ('studio-wood.webp', 'wooden table, warm sunset, window shadows')]
     galh = ''.join(f'<figure class="reveal"><img data-scene="{esc(c)}" alt="Product scene made from the prompt: {esc(c)}" width="640" height="640" src="data:image/gif;base64,R0lGODlhAQABAAAAACw="><figcaption><b>Prompt:</b> {esc(c)}</figcaption></figure>' for f, c in gal)
     main = f'''<section class="hero">
@@ -259,7 +265,7 @@ def home():
       <div class="trust"><span>Photos never leave your device</span><span>No watermark</span><span>Works on phones</span></div>
     </div>
     <div class="stage" id="stage" data-orig="{r}assets/img/hero-orig.webp" data-cut="{r}assets/img/hero-cut.webp">
-      <div class="still checker"><img src="{r}assets/img/hero-cut.webp" alt="A dog photo with its background removed" width="1000" height="667" fetchpriority="high"></div>
+      <div class="still checker"><img src="{r}assets/img/hero-cut.webp" alt="A sneaker photo with its background removed" width="1000" height="667" fetchpriority="high"></div>
       <div class="stat s1"><b>1080 px</b>free exports</div>
       <div class="stat s2"><b>0 uploads</b>runs on device</div>
       <div class="chip" id="chip"><i></i><span id="chipText">Original photo</span></div>
@@ -273,6 +279,12 @@ def home():
       <p class="lead">Surfaces, podiums, light and shadow patterns are built live in 3D around your real product, so the product itself is never redrawn or changed. No large AI download: scenes appear in a second, even on a phone.</p></div>
     <div class="gallery">{galh}</div>
     <p class="center reveal" style="margin-top:28px"><a class="btn btn-primary" href="#studio" id="openStudio">Open Prompt Studio</a></p>
+  </div>
+</section>
+<section style="padding-top:20px">
+  <div class="wrap">
+    <div class="center reveal"><div class="kicker">Real results</div><h2>Real product photos, cut out on your device</h2><p class="lead">These are ordinary photos run through the same on-device AI you get in the editor. Hover or tap to see the original.</p></div>
+    <div class="results">{results_html(r)}</div>
   </div>
 </section>
 <section style="padding-top:20px">
@@ -307,7 +319,7 @@ def home():
   <div class="wrap">
     <div class="split glass reveal">
       <div><div class="kicker" style="color:var(--green)">Private by design</div><h2>Your photos never leave your device</h2>
-        <p class="lead">The cutout model is 4.6 MB and runs inside your browser. Unreleased products, customer photos and personal pictures stay with you.</p>
+        <p class="lead">The cutout model is 2.4 MB and runs inside your browser. Unreleased products, customer photos and personal pictures stay with you.</p>
         <ul class="checks"><li>No image upload for editing</li><li>Works on slow connections after the first load</li><li>No sign-up needed</li></ul></div>
       <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
@@ -356,10 +368,10 @@ def pricing():
 <section style="padding-top:20px"><div class="wrap"><div class="center reveal"><h2>Billing questions</h2></div>{faq(FAQ_PRICING).replace('the refund policy', f'<a class="inline-link" href="{L(p, "refunds/")}">the refund policy</a>')}</div></section>'''
     return page(p, 'Pricing: Free and Pro Plans | RemoveTheBG', 'Remove backgrounds free with no watermark. Pro adds 4000 px exports, batches of 100 and no ads for $6.99 a month or $62.99 a year.', main, '', [APP_LD, faq_ld(FAQ_PRICING)])
 
-def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False):
+def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False, ld=None):
     main = f'''<section class="page-hero"><div class="wrap"><div class="crumbs"><a href="{L(p, '')}">Home</a> / {esc(h1)}</div><h1 style="font-size:clamp(34px,4.4vw,52px)">{esc(h1)}</h1>{f'<p class="lead">{esc(lead)}</p>' if lead else ''}</div></section>
 <section style="padding-top:24px"><div class="wrap">{inner}</div></section>'''
-    return page(p, title, desc, main, scripts, None, noindex)
+    return page(p, title, desc, main, scripts, ld, noindex)
 
 def help_page():
     p = 'help/'
@@ -400,8 +412,9 @@ def contact_page():
 def about_page():
     p = 'about/'
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover and product photo studio that runs in your browser. We built it for people who sell online and need clean, consistent images without a studio, a designer or an upload to someone else's server.</p>
-<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 4.6 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. One Pro plan adds full resolution and big batches.</li></ul>
+<h2>How it is different</h2><ul><li><strong>On-device AI.</strong> A compact 2.4 MB model removes backgrounds inside your browser, so your photos stay private.</li><li><strong>Prompt Studio.</strong> Describe a scene and your real product is placed in a live 3D set with real light and shadow, without a heavy AI download.</li><li><strong>Fair pricing.</strong> Free covers everyday use with no watermark. One Pro plan adds full resolution and big batches.</li></ul>
 <h2>Our principles</h2><p>Show the result before asking for money. Never redraw the customer's product. Keep photos on the customer's device.</p>
+<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License: sneaker by Paul Gaudriault, perfume bottles by Fulvio Ciccolo.</p>
 <p><a class="btn btn-primary" href="{L(p, '#app')}" style="text-decoration:none;color:#fff">Open the editor</a></p></div>'''
     return simple(p, 'About RemoveTheBG', 'Private, fast product photos for sellers everywhere.', inner, 'About | RemoveTheBG', 'RemoveTheBG removes image backgrounds on your device and builds 3D product scenes from a text prompt.')
 
@@ -414,26 +427,22 @@ def legal(slug, h1, title):
 
 def use_case(slug, short, title):
     p = slug + '/'
-    m = CONTENT[slug]['main']; desc = CONTENT[slug]['desc']
-    h1 = re.search(r'(?s)<h1>(.*?)</h1>', m).group(1).strip()
-    m = re.sub(r'<a href="/">RemoveTheBG</a>', '', m, count=1)
-    m = re.sub(r'(?s)<h1>.*?</h1>', '', m, count=1)
-    m = re.sub(r'(?s)<p>\s*<a class="button[^"]*" href="/#editor">.*?</p>', '', m)
-    intro = re.search(r'(?s)<p>(.*?)</p>', m); lead = re.sub('<[^>]+>', '', intro.group(1)) if intro else ''
-    if intro: m = m.replace(intro.group(0), '', 1)
-    m = re.sub(r'href="/([a-z0-9-]+)/"', lambda mm: f'href="{L(p, mm.group(1) + "/")}"', m)
-    m = m.replace('href="/pricing.html"', f'href="{L(p, "pricing/")}"').replace('Current export packs', 'Pricing')
-    related = ''.join([f'<a class="mk glass" href="{L(p, s + "/")}"><h3>{esc(lbl)}</h3><p>{esc(tt)}</p></a>' for s, lbl, tt in USE_CASES if s != slug][:4])
-    r = rootrel(p)
-    inner = f'''<div class="with-aside"><div class="prose reveal">
-  <figure style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px"><img src="{r}assets/img/hero-orig.webp" alt="Original photo" loading="lazy" width="1000" height="667" style="border-radius:16px;width:100%;height:auto"><div class="checker" style="border-radius:16px;overflow:hidden"><img src="{r}assets/img/hero-cut.webp" alt="Background removed" loading="lazy" width="1000" height="667" style="width:100%;height:auto"></div></figure>
-  {m}
-  <h2>Try it on your own photo</h2><p>Open the editor, add your photo, and choose <strong>Square 1:1</strong> with a white background for listings, or switch to <strong>Prompt Studio</strong> for a styled scene. Everything runs on your device.</p>
-  <p><a class="btn btn-primary" href="{L(p, '#app')}" style="text-decoration:none;color:#fff">Open the editor free</a></p>
+    u = UC[slug]; r = rootrel(p)
+    steps = ''.join(f'<div class="card glass reveal"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for i, (a, b) in enumerate(u['steps'], 1))
+    tips = ''.join(f'<li>{esc(t)}</li>' for t in u['tips'])
+    related = ''.join(f'<a class="mk glass" href="{L(p, s2 + "/")}"><h3>{esc(lbl)}</h3><p>{esc(UC[s2]["card"])}</p></a>' for s2, lbl, _ in USE_CASES if s2 != slug)
+    rel = [x for x in related.split('</a>') if x][:4]
+    k = 'hero' if u['img'] == 'shoe' else 'p-' + u['img']
+    inner = f'''<div class="with-aside"><div class="reveal">
+  <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp" alt="Original product photo" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp" alt="Product with the background removed" loading="lazy"><span>After</span></div></figure>
+  <h2 class="sec">How to do it</h2><div class="steps steps-uc">{steps}</div>
+  <h2 class="sec">Tips</h2><ul class="checks">{tips}</ul>
+  <h2 class="sec">Questions</h2>{faq(u['faq'])}
+  <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor free</a></p>
 </div>
 <aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background on your device, then export in the size you need. Free exports up to 1080 px, no watermark.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Start free</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See Pro</a></p></aside></div>
-<div class="center"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{related}</div>'''
-    return simple(p, h1, lead, inner, f'{title}: Free Online Tool | RemoveTheBG', desc)
+<div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
+    return simple(p, u['h1'], u['lead'], inner, f'{title}: Free Online Tool | RemoveTheBG', u['lead'][:155], '', ld=[faq_ld(u['faq'])])
 
 def notfound():
     inner = f'<div class="center"><p class="lead" style="margin:0 auto 24px">That page moved or never existed.</p><a class="btn btn-primary" href="{L("", "")}">Go to the editor</a></div>'
