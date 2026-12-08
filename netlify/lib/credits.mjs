@@ -24,7 +24,7 @@ export const store = () => getStore({ name: "credits", consistency: "strong" });
 export const json = (data, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
 
 function keys() {
-  const id = Netlify.env.get("RAZORPAY_KEY_ID"), secret = Netlify.env.get("RAZORPAY_KEY_SECRET");
+  const id = (Netlify.env.get("RAZORPAY_KEY_ID") || "").trim(), secret = (Netlify.env.get("RAZORPAY_KEY_SECRET") || "").trim(); // ignore stray spaces from copy-paste
   if (!id || !secret) throw new Error("Payments are not configured yet.");
   return { id, secret };
 }
