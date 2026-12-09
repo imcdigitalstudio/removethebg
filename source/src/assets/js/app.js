@@ -276,13 +276,18 @@
   dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
   addEventListener('paste', e => { const f = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (f.length) RTBG.addFiles(f); });
 
-  // free sample: a ready-made cutout (no credit, nothing to run), so visitors can see the result first
-  $('samplePhoto').addEventListener('click', async () => {
+  // free samples: ready-made cutouts (no credit, nothing to run), so visitors can see the result first
+  const SAMPLES = { handbag: ['p-handbag-orig', 'p-handbag-cut', 'leather-handbag'], skincare: ['p-skincare-orig', 'p-skincare-cut', 'skincare-jar'], shoe: ['hero-orig', 'hero-cut', 'sneaker'] };
+  async function openSample(key) {
+    const sm = SAMPLES[key] || SAMPLES.handbag;
     try {
       $('empty').classList.add('hidden');
-      const it = addItem({ name: 'sample-photo' }); say('Opening the sample…', true);
-      it.img = await loadImg(root + 'assets/img/sample-product.jpg?v=3'); it.cut = compose(it.img, await loadImg(root + 'assets/img/sample-cut.webp?v=3')); it.trimmed = trim(it.cut);
+      const it = addItem({ name: 'sample-' + sm[2] }); say('Opening the sample…', true);
+      it.img = await loadImg(root + 'assets/img/' + sm[0] + '.webp?v=3'); it.cut = compose(it.img, await loadImg(root + 'assets/img/' + sm[1] + '.webp?v=3')); it.trimmed = trim(it.cut);
       paintStrip(); render(); say('This is a sample cutout. Buy credits to do your own photos.');
+      app.scrollIntoView({ behavior: 'smooth' });
     } catch (e) { say('Could not open the sample here: ' + e.message); }
-  });
+  }
+  $('samplePhoto').addEventListener('click', () => openSample('handbag'));
+  document.querySelectorAll('[data-sample]').forEach(b => b.addEventListener('click', () => openSample(b.dataset.sample)));
 }
