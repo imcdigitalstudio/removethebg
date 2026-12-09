@@ -1,4 +1,4 @@
-# Small fixes applied to the built pages (run by netlify-build.sh after build.py). Prints what it changed; never stops the build.
+# Small fixes applied to the built pages (run by netlify-build.sh after build.py). Prints what it changed; never stops the build. Ends by running sitemap.py.
 import sys, pathlib
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 def patch(rel, pairs):
