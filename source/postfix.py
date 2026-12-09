@@ -12,7 +12,7 @@ def patch(rel, pairs):
 # Buy buttons: a real address behind each one (the script still opens the Razorpay checkout)
 for rel in [str(f.relative_to(out)) for f in out.rglob('*.html')]:
     p = out / rel; t = p.read_text(encoding='utf-8')
-    t2 = t.replace('href="#" data-checkout=', 'href="/pricing/" data-checkout=')
+    t2 = t.replace('href="#" data-checkout=', 'href="/pricing/" data-checkout=').replace('<a href="/batch-background-remover/">Batch processing</a>', '')
     # footer column titles: h3 instead of h4 so headings do not skip a level
     if '<div class="foot">' in t2:
         a = t2.index('<div class="foot">'); b = t2.index('</footer>', a)
@@ -23,3 +23,6 @@ patch('privacy/index.html', [
     ('We do not store your photos or the cutouts, and the service deletes its temporary copies automatically shortly afterwards.', 'We do not keep your photos or the cutouts. The cutout service holds a temporary copy while it works and deletes it automatically after a short time.'),
     ('without cookies.</p>', 'without cookies (this is separate from Google Analytics, which does use cookies).</p>'),
 ])
+# Last step: tidy the sitemap (separate script so it can be read on its own)
+import subprocess
+subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name('sitemap.py')), str(out)], check=True)
