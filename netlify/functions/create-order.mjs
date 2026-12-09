@@ -1,13 +1,13 @@
-// POST /api/create-order  { pack: "p50" | "p500" | "p1000", currency: "INR" | "USD" }
+// POST /api/create-order  { pack: "p50" | "p500" | "p1000" }  (always charged in INR; Razorpay checkout offers foreign cards their own currency)
 // Creates a Razorpay order for a credit pack. The price comes from the server, not the browser.
 import { PACKS, razorpay, keyId, json } from "../lib/credits.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   try {
-    const { pack: id, currency: cur } = await req.json().catch(() => ({}));
+    const { pack: id } = await req.json().catch(() => ({}));
     const pack = PACKS[id];
-    const currency = cur === "USD" ? "USD" : "INR";
+    const currency = "INR";
     if (!pack || !pack[currency] || (pack.until && Date.now() > Date.parse(pack.until))) return json({ error: "Unknown credit pack." }, 400);
     const order = await razorpay("/orders", {
       method: "POST",

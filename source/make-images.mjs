@@ -1,23 +1,25 @@
-// Makes the site's product images with the owner's model, run exactly as the editor runs it (320 x 320, unchanged):
+// Makes the site's product images:
 //   p-<key>-orig.webp / p-<key>-cut.webp for each product photo (Unsplash License, see PHOTOS below),
-//   hero-orig.webp / hero-cut.webp (the hero product), sample-product.jpg (the editor's "real photo" sample), og.jpg.
-// If no product photo could be downloaded, falls back to the old sample-dog.jpg.
+//   hero-orig.webp / hero-cut.webp (the hero product), sample-product.jpg + sample-cut.webp (the editor's free sample), og.jpg.
+// A photo that could not be downloaded reuses the sneaker images. If isnet.onnx was fetched, it makes these site images (better edges); the editor keeps using the small model.
 import sharp from 'sharp';
 import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-export const PHOTOS = ['shoe', 'perfume'];
-const HERO = 'shoe', SAMPLE = 'perfume';
+export const PHOTOS = ['shoe', 'watch', 'handbag', 'headphones', 'sunglasses', 'skincare', 'camera', 'bottle'];
+const HERO = 'shoe', SAMPLE = 'handbag';
 
-const session = await ort.InferenceSession.create('site/assets/models/cutout.onnx');
+const BIG = fs.existsSync('site/assets/models/isnet.onnx');
+const session = await ort.InferenceSession.create(BIG ? 'site/assets/models/isnet.onnx' : 'site/assets/models/cutout.onnx');
+console.log('cutout model for site images:', BIG ? 'isnet (1024)' : 'u2netp (320)');
 
 async function cutout(file, width) {
   const base = sharp(file).rotate().resize({ width, withoutEnlargement: true }).removeAlpha();
   const { data: rgb, info } = await base.clone().raw().toBuffer({ resolveWithObject: true });
   const W = info.width, H = info.height;
-  const mw = 320, mh = 320;
+  const mw = BIG ? 1024 : 320, mh = mw;
   const px = await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(mw, mh, { fit: 'fill' }).raw().toBuffer();
-  const mean = [0.485, 0.456, 0.406], std = [0.229, 0.224, 0.225], plane = mw * mh, t = new Float32Array(3 * plane);
+  const mean = BIG ? [0.5, 0.5, 0.5] : [0.485, 0.456, 0.406], std = BIG ? [1, 1, 1] : [0.229, 0.224, 0.225], plane = mw * mh, t = new Float32Array(3 * plane);
   for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 3 + k] / 255 - mean[k]) / std[k];
   const m = (await session.run({ [session.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, mh, mw]) }))[session.outputNames[0]].data;
   let lo = Infinity, hi = -Infinity; for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
@@ -65,30 +67,29 @@ async function make(key, src, wide) {
 }
 
 const have = PHOTOS.filter(k => fs.existsSync(`${dir}p-${k}.jpg`));
+if (!have.includes(HERO)) { console.error('error: the hero product photo is missing'); process.exit(1); }
 let hero;
 for (const k of have) { const r = await make(k, `${dir}p-${k}.jpg`, k === HERO); if (k === HERO) hero = r; console.log('made product images for', k); }
-if (have.includes(SAMPLE)) await sharp(`${dir}p-${SAMPLE}.jpg`).rotate().resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 86 }).toFile(dir + 'sample-product.jpg');
-else if (fs.existsSync(dir + 'sample-dog.jpg')) fs.copyFileSync(dir + 'sample-dog.jpg', dir + 'sample-product.jpg');
+for (const k of PHOTOS.filter(k => !have.includes(k))) for (const s of ['orig', 'cut', 'trim']) fs.copyFileSync(`${dir}p-${HERO}-${s}.webp`, `${dir}p-${k}-${s}.webp`);
+// the editor's free sample: the photo plus a ready-made cutout (no model run in the visitor's browser)
+{ const sk = have.includes(SAMPLE) ? SAMPLE : HERO, src = `${dir}p-${sk}.jpg`;
+  await sharp(src).rotate().resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 88 }).toFile(dir + 'sample-product.jpg');
+  const sc = await cutout(dir + 'sample-product.jpg', 1400);
+  await sharp(sc.rgba, { raw: { width: sc.W, height: sc.H, channels: 4 } }).webp({ quality: 88, alphaQuality: 92 }).toFile(dir + 'sample-cut.webp'); }
 
-if (!hero) { // no product photos: old behaviour with the dog sample
-  const k = have[0];
-  hero = k ? await make('hero', `${dir}p-${k}.jpg`, true) : await make('hero', dir + 'sample-dog.jpg', true);
-  fs.copyFileSync(`${dir}p-hero-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-hero-cut.webp`, dir + 'hero-cut.webp');
-} else {
-  fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
-}
+fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
 const { W, H, cut } = hero;
-const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#f3f4f7}.b{fill:#ff9a66}.s{font:28px sans-serif;fill:#a3a8b5}</style>
-<text x="60" y="230" class="t">Product photos</text><text x="60" y="300" class="t">that sell, in</text><text x="60" y="370" class="t b">seconds.</text>
+const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#0f1b33}.b{fill:#1f6bff}.s{font:28px sans-serif;fill:#4a5d7e}</style>
+<text x="60" y="230" class="t">Remove the</text><text x="60" y="300" class="t">background from</text><text x="60" y="370" class="t b">product photos.</text>
 <text x="60" y="450" class="s">Background remover for product photos</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
 const cutSmall = await sharp(cut).resize({ width: 560, height: 560, fit: 'inside' }).png().toBuffer();
 const cm = await sharp(cutSmall).metadata();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#08090c' } })
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#e6f1ff' } })
   .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
 console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
 
-// Favicon from the logo mark (blue corner over a checkerboard): PNG sizes, favicon.ico, and links in every page.
+// Favicon from the logo mark (sneaker half real, half checkerboard): PNG sizes, favicon.ico, and links in every page.
 {
   const svg = fs.readFileSync('site/assets/img/favicon.svg');
   const png = s => sharp(svg, { density: 72 * s / 64 * 4 }).resize(s, s).png().toBuffer();
@@ -101,7 +102,7 @@ console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
   let off = head.length;
   imgs.forEach((b, i) => { const s = [16, 32, 48][i], e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(b.length, e + 8); head.writeUInt32LE(off, e + 12); off += b.length; });
   fs.writeFileSync('site/favicon.ico', Buffer.concat([head, ...imgs]));
-  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#08090c', background_color: '#08090c', display: 'standalone', start_url: '/' }));
+  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#f5f9ff', background_color: '#f5f9ff', display: 'standalone', start_url: '/' }));
   // new file contents need new addresses: browsers keep /assets/ files for a year
   const v = (await import('crypto')).createHash('sha1').update(svg).digest('hex').slice(0, 8);
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);

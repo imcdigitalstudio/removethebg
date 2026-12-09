@@ -12,6 +12,7 @@ import { randomInt } from "node:crypto";
 // Prices are set here on the server, so the browser cannot change what a pack costs.
 // Amounts are in the smallest unit: paise for INR, cents for USD.
 export const PACKS = {
+  p5: { credits: 5, months: 1, INR: 9900, USD: 99, label: "5 credits" },
   p50: { credits: 50, months: 1, INR: 49900, USD: 499, label: "50 credits" },
   p500: { credits: 500, months: 6, INR: 299900, USD: 2999, label: "500 credits" },
   p1000: { credits: 1000, months: 12, INR: 499900, USD: 4999, label: "1,000 credits" },

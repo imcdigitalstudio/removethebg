@@ -9,7 +9,7 @@ OUT = sys.argv[1]
 def ver(rel):
     return hashlib.sha1(open(os.path.join(OUT, 'assets', rel), 'rb').read()).hexdigest()[:8]
 
-VER = {rel: ver(rel) for rel in ('css/site.css', 'js/site.js', 'js/app.js', 'js/hero3d.js')}
+VER = {rel: ver(rel) for rel in ('css/site.css', 'js/site.js', 'js/app.js', 'js/slider.js', 'css/theme.css')}
 count = 0
 for dp, _, files in os.walk(OUT):
     for fn in files:

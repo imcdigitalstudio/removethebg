@@ -1,13 +1,14 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Same price in India and abroad (about ₹100 = $1). No subscription.
+  // Edit prices here. Prices are in rupees only. No subscription.
   packs: {
-    p50:   { credits: 50,   months: 1,  INR: 499,  USD: 4.99 },
-    p500:  { credits: 500,  months: 6,  INR: 2999, USD: 29.99 },
-    p1000: { credits: 1000, months: 12, INR: 4999, USD: 49.99 }
+    p5:    { credits: 5,    months: 1,  INR: 99 },
+    p50:   { credits: 50,   months: 1,  INR: 499 },
+    p500:  { credits: 500,  months: 6,  INR: 2999 },
+    p1000: { credits: 1000, months: 12, INR: 4999 }
   },
-  prices: { USD: { symbol: '$', locale: 'en-US' }, INR: { symbol: '₹', locale: 'en-IN' } },
+  prices: { INR: { symbol: '₹', locale: 'en-IN' } },
   proMaxPx: 4000,
   proBatch: 100
 };
@@ -93,9 +94,8 @@ RTBG.config = {
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
-  // currency: India sees INR, everyone else USD; the user can switch
-  const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
-  RTBG.currency = store.get('rtbg.cur', guess);
+  // Prices are in rupees only. Card holders from other countries can pay in their own currency inside the Razorpay checkout.
+  RTBG.currency = 'INR';
   RTBG.money = (n, cur = RTBG.currency) => {
     const p = RTBG.config.prices[cur];
     return new Intl.NumberFormat(p.locale, { style: 'currency', currency: cur, maximumFractionDigits: cur === 'INR' ? 0 : 2 }).format(n);
@@ -133,7 +133,7 @@ RTBG.config = {
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
   }
-  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 photos. No subscription.', [
+  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p5[RTBG.currency]) + ' for 5 photos. No subscription.', [
     { label: 'See credit packs', href: document.body.dataset.pricing, primary: true },
     { label: 'Not now' }
   ]);
@@ -189,7 +189,7 @@ RTBG.config = {
       const rz = new Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
         name: 'Remove The BG', description: o.label + ' · valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
-        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#ff7a45' },
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#1f6bff' },
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
