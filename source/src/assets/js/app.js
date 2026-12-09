@@ -26,7 +26,7 @@
   })().catch(e => { sessionP = null; throw e; }));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image we can read.')); i.src = src; });
 
-  /* ---------- on-device cutout with the 4.6 MB model, unchanged (320 × 320 mask, scaled up). Used as the fallback and for the free sample. ---------- */
+  /* ---------- on-device cutout with the 4.6 MB model, unchanged (320 × 320 mask, scaled up). Used as the fallback when the server is not available. ---------- */
   async function cutout(img) {
     const s = await getSession();
     const N = 320, c = document.createElement('canvas'); c.width = c.height = N;
@@ -118,7 +118,7 @@
   async function addFiles(files, sample) {
     const imgs = [...files].filter(f => f.type.startsWith('image/'));
     if (!imgs.length) return say('Choose a JPG, PNG or WebP image.');
-    if (!RTBG.isPro()) return RTBG.upgrade('Removing a background costs 1 credit per photo. Try the free sample first, then buy a credit pack.');
+    if (!RTBG.isPro()) return RTBG.upgrade('Removing a background costs 1 credit per photo. Open the free sample first, then buy a credit pack.');
     const limit = Math.min(cfg.proBatch, RTBG.credits());
     if (imgs.length > limit) say(`You have ${RTBG.credits()} credit${RTBG.credits() === 1 ? '' : 's'}, so the first ${limit} photo${limit === 1 ? '' : 's'} will be done.`);
     const batch = imgs.slice(0, limit).map(f => addItem({ name: f.name.replace(/\.[^.]+$/, ''), file: f }));
@@ -254,7 +254,7 @@
     say('ZIP saved');
   });
 
-  const SHARE_TEXT = 'I made my product photo free on removethebg.com: background removed in seconds, no sign-up. https://removethebg.com';
+  const SHARE_TEXT = 'Background removed from my product photo in seconds on removethebg.com. https://removethebg.com';
   let lastFile = null;
   function afterDownload(blob, name) {
     RTBG.track && RTBG.track('download');
@@ -276,13 +276,13 @@
   dz.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
   addEventListener('paste', e => { const f = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (f.length) RTBG.addFiles(f); });
 
-  // free sample: runs the on-device model, no credit needed, so visitors can see a result first
+  // free sample: a ready-made cutout (no credit, nothing to run), so visitors can see the result first
   $('samplePhoto').addEventListener('click', async () => {
     try {
       $('empty').classList.add('hidden');
-      const it = addItem({ name: 'sample-photo' }); say('Removing background…', true);
-      it.img = await loadImg(root + 'assets/img/sample-product.jpg'); it.cut = await cutout(it.img); it.trimmed = trim(it.cut);
-      paintStrip(); render(); say('Sample done on your device. Buy credits to do your own photos.');
-    } catch (e) { say('Could not run the sample here: ' + e.message); }
+      const it = addItem({ name: 'sample-photo' }); say('Opening the sample…', true);
+      it.img = await loadImg(root + 'assets/img/sample-product.jpg'); it.cut = compose(it.img, await loadImg(root + 'assets/img/sample-cut.webp')); it.trimmed = trim(it.cut);
+      paintStrip(); render(); say('This is a sample cutout. Buy credits to do your own photos.');
+    } catch (e) { say('Could not open the sample here: ' + e.message); }
   });
 }
