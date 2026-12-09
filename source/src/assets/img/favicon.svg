@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6bff"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
-<pattern id="c" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#d4e4fb"/><rect x="4" y="4" width="4" height="4" fill="#d4e4fb"/></pattern>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#d946ef"/></linearGradient>
+<pattern id="c" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#e1d6fa"/><rect x="4" y="4" width="4" height="4" fill="#e1d6fa"/></pattern>
 <clipPath id="L"><rect x="0" y="0" width="34" height="64"/></clipPath>
 <clipPath id="R"><rect x="34" y="0" width="30" height="64"/></clipPath>
 <path id="shoe" d="M7 43V33c0-3 2-4 4.5-4.5l8-1.5c3-.6 4.6-3 6.2-6l4 2.3c3 3.6 7.600 5.800 13 6.800C49 31.300 57 34 57 41v2z"/>
 <path id="sole" d="M6 44h52v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>
 </defs>
 <rect width="64" height="64" rx="15" fill="url(#c)"/>
-<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.300" fill="none" stroke="#1f6bff" stroke-opacity=".35" stroke-width="1.500"/>
-<g clip-path="url(#L)"><use href="#shoe" fill="url(#g)"/><use href="#sole" fill="#0f1b33"/><path d="M21 33l7 3M24 29.500l7 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
-<g clip-path="url(#R)"><use href="#shoe" fill="#fff" fill-opacity=".8" stroke="#1f6bff" stroke-width="1.800" stroke-dasharray="3 2.500"/><use href="#sole" fill="none" stroke="#1f6bff" stroke-width="1.800" stroke-dasharray="3 2.500"/></g>
+<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.300" fill="none" stroke="#7c3aed" stroke-opacity=".35" stroke-width="1.500"/>
+<g clip-path="url(#L)"><use href="#shoe" fill="url(#g)"/><use href="#sole" fill="#1e1538"/><path d="M21 33l7 3M24 29.500l7 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+<g clip-path="url(#R)"><use href="#shoe" fill="#fff" fill-opacity=".8" stroke="#7c3aed" stroke-width="1.800" stroke-dasharray="3 2.500"/><use href="#sole" fill="none" stroke="#7c3aed" stroke-width="1.800" stroke-dasharray="3 2.500"/></g>
 </svg>
