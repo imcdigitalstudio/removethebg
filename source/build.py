@@ -6,7 +6,7 @@ SRC = os.path.dirname(os.path.abspath(__file__)) + '/src'
 CONTENT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src', 'content.json')))
 OUT, MODE = sys.argv[1], sys.argv[2]
 DOMAIN = 'https://removethebg.com'
-TODAY = '2026-12-08'
+TODAY = '2026-12-09'
 BIZ = 'Remove The BG'
 OWNER = 'Ibrahim Mohamedali Chunawala'
 BIZ_FULL = f'{BIZ}, owned by {OWNER}, India'
@@ -71,9 +71,10 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f5f9ff">
+<meta name="theme-color" content="#faf8ff">
 <link rel="icon" href="{r}assets/img/icon.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css"></noscript>
 <link rel="stylesheet" href="{r}assets/css/site.css">
 <link rel="stylesheet" href="{r}assets/css/theme.css">
 <script>try{{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}}catch(e){{}}</script>
@@ -155,7 +156,8 @@ def pricing_block(path, h='h2'):
 </div>
 <div class="plans plans4">{cards}
 </div>
-<p class="pay center reveal">Prices are in Indian rupees (₹). Paying from another country with a foreign card? At checkout you can choose to pay in your own currency; the exact amount is shown before you pay. One-time payment through Razorpay: cards, UPI or net banking. No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>'''
+<p class="pay center reveal">Prices are in Indian rupees (₹). Paying from another country with a foreign card? At checkout you can choose to pay in your own currency; the exact amount is shown before you pay. One-time payment through Razorpay: cards, UPI or net banking. No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>
+<p class="pay center reveal"><strong>No login needed.</strong> After you pay you get a credit code. Credits work at once on your device; save the code (copy it or send it to your WhatsApp) to use them on another phone or computer. Lost it? Enter your Razorpay payment ID on the My credits page and your credits come back.</p>'''
 
 FAQ_HOME = [
   ('How much does it cost?', 'Each photo costs 1 credit. Packs start at ₹99 for 5 photos, and the biggest pack works out to ₹5 a photo. There is no subscription, and everything after the cutout (colours, sizes, touch-ups, downloads) is included.'),
@@ -229,7 +231,7 @@ def app_section(path):
 </section>'''
 
 def results_html(r):
-    items = [('hero', 'Sneaker'), ('p-watch', 'Wrist watch'), ('p-handbag', 'Leather handbag'), ('p-headphones', 'Headphones')]
+    items = [('hero', 'Sneaker'), ('p-handbag', 'Leather handbag'), ('p-skincare', 'Skincare jar')]
     return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
 
 def home():
@@ -241,10 +243,19 @@ def home():
     <div>
       <span class="eyebrow"><i></i>Studio-clean cutouts in seconds</span>
       <h1><span class="grad">Product photos that sell,</span> cut out in seconds.</h1>
-      <p class="sub">Add a product photo and get a clean, sharp cutout. Put it on white, a colour or transparent, in the exact size every marketplace asks for. Pay per photo. No subscription, no watermark.</p>
-      <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#app" id="heroSample">Free sample</a><a class="btn btn-ghost btn-lg" href="{L(p, 'pricing/')}">See pricing</a></div>
+      <p class="sub">Remove the background from product photos and put them on white, a colour or transparent, in the exact size every marketplace asks for. Pay per photo. No subscription, no watermark.</p>
+      <div class="drop"><label class="drop-in" id="heroDrop" for="heroFile">
+        <span class="drop-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>
+        <span class="drop-t"><strong>Drop a product photo, or tap to choose</strong><span>JPG, PNG or WebP · 1 credit per photo</span></span>
+        <span class="drop-a"><span class="btn btn-primary">Upload photo</span></span>
+        <input type="file" id="heroFile" accept="image/*" multiple hidden>
+      </label></div>
+      <div class="try"><span>Free sample, no credit needed:</span>
+        <button type="button" data-sample="handbag" aria-label="Try the leather handbag sample"><img src="{r}assets/img/t-handbag.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="skincare" aria-label="Try the skincare jar sample"><img src="{r}assets/img/t-skincare.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="shoe" aria-label="Try the sneaker sample"><img src="{r}assets/img/t-shoe.webp?v=4" alt="" width="52" height="52"></button>
+      </div>
       <div class="trust"><span>From ₹5 a photo</span><span>No watermark</span><span>Photos are not kept</span><span>Works on phones</span></div>
-      <button class="btn btn-ghost btn-sm install-btn" type="button" style="margin-top:16px">Install the app</button>
     </div>
     <div class="stage" id="stage">
       <div class="ba-slider" id="baSlider" style="--p:50%">
@@ -254,6 +265,7 @@ def home():
         <div class="ba-handle"><i>&#8596;</i></div>
         <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare the original photo with the cutout">
       </div>
+      <span class="fchip c1">Sharp edges</span><span class="fchip c2">Soft shadow</span>
       <p class="ba-hint">Drag to compare</p>
     </div>
   </div>
@@ -314,7 +326,11 @@ def home():
 </section>'''
     scripts = f'''<script src="{r}assets/js/app.js"></script>
 <script src="{r}assets/js/slider.js" defer></script>
-<script>document.getElementById('heroSample').addEventListener('click',()=>setTimeout(()=>document.getElementById('samplePhoto').click(),500));</script>'''
+<script>(function(){{var f=document.getElementById('heroFile'),d=document.getElementById('heroDrop');
+f.addEventListener('change',function(e){{RTBG.addFiles(e.target.files);e.target.value='';}});
+['dragenter','dragover'].forEach(function(t){{d.addEventListener(t,function(e){{e.preventDefault();d.classList.add('drag');}});}});
+['dragleave','drop'].forEach(function(t){{d.addEventListener(t,function(e){{e.preventDefault();d.classList.remove('drag');}});}});
+d.addEventListener('drop',function(e){{RTBG.addFiles(e.dataTransfer.files);}});}})();</script>'''
     return page(p, 'Remove Background from Image, HD Product Photos | RemoveTheBG',
                 'Clean background removal for product photos. Add a photo, get a sharp cutout on white, a colour or transparent, up to 4000 px. Pay per photo, no subscription.',
                 main, scripts, [{"@context": "https://schema.org", "@type": "WebSite", "name": "RemoveTheBG", "url": DOMAIN}, APP_LD, faq_ld(FAQ_HOME)])
@@ -473,7 +489,8 @@ def use_case(slug, short, title):
     tips = ''.join(f'<li>{esc(t)}</li>' for t in u['tips'])
     related = ''.join(f'<a class="mk glass" href="{L(p, s2 + "/")}"><h3>{esc(lbl)}</h3><p>{esc(UC[s2]["card"])}</p></a>' for s2, lbl, _ in USE_CASES if s2 != slug)
     rel = [x for x in related.split('</a>') if x][:4]
-    k = 'hero' if u['img'] == 'shoe' else 'p-' + u['img']
+    img = {'watch': 'handbag', 'camera': 'shoe', 'headphones': 'skincare', 'sunglasses': 'handbag', 'bottle': 'skincare'}.get(u['img'], u['img'])
+    k = 'hero' if img == 'shoe' else 'p-' + img
     inner = f'''<div class="with-aside"><div class="reveal">
   <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="Original product photo" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="Product with the background removed" loading="lazy"><span>After</span></div></figure>
   <h2 class="sec">How to do it</h2><div class="steps steps-uc">{steps}</div>
@@ -513,7 +530,7 @@ write('404.html', notfound())
 pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
-open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/api.html  /contact/  301\n')
+open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/flipkart-product-image-editor/  /ecommerce-background-remover/  301\n/api.html  /contact/  301\n')
 open(OUT + '/ads.txt', 'w').write('google.com, ' + ADS_CLIENT.replace('ca-', '') + ', DIRECT, f08c47fec0942fa0\n')
 open(OUT + '/google41285e326e833fb2.html', 'w').write('google-site-verification: google41285e326e833fb2.html')
 SW = '''const C = 'rtbg-v2';
