@@ -18,3 +18,16 @@
   for = "/api/*"
   [headers.values]
     Cache-Control = "private, no-store, max-age=0"
+
+# One address for bulk/batch editing: the batch page is a duplicate, so it redirects to the bulk page.
+[[redirects]]
+  from = "/batch-background-remover"
+  to = "/bulk-background-remover/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/batch-background-remover/*"
+  to = "/bulk-background-remover/:splat"
+  status = 301
+  force = true
