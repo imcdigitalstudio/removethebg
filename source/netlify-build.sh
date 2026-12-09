@@ -2,6 +2,7 @@
 # Builds removethebg.com on Netlify: pages from source/, large files fetched from permanent public addresses.
 set -euo pipefail
 python3 source/build.py site prod
+python3 source/trial.py site
 python3 source/cachebust.py site
 # Browser-bar colour and the night swatch: keep the neutral slate palette (the page source still carries the old values).
 grep -rlE '#faf8ff|#3b2f5c' site --include=*.html | xargs -r sed -i 's/#faf8ff/#f8fafc/g;s/#3b2f5c/#475569/g;s/#1d2338/#1e293b/g'
