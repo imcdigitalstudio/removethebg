@@ -34,8 +34,7 @@ USE_CASES = [
   ('bulk-background-remover', 'Bulk editing', 'Bulk Background Remover'),
   ('batch-background-remover', 'Batch processing', 'Batch Background Remover'),
   ('background-remover-for-agencies', 'Agencies', 'Background Remover for Agencies'),
-  ('jewelry-product-photo-editor', 'Jewelry', 'Jewelry Product Photo Editor'),
-  ('perfume-product-photo-editor', 'Perfume and beauty', 'Perfume Product Photo Editor'),
+  ('perfume-product-photo-editor', 'Beauty and skincare', 'Beauty and Skincare Product Photo Editor'),
   ('profile-picture-background-remover', 'Profile pictures', 'Profile Picture Background Remover'),
 ]
 
@@ -72,10 +71,11 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#08090c">
+<meta name="theme-color" content="#f5f9ff">
 <link rel="icon" href="{r}assets/img/icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css">
 <link rel="stylesheet" href="{r}assets/css/site.css">
+<link rel="stylesheet" href="{r}assets/css/theme.css">
 <script>try{{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}}catch(e){{}}</script>
 {gsc}{"" if path.startswith("admin") else GA_HEAD + ADS_HEAD}
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0])}</script>
@@ -107,7 +107,7 @@ def header(path):
 def footer(path, scripts=''):
     r = rootrel(path)
     tools = ''.join(f'<a href="{L(path, s + "/")}">{esc(lbl)}</a>' for s, lbl, _ in USE_CASES[:6])
-    more = ''.join(f'<a href="{L(path, s + "/")}">{esc(lbl)}</a>' for s, lbl, _ in USE_CASES[6:12])
+    more = ''.join(f'<a href="{L(path, s + "/")}">{esc(lbl)}</a>' for s, lbl, _ in USE_CASES[6:])
     return f'''<footer class="site-foot">
   <div class="wrap">
     <div class="foot">
@@ -132,19 +132,19 @@ def body_open(path): return f'<body data-root="{rootrel(path)}" data-pricing="{L
 def page(path, title, desc, main, scripts='', ld=None, noindex=False):
     return head(path, title, desc, ld, noindex) + body_open(path) + header(path) + '<main>\n' + main + '\n</main>\n' + footer(path, scripts)
 
-PACKS = [('p50', 50, '1 month', 'For a few listings', ''), ('p500', 500, '6 months', 'For sellers who list every week', 'Most popular'), ('p1000', 1000, '12 months', 'For big catalogs and agencies', 'Best value')]
-PACK_USD = {'p50': 4.99, 'p500': 29.99, 'p1000': 49.99}
+PACKS = [('p5', 5, '1 month', 'To try it on a few photos', ''), ('p50', 50, '1 month', 'For a few listings', ''), ('p500', 500, '6 months', 'For sellers who list every week', 'Most popular'), ('p1000', 1000, '12 months', 'For big catalogs and agencies', 'Best value')]
+PACK_INR = {'p5': 99, 'p50': 499, 'p500': 2999, 'p1000': 4999}
 
 def pricing_block(path, h='h2'):
     cards = ''
     for pid, n, valid, desc, badge in PACKS:
         hot = ' hot' if badge == 'Most popular' else ''
         b = f'<span class="badge">{badge}</span>' if badge else ''
-        usd = PACK_USD[pid]
+        inr = PACK_INR[pid]
         cards += f'''
   <div class="plan glass{hot} reveal">{b}
     <h3>{n:,} photos</h3><p class="desc">{desc}</p>
-    <div class="amt" data-pack-price="{pid}">${usd}</div><div class="per" data-pack-per="{pid}">${usd / n:.3f} per photo</div>
+    <div class="amt">₹{inr:,}</div><div class="per">₹{inr / n:.2f} per photo</div>
     <ul><li>{n:,} background removals</li><li>Downloads up to 4000 px, PNG or JPG</li><li>Batches of up to 100 + ZIP</li><li>Unlimited colours, sizes and touch-ups</li><li>No ads, no watermark</li><li>Valid for {valid}</li></ul>
     <a class="btn {'btn-primary' if hot else 'btn-ghost'}" href="#" data-checkout="{pid}">Buy {n:,} credits</a>
   </div>'''
@@ -152,14 +152,13 @@ def pricing_block(path, h='h2'):
   <div class="kicker">Pricing</div>
   <{h}>Pay per photo. No subscription.</{h}>
   <p class="lead">1 credit = 1 photo with its background removed. Everything after that, such as colours, sizes, touch-ups and downloads, is included.</p>
-  <label class="sr" for="cur-{h}">Currency</label><select class="cur" id="cur-{h}" style="margin-top:20px"><option value="USD">USD $</option><option value="INR">INR ₹</option></select>
 </div>
-<div class="plans plans3">{cards}
+<div class="plans plans4">{cards}
 </div>
-<p class="pay center reveal">One-time payment through Razorpay: cards, UPI or net banking. No auto-renew, no account, the same price worldwide. Want to see the quality first? Try the free sample in the editor.</p>'''
+<p class="pay center reveal">Prices are in Indian rupees (₹). Paying from another country with a foreign card? At checkout you can choose to pay in your own currency; the exact amount is shown before you pay. One-time payment through Razorpay: cards, UPI or net banking. No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>'''
 
 FAQ_HOME = [
-  ('How much does it cost?', 'Each photo costs 1 credit. Packs start at $4.99 for 50 photos and go down to about 5 cents a photo. There is no subscription, and everything after the cutout (colours, sizes, touch-ups, downloads) is included.'),
+  ('How much does it cost?', 'Each photo costs 1 credit. Packs start at ₹99 for 5 photos, and the biggest pack works out to ₹5 a photo. There is no subscription, and everything after the cutout (colours, sizes, touch-ups, downloads) is included.'),
   ('Can I try it first?', 'Yes. Use the free sample in the editor to see a real result before you buy anything.'),
   ('Are my photos kept?', 'No. Your photo is sent over a secure connection to be processed and the result comes straight back. We do not store your photos, and the processing service deletes its temporary copies automatically.'),
   ('Which photos work best?', 'A sharp photo where the product stands out from the background. Glass, very fine hair and thin chains can leave rough edges, so check the result before you publish it. The Erase and Restore brushes let you fix small areas.'),
@@ -171,7 +170,7 @@ def faq(items): return '<div class="faq">' + ''.join(f'<details class="glass rev
 def faq_ld(items): return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}
 
 APP_LD = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "RemoveTheBG", "applicationCategory": "MultimediaApplication", "operatingSystem": "Web browser",
-  "offers": [{"@type": "Offer", "name": "50 credits", "price": "4.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "500 credits", "price": "29.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "1000 credits", "price": "49.99", "priceCurrency": "USD"}]}
+  "offers": [{"@type": "Offer", "name": "5 credits", "price": "99", "priceCurrency": "INR"}, {"@type": "Offer", "name": "50 credits", "price": "499", "priceCurrency": "INR"}, {"@type": "Offer", "name": "500 credits", "price": "2999", "priceCurrency": "INR"}, {"@type": "Offer", "name": "1000 credits", "price": "4999", "priceCurrency": "INR"}]}
 
 def app_section(path):
     return f'''<section id="app" style="padding-top:40px">
@@ -219,8 +218,8 @@ def app_section(path):
     </aside>
     <div class="canvas-wrap checker" id="stageWrap">
       <canvas id="cleanCanvas" class="hidden" aria-label="Edited image"></canvas>
-      <div class="empty" id="empty"><strong>Add a product photo</strong>Each photo uses 1 credit. Not sure yet? See a real result first:<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="ex" id="samplePhoto" type="button">Try a free sample</button><a class="ex" href="{L(path, 'pricing/')}">See credit packs</a></div></div>
-      <div class="toolbar"><button class="btn btn-ghost btn-sm" id="peekBtn" type="button" style="background:rgba(8,9,12,.7)">Hold to see original</button></div>
+      <div class="empty" id="empty"><strong>Add a product photo</strong>Each photo uses 1 credit. Not sure yet? See a real result first:<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="ex" id="samplePhoto" type="button">Free sample</button><a class="ex" href="{L(path, 'pricing/')}">See credit packs</a></div></div>
+      <div class="toolbar"><button class="btn btn-ghost btn-sm" id="peekBtn" type="button" style="background:rgba(255,255,255,.92)">Hold to see original</button></div>
       <div class="status" id="appStatus" style="opacity:0"></div>
     </div>
   </div>
@@ -230,8 +229,8 @@ def app_section(path):
 </section>'''
 
 def results_html(r):
-    items = [('hero', 'Sneaker on a yellow backdrop'), ('p-perfume', 'Glass perfume bottles outdoors')]
-    return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp" alt="" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
+    items = [('hero', 'Sneaker'), ('p-watch', 'Wrist watch'), ('p-handbag', 'Leather handbag'), ('p-headphones', 'Headphones')]
+    return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
 
 def home():
     p = ''
@@ -243,15 +242,19 @@ def home():
       <span class="eyebrow"><i></i>Studio-clean cutouts in seconds</span>
       <h1><span class="grad">Product photos that sell,</span> cut out in seconds.</h1>
       <p class="sub">Add a product photo and get a clean, sharp cutout. Put it on white, a colour or transparent, in the exact size every marketplace asks for. Pay per photo. No subscription, no watermark.</p>
-      <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#app" id="heroSample">Try a free sample</a><a class="btn btn-ghost btn-lg" href="{L(p, 'pricing/')}">See pricing</a></div>
-      <div class="trust"><span>From 5¢ a photo</span><span>No watermark</span><span>Photos are not kept</span><span>Works on phones</span></div>
+      <div class="hero-cta"><a class="btn btn-primary btn-lg" href="#app" id="heroSample">Free sample</a><a class="btn btn-ghost btn-lg" href="{L(p, 'pricing/')}">See pricing</a></div>
+      <div class="trust"><span>From ₹5 a photo</span><span>No watermark</span><span>Photos are not kept</span><span>Works on phones</span></div>
       <button class="btn btn-ghost btn-sm install-btn" type="button" style="margin-top:16px">Install the app</button>
     </div>
-    <div class="stage" id="stage" data-cut="{r}assets/img/hero-cut.webp">
-      <div class="still checker"><img src="{r}assets/img/hero-cut.webp" alt="A sneaker photo with its background removed" width="1000" height="667" fetchpriority="high"></div>
-      <div class="stat s1"><b>4000 px</b>HD downloads</div>
-      <div class="stat s2"><b>1 credit</b>per photo</div>
-      <div class="chip" id="chip"><i></i><span id="chipText">Drag to look around</span></div>
+    <div class="stage" id="stage">
+      <div class="ba-slider" id="baSlider" style="--p:50%">
+        <div class="ba-layer checker"><img src="{r}assets/img/hero-cut.webp?v=3" alt="Sneaker with the background removed" width="1000" height="667" fetchpriority="high"></div>
+        <div class="ba-layer ba-before"><img src="{r}assets/img/hero-orig.webp?v=3" alt="Original sneaker photo with its background" width="1000" height="667"></div>
+        <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
+        <div class="ba-handle"><i>&#8596;</i></div>
+        <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare the original photo with the cutout">
+      </div>
+      <p class="ba-hint">Drag to compare</p>
     </div>
   </div>
 </section>
@@ -296,7 +299,7 @@ def home():
       <div><div class="kicker" style="color:var(--green)">Your photos stay yours</div><h2>Processed securely, never kept</h2>
         <p class="lead">Your photo travels over an encrypted connection, is processed and comes straight back. We do not store it, and the processing service deletes its temporary copies automatically.</p>
         <ul class="checks"><li>No account and no sign-up</li><li>Nothing is posted or shared</li><li>Pay once, no subscription</li></ul></div>
-      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp?v=3" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
   </div>
 </section>
@@ -307,11 +310,10 @@ def home():
   <div class="wrap"><div class="center reveal"><div class="kicker">FAQ</div><h2>Questions people ask</h2></div>{faq(FAQ_HOME)}</div>
 </section>
 <section style="padding-top:20px">
-  <div class="wrap"><div class="cta glass reveal"><h2>Your next product photo is seconds away</h2><p class="lead" style="margin:0 auto 26px">No account. No subscription. No watermark.</p><a class="btn btn-primary btn-lg" href="#app">Try a free sample</a></div></div>
+  <div class="wrap"><div class="cta glass reveal"><h2>Your next product photo is seconds away</h2><p class="lead" style="margin:0 auto 26px">No account. No subscription. No watermark.</p><a class="btn btn-primary btn-lg" href="#app">Free sample</a></div></div>
 </section>'''
-    scripts = f'''<script src="{r}assets/vendor/three.min.js" defer></script>
-<script src="{r}assets/js/hero3d.js" defer></script>
-<script src="{r}assets/js/app.js"></script>
+    scripts = f'''<script src="{r}assets/js/app.js"></script>
+<script src="{r}assets/js/slider.js" defer></script>
 <script>document.getElementById('heroSample').addEventListener('click',()=>setTimeout(()=>document.getElementById('samplePhoto').click(),500));</script>'''
     return page(p, 'Remove Background from Image, HD Product Photos | RemoveTheBG',
                 'Clean background removal for product photos. Add a photo, get a sharp cutout on white, a colour or transparent, up to 4000 px. Pay per photo, no subscription.',
@@ -319,21 +321,21 @@ def home():
 
 FAQ_PRICING = [
   ('What is a credit?', 'One credit removes the background from one photo. Changing the background colour, size or shadow, using the brushes and downloading as many times as you like cost nothing extra. If a photo cannot be processed, the credit is given back.'),
-  ('Do credits expire?', 'Yes. 50 credits are valid for 1 month, 500 credits for 6 months and 1,000 credits for 12 months from the day you buy. The expiry date is shown after you pay and on the My credits page.'),
+  ('Do credits expire?', 'Yes. 5 and 50 credits are valid for 1 month, 500 credits for 6 months and 1,000 credits for 12 months from the day you buy. The expiry date is shown after you pay and on the My credits page.'),
   ('How do I use my credits on another phone?', 'After you pay you get a credit code like RTBG-7K2M-9XQ4. Your credits work right away on that device. To use them on another phone or computer, open My credits there and enter the code. Keep the code private: anyone with it can use your credits.'),
   ('Is this a subscription?', 'No. Each pack is a one-time payment and never renews on its own. Buy another pack when you need more.'),
-  ('Which payment methods do you take?', 'Secure Razorpay checkout: cards, UPI, net banking and wallets. Prices are the same everywhere.'),
+  ('Which payment methods do you take?', 'Secure Razorpay checkout: cards, UPI, net banking and wallets. Prices are in Indian rupees. If you pay with a card from another country you can choose to pay in your own currency at checkout.'),
   ('Is there a refund?', 'See the refund policy for unused credits and duplicate charges.'),
 ]
 def pricing():
     p = 'pricing/'
-    inr = {'p50': 499, 'p500': 2999, 'p1000': 4999}
-    rows = ''.join(f'<tr><td>{n:,} photos</td><td>${PACK_USD[pid]}</td><td>₹{inr[pid]:,}</td><td>{PACK_USD[pid] / n * 100:.1f}¢</td><td>{valid}</td></tr>' for pid, n, valid, d, b in PACKS)
+    inr = PACK_INR
+    rows = ''.join(f'<tr><td>{n:,} photos</td><td>₹{inr[pid]:,}</td><td>₹{inr[pid] / n:.2f}</td><td>{valid}</td></tr>' for pid, n, valid, d, b in PACKS)
     main = f'''<section class="page-hero" style="padding-bottom:60px"><div class="wrap">{pricing_block(p, 'h1')}
-  <div class="reveal" style="max-width:860px;margin:40px auto 0"><table class="compare"><thead><tr><th>Pack</th><th>USD</th><th>INR</th><th>Per photo</th><th>Valid for</th></tr></thead><tbody>{rows}</tbody></table></div>
+  <div class="reveal" style="max-width:860px;margin:40px auto 0"><table class="compare"><thead><tr><th>Pack</th><th>Price</th><th>Per photo</th><th>Valid for</th></tr></thead><tbody>{rows}</tbody></table></div>
 </div></section>
 <section style="padding-top:20px"><div class="wrap"><div class="center reveal"><h2>Billing questions</h2></div>{faq(FAQ_PRICING).replace('the refund policy', f'<a class="inline-link" href="{L(p, "refunds/")}">the refund policy</a>')}</div></section>'''
-    return page(p, 'Pricing: Pay Per Photo from $4.99 | RemoveTheBG', 'Pay per photo, no subscription: 50 photos for $4.99, 500 for $29.99, 1,000 for $49.99 (₹499, ₹2,999, ₹4,999). Downloads up to 4000 px, no watermark.', main, '', [APP_LD, faq_ld(FAQ_PRICING)])
+    return page(p, 'Pricing: Pay Per Photo from ₹99 | RemoveTheBG', 'Pay per photo, no subscription: 5 photos for ₹99, 50 photos for ₹499, 500 for ₹2,999, 1,000 for ₹4,999. Downloads up to 4000 px, no watermark.', main, '', [APP_LD, faq_ld(FAQ_PRICING)])
 
 def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False, ld=None):
     main = f'''<section class="page-hero"><div class="wrap"><div class="crumbs"><a href="{L(p, '')}">Home</a> / {esc(h1)}</div><h1 style="font-size:clamp(34px,4.4vw,52px)">{esc(h1)}</h1>{f'<p class="lead">{esc(lead)}</p>' if lead else ''}</div></section>
@@ -342,7 +344,7 @@ def simple(p, h1, lead, inner, title, desc, scripts='', noindex=False, ld=None):
 
 def help_page():
     p = 'help/'
-    groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Add photos. The background is removed in a few seconds and uses 1 credit.'), ('Can I see a result before I buy?', 'Yes. Press Try a free sample in the editor to see a real cutout first.'), ('How do I put my product on white?', 'In the editor pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add up to 100 photos together; each uses 1 credit and appears as a thumbnail you can adjust. Download all as one ZIP.'), ('How do I fix small mistakes?', 'Under Touch up, use Erase to remove leftover background and Restore to bring back parts that were cut away. Undo reverses your last strokes. This is free.'), ('How do I see the original?', 'Press and hold Hold to see original above the image.')]),
+    groups = [('Using the editor', [('How do I remove a background?', 'Drop a photo into the editor or press Add photos. The background is removed in a few seconds and uses 1 credit.'), ('Can I see a result before I buy?', 'Yes. Open the free sample in the editor to see a real cutout first.'), ('How do I put my product on white?', 'In the editor pick the white swatch, choose Square 1:1 and set product size to around 85%.'), ('Can I edit many photos at once?', 'Yes. Add up to 100 photos together; each uses 1 credit and appears as a thumbnail you can adjust. Download all as one ZIP.'), ('How do I fix small mistakes?', 'Under Touch up, use Erase to remove leftover background and Restore to bring back parts that were cut away. Undo reverses your last strokes. This is free.'), ('How do I see the original?', 'Press and hold Hold to see original above the image.')]),
               ('Credits and billing', FAQ_PRICING[:5]),
               ('Privacy', [('Do you keep my photos?', 'No. Your photo is sent over a secure connection to be processed and the result comes straight back. We do not store it, and the processing service deletes its temporary copies automatically.'), ('Do you show ads or use cookies?', 'Pages show Google ads to visitors without credits, and we use Google Analytics to see how the site is used. Both use cookies. People with credits see no ads. The privacy policy explains how to opt out.')])]
     inner = ''.join(f'<h2 class="reveal" style="font-size:26px;margin-top:28px">{esc(g)}</h2>' + faq(items) for g, items in groups)
@@ -383,9 +385,9 @@ def guide_page(g):
     p = 'guides/' + g['slug'] + '/'
     others = ''.join(f'<a class="mk glass" href="{L(p, "guides/" + o["slug"] + "/")}"><h3>{esc(o["title"])}</h3><p>{esc(o["card"])}</p></a>' for o in GUIDES if o is not g)
     inner = f'''<div class="with-aside"><div class="prose reveal">{guide_body(g['body'])}
-<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}" style="text-decoration:none;color:#1d0e06">Open the editor</a></p>
+<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor</a></p>
 <div class="ad-wrap" data-ad="banner"></div></div>
-<aside class="aside glass"><h3>Try the sample</h3><p>See a real cutout first, then remove the background from your own photos. 1 credit per photo, no watermark, no subscription.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a></aside></div>
+<aside class="aside glass"><h3>Free sample</h3><p>See a real cutout first, then remove the background from your own photos. 1 credit per photo, no watermark, no subscription.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">More guides</h2></div><div class="mk-grid">{others}</div>'''
     ld = [{"@context": "https://schema.org", "@type": "Article", "headline": g['title'], "description": g['desc'], "datePublished": TODAY, "author": {"@type": "Organization", "name": "RemoveTheBG"}, "publisher": {"@type": "Organization", "name": "RemoveTheBG", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/icon-512.png"}}, "mainEntityOfPage": DOMAIN + "/" + p}]
     return simple(p, g['title'], g['desc'], inner, g['title'] + ' | RemoveTheBG', g['desc'], '', ld=ld)
@@ -420,17 +422,17 @@ def contact_page():
 def about_page():
     p = 'about/'
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover for product photos. We built it for people who sell online and need clean, consistent images without a studio or a designer.</p>
-<h2>How it is different</h2><ul><li><strong>Clean cutouts.</strong> Sharp edges and no halo, at your photo's own resolution, with brushes to fix small spots.</li><li><strong>Ready for marketplaces.</strong> Pure white, a brand colour or transparent, in the sizes stores and social feeds ask for.</li><li><strong>Fair pricing.</strong> Pay per photo from 5¢. No subscription, no account, no watermark.</li></ul>
+<h2>How it is different</h2><ul><li><strong>Clean cutouts.</strong> Sharp edges and no halo, at your photo's own resolution, with brushes to fix small spots.</li><li><strong>Ready for marketplaces.</strong> Pure white, a brand colour or transparent, in the sizes stores and social feeds ask for.</li><li><strong>Fair pricing.</strong> Pay per photo from ₹5. No subscription, no account, no watermark.</li></ul>
 <h2>Our principles</h2><p>Never redraw the customer's product. Never keep the customer's photos. Charge only for work that is delivered: if a photo cannot be processed, the credit is given back.</p>
-<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License: sneaker by Paul Gaudriault, perfume bottles by Fulvio Ciccolo.</p>
-<p><a class="btn btn-primary" href="{L(p, '#app')}" style="text-decoration:none;color:#1d0e06">Open the editor</a></p></div>'''
+<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.</p>
+<p><a class="btn btn-primary" href="{L(p, '#app')}">Open the editor</a></p></div>'''
     return simple(p, 'About RemoveTheBG', 'Clean product photos for sellers everywhere.', inner, 'About | RemoveTheBG', 'RemoveTheBG removes image backgrounds from product photos: sharp cutouts on white, a colour or transparent, up to 4000 px, pay per photo.')
 
 EFFECTIVE = '8 December 2026'
 LEGAL = {
 'privacy': ('Privacy policy', f'''<p><strong>Effective {EFFECTIVE}.</strong> This policy explains what {BIZ_FULL} (removethebg.com) collects when you use the website.</p>
 <h2>Your photos</h2><p>To remove a background, your photo is sent over an encrypted connection to our server and on to a cutout service that works for us, and the finished cutout comes straight back to your browser. We do not store your photos or the cutouts, and the service deletes its temporary copies automatically shortly afterwards. We do not use your photos to train models, and we do not share them with anyone else. If the cutout service is unavailable, your photo is processed inside your own browser instead and is not uploaded. Editing after that (colours, sizes, brushes) always happens in your browser.</p>
-<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Cutout processing.</strong> The photos you submit are processed by our cutout service provider as described above, and by our hosting provider while they pass through our server.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>Usage counts.</strong> We count page visits, background removals and downloads per day, without cookies and without storing your IP address or anything else that identifies you.</li><li><strong>On your device.</strong> Your credit codes, credit balance and currency choice are saved in your browser's local storage.</li></ul>
+<h2>What we collect</h2><ul><li><strong>Website hosting.</strong> Our host, Netlify, keeps standard server logs (such as IP address, browser type and the pages requested) to run and protect the site.</li><li><strong>Files from other services.</strong> Fonts and some code libraries load from jsDelivr and cdnjs, which see your IP address when your browser fetches them.</li><li><strong>Cutout processing.</strong> The photos you submit are processed by our cutout service provider as described above, and by our hosting provider while they pass through our server.</li><li><strong>Things you send us.</strong> If you email or WhatsApp us, we receive your message and contact details and use them only to reply.</li><li><strong>Usage counts.</strong> We count page visits, background removals and downloads per day, without cookies and without storing your IP address or anything else that identifies you.</li><li><strong>On your device.</strong> Your credit codes and credit balance are saved in your browser's local storage.</li></ul>
 <h2>Payments and credits</h2><p>Payments are processed by Razorpay. We receive the payment ID, amount, status, and the email address and phone number you give Razorpay, and use them to deliver your credits and to help you with any problem. We never receive your card, UPI or bank details. We store each credit code with its balance, expiry date and the payment it came from. Your browser also saves your credit codes so your credits work on that device.</p>
 <h2>Cookies and ads</h2><p>Pages show ads from Google AdSense to visitors who have no credits. People with credits do not see ads. Google and its partners may use cookies and similar technology to show ads based on your visits to this and other websites. You can turn off personalised ads at <a href=\"https://adssettings.google.com\">Google Ad Settings</a>, and read how Google uses this data at <a href=\"https://policies.google.com/technologies/partner-sites\">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent first. </p>
 <h2>Analytics</h2><p>We use Google Analytics to understand how the site is used, such as which pages are visited, the type of device and the approximate country. It uses cookies. You can opt out with the <a href=\"https://tools.google.com/dlpage/gaoptout\">Google Analytics opt-out add-on</a>. We also count page visits, background removals and downloads ourselves, without cookies.</p>
@@ -443,7 +445,7 @@ LEGAL = {
 <h2>Using the service</h2><p>You may use the editor for images you own or have permission to use, for lawful purposes. You are responsible for your images and for checking results before you publish them. Results depend on the photo, and we do not promise a perfect cutout every time. Do not use the service to break the law, infringe anyone's rights, or disrupt the website.</p>
 <h2>Free sample</h2><p>The editor includes a free sample photo so you can see a real result. Processing your own photos requires credits.</p>
 <h2>Credits</h2><p>Credits are linked to a credit code that you receive after paying. Keep it private: anyone who has the code can use its credits. One credit removes the background from one photo. Changing colours and sizes, using the brushes, and downloading the result (up to 4000 px, as often as you like, including as a ZIP) do not use extra credits. If a photo cannot be processed, the credit is given back automatically.</p>
-<h2>Credit packs, prices and expiry</h2><p>Credit packs are one-time purchases at the same price worldwide: 50 credits for ₹499 or US$4.99, valid 1 month; 500 credits for ₹2,999 or US$29.99, valid 6 months; 1,000 credits for ₹4,999 or US$49.99, valid 12 months. Validity starts on the date of purchase and is shown at checkout. Unused credits expire at the end of that period. Packs do not renew automatically.</p>
+<h2>Credit packs, prices and expiry</h2><p>Credit packs are one-time purchases priced in Indian rupees: 5 credits for ₹99, valid 1 month; 50 credits for ₹499, valid 1 month; 500 credits for ₹2,999, valid 6 months; 1,000 credits for ₹4,999, valid 12 months. If you pay with a card issued outside India, the payment page may offer to charge you in your own currency; the exact amount is shown before you pay. Validity starts on the date of purchase and is shown at checkout. Unused credits expire at the end of that period. Packs do not renew automatically.</p>
 <h2>Your content</h2><p>Your images remain yours. We process them only to deliver your cutout, we do not keep them, and we claim no rights to them.</p>
 <h2>Availability and liability</h2><p>We work to keep the site running but it may sometimes change or be unavailable. To the extent the law allows, our total liability to you is limited to the amount you paid us in the 12 months before the claim. Nothing in these terms removes rights you have under Indian consumer law.</p>
 <h2>Law</h2><p>These terms are governed by the laws of India.</p>
@@ -473,14 +475,14 @@ def use_case(slug, short, title):
     rel = [x for x in related.split('</a>') if x][:4]
     k = 'hero' if u['img'] == 'shoe' else 'p-' + u['img']
     inner = f'''<div class="with-aside"><div class="reveal">
-  <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp" alt="Original product photo" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp" alt="Product with the background removed" loading="lazy"><span>After</span></div></figure>
+  <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="Original product photo" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="Product with the background removed" loading="lazy"><span>After</span></div></figure>
   <h2 class="sec">How to do it</h2><div class="steps steps-uc">{steps}</div>
   <h2 class="sec">Tips</h2><ul class="checks">{tips}</ul>
   <h2 class="sec">Questions</h2>{faq(u['faq'])}
   <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor</a></p>
   <div class="ad-wrap" data-ad="banner"></div>
 </div>
-<aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background, then export in the size you need. Up to 4000 px, no watermark. From 5¢ a photo.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See credit packs</a></p></aside></div>
+<aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background, then export in the size you need. Up to 4000 px, no watermark. From ₹5 a photo.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See credit packs</a></p></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
     return simple(p, u['h1'], u['lead'], inner, f'{title} | RemoveTheBG', u['lead'][:155], '', ld=[faq_ld(u['faq'])])
 
@@ -511,10 +513,10 @@ write('404.html', notfound())
 pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
-open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/api.html  /contact/  301\n')
+open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/api.html  /contact/  301\n')
 open(OUT + '/ads.txt', 'w').write('google.com, ' + ADS_CLIENT.replace('ca-', '') + ', DIRECT, f08c47fec0942fa0\n')
 open(OUT + '/google41285e326e833fb2.html', 'w').write('google-site-verification: google41285e326e833fb2.html')
-SW = '''const C = 'rtbg-v1';
+SW = '''const C = 'rtbg-v2';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
