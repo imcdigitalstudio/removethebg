@@ -1,13 +1,13 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Same price in India and abroad (about ₹100 = $1). No subscription.
+  // Edit prices here. Prices are in rupees only; Razorpay checkout lets foreign cards pay in their own currency. No subscription.
   packs: {
-    p50:   { credits: 50,   months: 1,  INR: 499,  USD: 4.99 },
-    p500:  { credits: 500,  months: 6,  INR: 2999, USD: 29.99 },
-    p1000: { credits: 1000, months: 12, INR: 4999, USD: 49.99 }
+    p50:   { credits: 50,   months: 1,  INR: 499 },
+    p500:  { credits: 500,  months: 6,  INR: 2999 },
+    p1000: { credits: 1000, months: 12, INR: 4999 }
   },
-  prices: { USD: { symbol: '$', locale: 'en-US' }, INR: { symbol: '₹', locale: 'en-IN' } },
+  prices: { INR: { symbol: '₹', locale: 'en-IN' } },
   proMaxPx: 4000,
   proBatch: 100
 };
@@ -93,9 +93,8 @@ RTBG.config = {
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
-  // currency: India sees INR, everyone else USD; the user can switch
-  const guess = (() => { try { const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; return /Calcutta|Kolkata/.test(tz) ? 'INR' : 'USD'; } catch (e) { return 'USD'; } })();
-  RTBG.currency = store.get('rtbg.cur', guess);
+  // Prices are in rupees only. Card holders from other countries can pay in their own currency inside the Razorpay checkout.
+  RTBG.currency = 'INR';
   RTBG.money = (n, cur = RTBG.currency) => {
     const p = RTBG.config.prices[cur];
     return new Intl.NumberFormat(p.locale, { style: 'currency', currency: cur, maximumFractionDigits: cur === 'INR' ? 0 : 2 }).format(n);
@@ -153,13 +152,11 @@ RTBG.config = {
       const per = pk[cur] / pk.credits;
       document.querySelectorAll('[data-pack-price="' + id + '"]').forEach(el => { el.textContent = RTBG.money(pk[cur]); });
       document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => {
-        el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
+        el.textContent = '₹' + per.toFixed(2).replace(/\.00$/, '') + ' per photo';
       });
     });
-    document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
-  document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => { RTBG.currency = s.value; store.set('rtbg.cur', s.value); paintPrices(); }));
   paintPrices();
 
   // checkout: Razorpay window; the server sets the price, checks the payment and issues the credit code
@@ -181,15 +178,14 @@ RTBG.config = {
   };
   RTBG.buy = async packId => {
     const pk = RTBG.config.packs[packId]; if (!pk) return;
-    const currency = RTBG.currency;
     try {
       await loadRzp();
-      const o = await api('create-order', { pack: packId, currency });
+      const o = await api('create-order', { pack: packId });
       if (!o.orderId) throw new Error(o.error || 'Could not start checkout.');
       const rz = new Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
         name: 'Remove The BG', description: o.label + ' · valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
-        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#ff7a45' },
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#0d9488' },
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
