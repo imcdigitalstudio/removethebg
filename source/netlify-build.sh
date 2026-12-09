@@ -7,14 +7,13 @@ python3 source/cachebust.py site
 # Browser-bar colour and the night swatch: keep the neutral slate palette (the page source still carries the old values).
 grep -rlE '#faf8ff|#3b2f5c' site --include=*.html | xargs -r sed -i 's/#faf8ff/#f8fafc/g;s/#3b2f5c/#475569/g;s/#1d2338/#1e293b/g'
 python3 source/postfix.py site
-mkdir -p site/assets/vendor site/assets/models site/assets/img
+mkdir -p site/assets/models site/assets/img
 LIVE="https://removethebg.com"
 OLD="https://6afbf4b56f35e20ddcb4a364--jolly-cascaron-091445.netlify.app"
 get() { local out="$1"; shift; for u in "$@"; do if curl -fsSL --retry 2 "$u" -o "$out"; then echo "fetched $out"; return 0; fi; done; echo "could not fetch $out"; return 1; }
-for f in ort.min.js ort-wasm-simd-threaded.wasm ort-wasm-simd-threaded.mjs; do
-  get "site/assets/vendor/$f" "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f"
-done
-# The owner's background-removal model (4.6 MB), used unchanged. Same file as rembg's u2netp.onnx (Apache-2.0).
+# Cutouts for customers run on Replicate (netlify/functions/cutout.mjs). The models below are only used during
+# this build to make the site's own sample images, and are deleted at the end so they are not published.
+# Small model (4.6 MB). Same file as rembg's u2netp.onnx (Apache-2.0).
 MODEL_MD5="8e83ca70e441ab06c318d82300c84806"
 ok=""
 for u in "$LIVE/assets/models/cutout.onnx" https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx; do
@@ -40,4 +39,6 @@ curl -fsSL --retry 2 --max-time 240 https://github.com/danielgatis/rembg/release
 if [ -f site/assets/models/isnet.onnx ] && [ "$(stat -c %s site/assets/models/isnet.onnx)" -lt 150000000 ]; then rm -f site/assets/models/isnet.onnx; fi
 # Cut the product photos out: hero, editor sample, page images and og.jpg
 node source/make-images.mjs
+# Build-only files: not needed by visitors, so they are not published.
+rm -rf site/assets/models site/assets/vendor
 echo "build complete"

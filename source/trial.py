@@ -24,6 +24,8 @@ TEXT = [
     ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
      '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
     ('<p class="desc">For a few listings</p>', '<p class="desc">Best for most sellers: just ₹10 a photo</p>'),
+    ('If the cutout service is unavailable, your photo is processed inside your own browser instead and is not uploaded.',
+     'If the cutout service is unavailable, you are asked to try again, and the credit is given back.'),
 ]
 
 def packs(t):

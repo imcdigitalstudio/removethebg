@@ -1,4 +1,4 @@
-/* RemoveTheBG editor: server cutout (1 credit per photo) with on-device fallback, background editor, batch, export. */
+/* RemoveTheBG editor: server cutout on Replicate (1 credit per photo), background editor, batch, export. */
 {
   const $ = id => document.getElementById(id);
   const root = document.body.dataset.root || './';
@@ -9,38 +9,10 @@
   const statusEl = $('appStatus');
   const say = (t, keep) => { statusEl.textContent = t; statusEl.style.opacity = 1; clearTimeout(say.t); if (!keep) say.t = setTimeout(() => statusEl.style.opacity = 0, 2800); };
 
-  /* ---------- loading scripts and the model on demand ---------- */
+  /* ---------- loading scripts on demand ---------- */
   const loadScript = src => new Promise((res, rej) => { if ([...document.scripts].some(s => s.src.endsWith(src.replace(root, '')))) return res(); const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); });
-  let sessionP = null;
-  const getSession = () => sessionP || (sessionP = (async () => {
-    say('Loading the on-device AI (first time only)…', true);
-    await loadScript(root + 'assets/vendor/ort.min.js');
-    ort.env.wasm.wasmPaths = new URL(root + 'assets/vendor/', location.href).href;
-    ort.env.wasm.numThreads = 1;
-    let model = root + 'assets/models/cutout.onnx';
-    if (document.body.dataset.model === 'js') { // preview hosting that cannot serve .onnx files
-      await loadScript(root + 'assets/models/cutout-model.js');
-      model = Uint8Array.from(atob(window.RTBG_MODEL_B64), c => c.charCodeAt(0));
-    }
-    return ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
-  })().catch(e => { sessionP = null; throw e; }));
   const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('That file is not an image we can read.')); i.src = src; });
 
-  /* ---------- on-device cutout with the 4.6 MB model, unchanged (320 × 320 mask, scaled up). Used as the fallback when the server is not available. ---------- */
-  async function cutout(img) {
-    const s = await getSession();
-    const N = 320, c = document.createElement('canvas'); c.width = c.height = N;
-    const g = c.getContext('2d'); g.drawImage(img, 0, 0, N, N);
-    const px = g.getImageData(0, 0, N, N).data, plane = N * N, t = new Float32Array(3 * plane), mean = [.485, .456, .406], std = [.229, .224, .225];
-    for (let i = 0; i < plane; i++) for (let k = 0; k < 3; k++) t[k * plane + i] = (px[i * 4 + k] / 255 - mean[k]) / std[k];
-    const out = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', t, [1, 3, N, N]) });
-    const m = out[s.outputNames[0]].data; let lo = Infinity, hi = -Infinity;
-    for (const v of m) { if (v < lo) lo = v; if (v > hi) hi = v; }
-    const mc = document.createElement('canvas'); mc.width = mc.height = N; const mg = mc.getContext('2d'), mi = mg.createImageData(N, N);
-    for (let i = 0; i < plane; i++) { mi.data[i * 4] = mi.data[i * 4 + 1] = mi.data[i * 4 + 2] = 255; mi.data[i * 4 + 3] = Math.round((m[i] - lo) / (hi - lo + 1e-8) * 255); }
-    mg.putImageData(mi, 0, 0);
-    return compose(img, mc);
-  }
   // Puts the photo and a mask (any image whose alpha channel is the cutout) together at the photo's own size.
   function compose(img, mask) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, sc = Math.min(1, cfg.proMaxPx / Math.max(iw, ih));
@@ -50,7 +22,7 @@
     return cut;
   }
   // Server cutout: the photo (shrunk to 1536 px) goes to our server, which uses 1 credit and sends back a cutout.
-  // Returns the cut canvas, or null when the server is not available (then the caller falls back to the device).
+  // Returns the cut canvas, or null when the server is not available (then the caller shows a try-again message).
   async function serverCutout(img) {
     const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(1, 1536 / Math.max(iw, ih));
     const c = document.createElement('canvas'); c.width = Math.round(iw * k); c.height = Math.round(ih * k);
@@ -107,11 +79,11 @@
   function select(i) { state.cur = i; paintStrip(); render(); if (typeof paintUndo === 'function') paintUndo(); }
   const current = () => state.items[state.cur];
 
-  // Removing a background costs 1 credit (server). If the server is not switched on or fails, the photo is done on the device instead, with no charge.
+  // Removing a background costs 1 credit (server, Replicate). If the service fails, the server gives the credit back and the visitor is asked to try again.
   async function removeBg(img) {
     let cut = null;
     try { cut = await serverCutout(img); } catch (e) { throw e; }
-    if (!cut) cut = await cutout(img);
+    if (!cut) throw new Error('The cutout service is busy right now. Please try again in a minute. No credit was used.');
     RTBG.track && RTBG.track('remove');
     return cut;
   }
