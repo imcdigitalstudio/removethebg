@@ -57,7 +57,7 @@ async function make(key, src, wide) {
     const crop = (buf, c) => { const o = Buffer.alloc(cw * ch * c); for (let y = 0; y < ch; y++) buf.copy(o, y * cw * c, ((cy + y) * W + cx) * c, ((cy + y) * W + cx + cw) * c); return o; };
     rgb = crop(rgb, 3); rgba = crop(rgba, 4); W = cw; H = ch;
   }
-  await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 80 }).toFile(`${dir}p-${key}-orig.webp`);
+  await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 68 }).toFile(`${dir}p-${key}-orig.webp`);
   { // square thumbnail centred on the product
     let x0 = W, y0 = H, x1 = 0, y1 = 0;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -68,7 +68,7 @@ async function make(key, src, wide) {
   // trim the transparent border so the product fills its frame
   const cut = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
   const trimmed = await sharp(cut).trim({ threshold: 1 }).extend({ top: 24, bottom: 24, left: 24, right: 24, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
-  await sharp(cut).webp({ quality: 84, alphaQuality: 90 }).toFile(`${dir}p-${key}-cut.webp`);
+  await sharp(cut).webp({ quality: 76, alphaQuality: 85 }).toFile(`${dir}p-${key}-cut.webp`);
   await sharp(trimmed).toFile(`${dir}p-${key}-trim.webp`);
   return { W, H, cut };
 }
