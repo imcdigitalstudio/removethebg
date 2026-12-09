@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-export const PHOTOS = ['shoe', 'watch', 'handbag', 'headphones', 'sunglasses', 'skincare', 'camera', 'bottle'];
+export const PHOTOS = ['shoe', 'handbag', 'skincare'];
 const HERO = 'shoe', SAMPLE = 'handbag';
 
 const BIG = fs.existsSync('site/assets/models/isnet.onnx');
@@ -58,6 +58,7 @@ async function make(key, src, wide) {
     rgb = crop(rgb, 3); rgba = crop(rgba, 4); W = cw; H = ch;
   }
   await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 80 }).toFile(`${dir}p-${key}-orig.webp`);
+  await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(160, 160, { fit: 'cover' }).webp({ quality: 74 }).toFile(`${dir}t-${key}.webp`);
   // trim the transparent border so the product fills its frame
   const cut = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
   const trimmed = await sharp(cut).trim({ threshold: 1 }).extend({ top: 24, bottom: 24, left: 24, right: 24, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
@@ -71,6 +72,8 @@ if (!have.includes(HERO)) { console.error('error: the hero product photo is miss
 let hero;
 for (const k of have) { const r = await make(k, `${dir}p-${k}.jpg`, k === HERO); if (k === HERO) hero = r; console.log('made product images for', k); }
 for (const k of PHOTOS.filter(k => !have.includes(k))) for (const s of ['orig', 'cut', 'trim']) fs.copyFileSync(`${dir}p-${HERO}-${s}.webp`, `${dir}p-${k}-${s}.webp`);
+// thumbnails of a missing photo reuse the sneaker's
+for (const k of PHOTOS.filter(k => !have.includes(k))) fs.copyFileSync(`${dir}t-${HERO}.webp`, `${dir}t-${k}.webp`);
 // the editor's free sample: the photo plus a ready-made cutout (no model run in the visitor's browser)
 { const sk = have.includes(SAMPLE) ? SAMPLE : HERO, src = `${dir}p-${sk}.jpg`;
   await sharp(src).rotate().resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 88 }).toFile(dir + 'sample-product.jpg');
@@ -79,12 +82,12 @@ for (const k of PHOTOS.filter(k => !have.includes(k))) for (const s of ['orig', 
 
 fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
 const { W, H, cut } = hero;
-const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#0f1b33}.b{fill:#1f6bff}.s{font:28px sans-serif;fill:#4a5d7e}</style>
+const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#1e1538}.b{fill:#7c3aed}.s{font:28px sans-serif;fill:#5b5578}</style>
 <text x="60" y="230" class="t">Remove the</text><text x="60" y="300" class="t">background from</text><text x="60" y="370" class="t b">product photos.</text>
 <text x="60" y="450" class="s">Background remover for product photos</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
 const cutSmall = await sharp(cut).resize({ width: 560, height: 560, fit: 'inside' }).png().toBuffer();
 const cm = await sharp(cutSmall).metadata();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#e6f1ff' } })
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#f3ebff' } })
   .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
 console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
@@ -102,7 +105,7 @@ console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
   let off = head.length;
   imgs.forEach((b, i) => { const s = [16, 32, 48][i], e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(b.length, e + 8); head.writeUInt32LE(off, e + 12); off += b.length; });
   fs.writeFileSync('site/favicon.ico', Buffer.concat([head, ...imgs]));
-  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#f5f9ff', background_color: '#f5f9ff', display: 'standalone', start_url: '/' }));
+  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#faf8ff', background_color: '#faf8ff', display: 'standalone', start_url: '/' }));
   // new file contents need new addresses: browsers keep /assets/ files for a year
   const v = (await import('crypto')).createHash('sha1').update(svg).digest('hex').slice(0, 8);
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
