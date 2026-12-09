@@ -25,7 +25,7 @@ get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&
 # Direct addresses (images.unsplash.com); the unsplash.com download links are a fallback.
 D="https://images.unsplash.com"; Q="?fm=jpg&q=85&w=1600&auto=format&fit=max"
 P="https://unsplash.com/photos"
-for row in watch:47JCt9zK_1E:photo-1732246449812-322e6ef728f9 handbag:zxPo13geJ5U:photo-1691480250099-a63081ecfcb8 headphones:Q2RIZtBTtaI:photo-1599669454515-1b2e0173f302 sunglasses:w1ELNajqfwk:photo-1523884156331-22cc4f5df98d skincare:Mc025PkuCRc:photo-1611080541626-4ecc5ead618d camera:mS2h46VAWg0:photo-1646108403751-62a785e9055a bottle:dGIEMeN2MV8:photo-1544003484-3cd181d17917; do
+for row in handbag:zxPo13geJ5U:photo-1691480250099-a63081ecfcb8 skincare:Mc025PkuCRc:photo-1611080541626-4ecc5ead618d; do
   k="${row%%:*}"; rest="${row#*:}"; id="${rest%%:*}"; ph="${rest#*:}"
   get "site/assets/img/p-$k.jpg" "$D/$ph$Q" "$P/$id/download?force=true&w=1600" "$LIVE/assets/img/p-$k.jpg" || true
   # keep only real images
