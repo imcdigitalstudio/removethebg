@@ -22,11 +22,14 @@ get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png" |
 # Product photos (Unsplash License, free for commercial use; credits on the About page).
 U="https://images.unsplash.com"
 get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&fm=jpg" "$LIVE/assets/img/p-shoe.jpg" || true
+# Direct addresses (images.unsplash.com); the unsplash.com download links are a fallback.
+D="https://images.unsplash.com"; Q="?fm=jpg&q=85&w=1600&auto=format&fit=max"
 P="https://unsplash.com/photos"
-for pair in watch:47JCt9zK_1E handbag:zxPo13geJ5U headphones:Q2RIZtBTtaI sunglasses:w1ELNajqfwk skincare:Mc025PkuCRc camera:mS2h46VAWg0 bottle:dGIEMeN2MV8; do
-  get "site/assets/img/p-${pair%%:*}.jpg" "$P/${pair##*:}/download?force=true&w=1600" "$LIVE/assets/img/p-${pair%%:*}.jpg" || true
+for row in watch:47JCt9zK_1E:photo-1732246449812-322e6ef728f9 handbag:zxPo13geJ5U:photo-1691480250099-a63081ecfcb8 headphones:Q2RIZtBTtaI:photo-1599669454515-1b2e0173f302 sunglasses:w1ELNajqfwk:photo-1523884156331-22cc4f5df98d skincare:Mc025PkuCRc:photo-1611080541626-4ecc5ead618d camera:mS2h46VAWg0:photo-1646108403751-62a785e9055a bottle:dGIEMeN2MV8:photo-1544003484-3cd181d17917; do
+  k="${row%%:*}"; rest="${row#*:}"; id="${rest%%:*}"; ph="${rest#*:}"
+  get "site/assets/img/p-$k.jpg" "$D/$ph$Q" "$P/$id/download?force=true&w=1600" "$LIVE/assets/img/p-$k.jpg" || true
   # keep only real images
-  f="site/assets/img/p-${pair%%:*}.jpg"; if [ -f "$f" ] && ! file "$f" | grep -qi "image"; then rm -f "$f"; fi
+  f="site/assets/img/p-$k.jpg"; if [ -f "$f" ] && ! file "$f" | grep -qi "image"; then rm -f "$f"; fi
 done
 # Better cutout model for the site's own sample images (optional: if it cannot be fetched, the small model is used)
 curl -fsSL --retry 2 --max-time 240 https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx -o site/assets/models/isnet.onnx || rm -f site/assets/models/isnet.onnx
