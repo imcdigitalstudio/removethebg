@@ -1,8 +1,9 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Prices are in rupees only; Razorpay checkout lets foreign cards pay in their own currency. No subscription.
+  // Edit prices here. Prices are in rupees only. No subscription.
   packs: {
+    p5:    { credits: 5,    months: 1,  INR: 99 },
     p50:   { credits: 50,   months: 1,  INR: 499 },
     p500:  { credits: 500,  months: 6,  INR: 2999 },
     p1000: { credits: 1000, months: 12, INR: 4999 }
@@ -132,7 +133,7 @@ RTBG.config = {
     modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
     addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('open'); });
   }
-  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p50[RTBG.currency]) + ' for 50 photos. No subscription.', [
+  RTBG.upgrade = (why) => RTBG.modal('Unlock with credits', (why ? why + ' ' : '') + 'Credit packs start at ' + RTBG.money(RTBG.config.packs.p5[RTBG.currency]) + ' for 5 photos. No subscription.', [
     { label: 'See credit packs', href: document.body.dataset.pricing, primary: true },
     { label: 'Not now' }
   ]);
@@ -152,11 +153,13 @@ RTBG.config = {
       const per = pk[cur] / pk.credits;
       document.querySelectorAll('[data-pack-price="' + id + '"]').forEach(el => { el.textContent = RTBG.money(pk[cur]); });
       document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => {
-        el.textContent = '₹' + per.toFixed(2).replace(/\.00$/, '') + ' per photo';
+        el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
       });
     });
+    document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
+  document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => { RTBG.currency = s.value; store.set('rtbg.cur', s.value); paintPrices(); }));
   paintPrices();
 
   // checkout: Razorpay window; the server sets the price, checks the payment and issues the credit code
@@ -178,14 +181,15 @@ RTBG.config = {
   };
   RTBG.buy = async packId => {
     const pk = RTBG.config.packs[packId]; if (!pk) return;
+    const currency = RTBG.currency;
     try {
       await loadRzp();
-      const o = await api('create-order', { pack: packId });
+      const o = await api('create-order', { pack: packId, currency });
       if (!o.orderId) throw new Error(o.error || 'Could not start checkout.');
       const rz = new Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
         name: 'Remove The BG', description: o.label + ' · valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
-        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#0d9488' },
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#1f6bff' },
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }
