@@ -58,7 +58,13 @@ async function make(key, src, wide) {
     rgb = crop(rgb, 3); rgba = crop(rgba, 4); W = cw; H = ch;
   }
   await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).webp({ quality: 80 }).toFile(`${dir}p-${key}-orig.webp`);
-  await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).resize(160, 160, { fit: 'cover' }).webp({ quality: 74 }).toFile(`${dir}t-${key}.webp`);
+  { // square thumbnail centred on the product
+    let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (rgba[(y * W + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const side = Math.max(1, Math.min(Math.min(W, H), Math.round(Math.max(x1 - x0, y1 - y0) * 1.25)));
+    const left = Math.round(Math.min(W - side, Math.max(0, (x0 + x1) / 2 - side / 2))), top = Math.round(Math.min(H - side, Math.max(0, (y0 + y1) / 2 - side / 2)));
+    await sharp(rgb, { raw: { width: W, height: H, channels: 3 } }).extract({ left, top, width: side, height: side }).resize(160, 160).webp({ quality: 74 }).toFile(`${dir}t-${key}.webp`);
+  }
   // trim the transparent border so the product fills its frame
   const cut = await sharp(rgba, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer();
   const trimmed = await sharp(cut).trim({ threshold: 1 }).extend({ top: 24, bottom: 24, left: 24, right: 24, background: { r: 0, g: 0, b: 0, alpha: 0 } }).webp({ quality: 84, alphaQuality: 90 }).toBuffer();
@@ -91,6 +97,25 @@ await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#f3e
   .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
 console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
+
+// Product images change when a photo changes, but browsers keep /assets/ files for a year: give every product image a new address from a hash of the images.
+{
+  const crypto = await import('crypto');
+  const h = crypto.createHash('sha1');
+  for (const k of PHOTOS) for (const s of ['orig', 'cut']) h.update(fs.readFileSync(`${dir}p-${k}-${s}.webp`));
+  const iv = h.digest('hex').slice(0, 8);
+  const walk0 = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk0(d + '/' + e.name) : [d + '/' + e.name]);
+  const jsFile = 'site/assets/js/app.js';
+  let js = fs.readFileSync(jsFile, 'utf8').replace(/\.webp\?v=\w+/g, `.webp?v=${iv}`);
+  fs.writeFileSync(jsFile, js);
+  const jv = crypto.createHash('sha1').update(js).digest('hex').slice(0, 8);
+  let n0 = 0;
+  for (const f of walk0('site').filter(f => f.endsWith('.html'))) {
+    const html = fs.readFileSync(f, 'utf8').replace(/(assets\/img\/[\w-]+\.webp)\?v=\w+/g, `$1?v=${iv}`).replace(/(assets\/js\/app\.js)\?v=\w+/g, `$1?v=${jv}`);
+    fs.writeFileSync(f, html); n0++;
+  }
+  console.log('product images versioned', iv, 'in', n0, 'pages');
+}
 
 // Favicon from the logo mark (sneaker half real, half checkerboard): PNG sizes, favicon.ico, and links in every page.
 {
