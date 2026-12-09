@@ -3,7 +3,7 @@
 // Needs the REPLICATE_API_TOKEN environment variable. Without it the site falls back to the on-device model.
 import { spend, refund, balance, cleanCode, validCode, json } from "../lib/credits.mjs";
 
-export const config = { rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip", "domain"] } };
+export const config = { path: "/api/cutout", rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 
 const VERSION = "a029dff38972b5fda4ec5d75d7d1cd25aeff621d2cf4946a41055d7db66b80bc"; // 851-labs/background-remover (InSPyReNet, MIT)
 const API = "https://api.replicate.com/v1";

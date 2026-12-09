@@ -2,7 +2,7 @@
 // Uses credits for HD downloads. The count of used credits is kept on the server.
 import { spend, cleanCode, validCode, json } from "../lib/credits.mjs";
 
-export const config = { rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] } };
+export const config = { path: "/api/spend", rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
