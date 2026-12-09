@@ -7,7 +7,6 @@ mkdir -p site/assets/vendor site/assets/models site/assets/img
 LIVE="https://removethebg.com"
 OLD="https://6afbf4b56f35e20ddcb4a364--jolly-cascaron-091445.netlify.app"
 get() { local out="$1"; shift; for u in "$@"; do if curl -fsSL --retry 2 "$u" -o "$out"; then echo "fetched $out"; return 0; fi; done; echo "could not fetch $out"; return 1; }
-get site/assets/vendor/three.min.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js
 for f in ort.min.js ort-wasm-simd-threaded.wasm ort-wasm-simd-threaded.mjs; do
   get "site/assets/vendor/$f" "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/$f"
 done
@@ -18,13 +17,20 @@ for u in "$LIVE/assets/models/cutout.onnx" https://github.com/danielgatis/rembg/
   if curl -fsSL --retry 2 "$u" -o site/assets/models/cutout.onnx && [ "$(md5sum site/assets/models/cutout.onnx | cut -d' ' -f1)" = "$MODEL_MD5" ]; then ok=1; echo "owner's model verified ($u)"; break; fi
 done
 [ -n "$ok" ] || { echo "error: could not get the owner's model with the right checksum"; exit 1; }
-get site/assets/img/icon.png "$LIVE/assets/img/icon.png" "$OLD/brand-icon.png"
-get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png"
+get site/assets/img/icon.png "$LIVE/assets/img/icon.png" "$OLD/brand-icon.png" || true
+get site/assets/img/logo.png "$LIVE/assets/img/logo.png" "$OLD/brand-logo.png" || true
 # Product photos (Unsplash License, free for commercial use; credits on the About page).
 U="https://images.unsplash.com"
-get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&fm=jpg" || true
-get site/assets/img/p-perfume.jpg "$U/photo-1594125311687-3b1b3eafa9f4?w=1600&q=85&fm=jpg" || true
-get site/assets/img/sample-dog.jpg "$LIVE/assets/img/sample-dog.jpg" "$OLD/samples/long-haired-dog.jpg" || true
-# Cut the product photos out with the owner's model: hero, editor sample, page images and og.jpg
+get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&fm=jpg" "$LIVE/assets/img/p-shoe.jpg" || true
+P="https://unsplash.com/photos"
+for pair in watch:47JCt9zK_1E handbag:zxPo13geJ5U headphones:Q2RIZtBTtaI sunglasses:w1ELNajqfwk skincare:Mc025PkuCRc camera:mS2h46VAWg0 bottle:dGIEMeN2MV8; do
+  get "site/assets/img/p-${pair%%:*}.jpg" "$P/${pair##*:}/download?force=true&w=1600" "$LIVE/assets/img/p-${pair%%:*}.jpg" || true
+  # keep only real images
+  f="site/assets/img/p-${pair%%:*}.jpg"; if [ -f "$f" ] && ! file "$f" | grep -qi "image"; then rm -f "$f"; fi
+done
+# Better cutout model for the site's own sample images (optional: if it cannot be fetched, the small model is used)
+curl -fsSL --retry 2 --max-time 240 https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx -o site/assets/models/isnet.onnx || rm -f site/assets/models/isnet.onnx
+if [ -f site/assets/models/isnet.onnx ] && [ "$(stat -c %s site/assets/models/isnet.onnx)" -lt 150000000 ]; then rm -f site/assets/models/isnet.onnx; fi
+# Cut the product photos out: hero, editor sample, page images and og.jpg
 node source/make-images.mjs
 echo "build complete"
