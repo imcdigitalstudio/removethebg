@@ -88,12 +88,12 @@ for (const k of PHOTOS.filter(k => !have.includes(k))) fs.copyFileSync(`${dir}t-
 
 fs.copyFileSync(`${dir}p-${HERO}-orig.webp`, dir + 'hero-orig.webp'); fs.copyFileSync(`${dir}p-${HERO}-cut.webp`, dir + 'hero-cut.webp');
 const { W, H, cut } = hero;
-const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#1e1538}.b{fill:#7c3aed}.s{font:28px sans-serif;fill:#5b5578}</style>
+const text = Buffer.from(`<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><style>.t{font:700 58px sans-serif;fill:#0f172a}.b{fill:#2563eb}.s{font:28px sans-serif;fill:#334155}</style>
 <text x="60" y="230" class="t">Remove the</text><text x="60" y="300" class="t">background from</text><text x="60" y="370" class="t b">product photos.</text>
 <text x="60" y="450" class="s">Background remover for product photos</text><text x="60" y="492" class="s">removethebg.com</text></svg>`);
 const cutSmall = await sharp(cut).resize({ width: 560, height: 560, fit: 'inside' }).png().toBuffer();
 const cm = await sharp(cutSmall).metadata();
-await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#f3ebff' } })
+await sharp({ create: { width: 1200, height: 630, channels: 3, background: '#eff6ff' } })
   .composite([{ input: cutSmall, left: 610, top: Math.round((630 - cm.height) / 2) }, { input: text, left: 0, top: 0 }])
   .jpeg({ quality: 84 }).toFile(dir + 'og.jpg');
 console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
@@ -130,7 +130,7 @@ console.log('made hero-orig.webp, hero-cut.webp, sample-product.jpg, og.jpg');
   let off = head.length;
   imgs.forEach((b, i) => { const s = [16, 32, 48][i], e = 6 + 16 * i; head[e] = s; head[e + 1] = s; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(b.length, e + 8); head.writeUInt32LE(off, e + 12); off += b.length; });
   fs.writeFileSync('site/favicon.ico', Buffer.concat([head, ...imgs]));
-  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#faf8ff', background_color: '#faf8ff', display: 'standalone', start_url: '/' }));
+  fs.writeFileSync('site/site.webmanifest', JSON.stringify({ name: 'RemoveTheBG', short_name: 'RemoveTheBG', icons: [{ src: '/assets/img/icon.png', sizes: '192x192', type: 'image/png' }, { src: '/assets/img/icon-512.png', sizes: '512x512', type: 'image/png' }], theme_color: '#f8fafc', background_color: '#f8fafc', display: 'standalone', start_url: '/' }));
   // new file contents need new addresses: browsers keep /assets/ files for a year
   const v = (await import('crypto')).createHash('sha1').update(svg).digest('hex').slice(0, 8);
   const walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(d + '/' + e.name) : [d + '/' + e.name]);
