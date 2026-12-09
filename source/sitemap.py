@@ -4,7 +4,16 @@ out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 DOMAIN = 'https://removethebg.com'
 SKIP = {'privacy', 'terms', 'refunds', 'delivery',      # legal pages: stay live and linked, not in the sitemap
         'batch-background-remover'}                      # duplicate of /bulk-background-remover/ (301 in netlify.toml)
+def git(*a):
+    try: return subprocess.run(['git', *a], capture_output=True, text=True, timeout=120).stdout.strip()
+    except Exception: return ''
+# Netlify may clone only the newest commit, which would make every file look changed today: fetch the history, or leave dates out.
+if git('rev-parse', '--is-shallow-repository') == 'true':
+    git('fetch', '--unshallow', '--quiet')
+HISTORY_OK = git('rev-parse', '--is-shallow-repository') != 'true' and git('rev-parse', '--is-inside-work-tree') == 'true'
+if not HISTORY_OK: print('sitemap: git history is not complete here, so lastmod dates are left out rather than faked')
 def last_commit(*paths):
+    if not HISTORY_OK: return ''
     best = ''
     for p in paths:
         try:
