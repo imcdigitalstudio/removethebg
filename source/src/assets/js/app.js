@@ -279,7 +279,7 @@
   $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT);
   $('shareFile').addEventListener('click', () => { if (lastFile) navigator.share({ files: [lastFile], text: SHARE_TEXT }).catch(() => {}); });
 
-  /* ---------- zoom and pan (Fit, 100%, 200%, +/-, wheel, pinch, drag) ---------- */
+  /* ---------- zoom and pan (Fit, 100%, 200%, +/-, Ctrl/Cmd+wheel, pinch, drag) ---------- */
   const zm = { z: 1, x: 0, y: 0 };
   const zbar = document.createElement('div'); zbar.className = 'zoombar'; zbar.setAttribute('role', 'group'); zbar.setAttribute('aria-label', 'Zoom');
   zbar.innerHTML = '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="1">100%</button><button type="button" data-z="2">200%</button><button type="button" data-z="in" aria-label="Zoom in">+</button>';
@@ -291,7 +291,8 @@
   zbar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.z;
     if (v === 'fit') zfit(); else if (v === 'in') zset(zm.z * 1.4); else if (v === 'out') zset(zm.z / 1.4);
     else zset(Number(v) * clean.width / Math.max(1, clean.offsetWidth)); }); // 100% = real pixels, 200% = twice that
-  wrapEl.addEventListener('wheel', e => { if (clean.classList.contains('hidden')) return; e.preventDefault(); zset(zm.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
+  // Plain scrolling always moves the page; only Ctrl/Cmd + wheel (and a trackpad pinch, which arrives the same way) zooms.
+  wrapEl.addEventListener('wheel', e => { if (clean.classList.contains('hidden') || !(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zset(zm.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
   const ptrs = new Map(); let pinch0 = 0, z0 = 1;
   wrapEl.addEventListener('pointerdown', e => { if (e.target.closest('.zoombar') || clean.classList.contains('hidden')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; z0 = zm.z; } });
