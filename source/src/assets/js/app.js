@@ -281,7 +281,7 @@
     try {
       $('empty').classList.add('hidden');
       const it = addItem({ name: 'sample-photo' }); say('Opening the sample…', true);
-      it.img = await loadImg(root + 'assets/img/sample-product.jpg'); it.cut = compose(it.img, await loadImg(root + 'assets/img/sample-cut.webp')); it.trimmed = trim(it.cut);
+      it.img = await loadImg(root + 'assets/img/sample-product.jpg?v=3'); it.cut = compose(it.img, await loadImg(root + 'assets/img/sample-cut.webp?v=3')); it.trimmed = trim(it.cut);
       paintStrip(); render(); say('This is a sample cutout. Buy credits to do your own photos.');
     } catch (e) { say('Could not open the sample here: ' + e.message); }
   });
