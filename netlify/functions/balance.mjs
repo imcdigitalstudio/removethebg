@@ -2,6 +2,8 @@
 // Returns credits left for each known code.
 import { balance, cleanCode, validCode, json } from "../lib/credits.mjs";
 
+export const config = { rateLimit: { windowLimit: 40, windowSize: 60, aggregateBy: ["ip", "domain"] } };
+
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Use POST" }, 405);
   try {
@@ -11,6 +13,6 @@ export default async (req) => {
     for (const c of list) { const b = await balance(c); if (b) out.push(b); }
     return json({ codes: out, left: out.reduce((a, b) => a + b.left, 0) });
   } catch (e) {
-    return json({ error: e.message }, 502);
+    return json({ error: "Could not check the balance. Please try again.", code: "server_error" }, 502);
   }
 };
