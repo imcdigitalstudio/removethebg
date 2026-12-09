@@ -115,9 +115,20 @@
     RTBG.track && RTBG.track('remove');
     return cut;
   }
+  // iPhone photos (HEIC/HEIF): Safari can read them itself; other browsers get a small converter, loaded only when needed.
+  const isHeic = f => /heic|heif/i.test(f.type) || /\.(heic|heif)$/i.test(f.name || '');
+  let heicLib = null;
+  async function decodable(f) {
+    if (!isHeic(f)) return f;
+    try { const u = URL.createObjectURL(f); await loadImg(u); URL.revokeObjectURL(u); return f; } catch (e) {}
+    heicLib = heicLib || new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not load the iPhone photo converter. Please check your connection or use a JPG.')); document.head.appendChild(sc); });
+    await heicLib;
+    let out; try { out = await window.heic2any({ blob: f, toType: 'image/jpeg', quality: .92 }); } catch (e) { throw new Error('This iPhone photo could not be converted. Please export it as JPG and try again.'); }
+    return new File([Array.isArray(out) ? out[0] : out], (f.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
   async function addFiles(files, sample) {
-    const imgs = [...files].filter(f => f.type.startsWith('image/'));
-    if (!imgs.length) return say('Choose a JPG, PNG or WebP image.');
+    const imgs = [...files].filter(f => f.type.startsWith('image/') || isHeic(f));
+    if (!imgs.length) return say('Choose a JPG, PNG, WebP or iPhone (HEIC) image.');
     if (!RTBG.isPro()) return RTBG.upgrade('Removing a background costs 1 credit per photo. Open the free sample first, then buy a credit pack.');
     const limit = Math.min(cfg.proBatch, RTBG.credits());
     if (imgs.length > limit) say(`You have ${RTBG.credits()} credit${RTBG.credits() === 1 ? '' : 's'}, so the first ${limit} photo${limit === 1 ? '' : 's'} will be done.`);
@@ -126,6 +137,8 @@
     for (const [n, it] of batch.entries()) {
       try {
         if (it.file.size > 25 * 1024 * 1024) throw new Error('Images must be under 25 MB.');
+        say('Reading the photo…', true);
+        it.file = await decodable(it.file);
         say(batch.length > 1 ? `Removing background ${n + 1} of ${batch.length}…` : 'Removing background…', true);
         it.img = await loadImg(URL.createObjectURL(it.file));
         it.cut = await removeBg(it.img); it.trimmed = trim(it.cut);
@@ -163,7 +176,7 @@
     const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, 'rgba(0,0,0,.32)'); gr.addColorStop(.6, 'rgba(0,0,0,.12)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
   }
-  const GRADS = { gradSky: ['#dbe8ff', '#9cc1ff'], gradPeach: ['#fde3d3', '#f3a98d'], gradMint: ['#e2f6ec', '#9fd9bd'], gradNight: ['#1d2338', '#3b2f5c'] };
+  const GRADS = { gradSky: ['#dbe8ff', '#9cc1ff'], gradPeach: ['#fde3d3', '#f3a98d'], gradMint: ['#e2f6ec', '#9fd9bd'], gradNight: ['#1e293b', '#475569'] };
   function render() {
     const it = current();
     wrapEl.classList.toggle('checker', state.bg === 'transparent');
@@ -265,6 +278,29 @@
   }
   $('shareWa').href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT);
   $('shareFile').addEventListener('click', () => { if (lastFile) navigator.share({ files: [lastFile], text: SHARE_TEXT }).catch(() => {}); });
+
+  /* ---------- zoom and pan (Fit, 100%, 200%, +/-, wheel, pinch, drag) ---------- */
+  const zm = { z: 1, x: 0, y: 0 };
+  const zbar = document.createElement('div'); zbar.className = 'zoombar'; zbar.setAttribute('role', 'group'); zbar.setAttribute('aria-label', 'Zoom');
+  zbar.innerHTML = '<button type="button" data-z="out" aria-label="Zoom out">−</button><button type="button" data-z="fit">Fit</button><button type="button" data-z="1">100%</button><button type="button" data-z="2">200%</button><button type="button" data-z="in" aria-label="Zoom in">+</button>';
+  wrapEl.appendChild(zbar);
+  const zapply = () => { clean.style.transform = zm.z === 1 && !zm.x && !zm.y ? '' : `translate(${zm.x}px,${zm.y}px) scale(${zm.z})`; wrapEl.classList.toggle('zoomed', zm.z > 1); };
+  const zclamp = () => { const r = wrapEl.getBoundingClientRect(), mx = Math.max(0, (clean.offsetWidth * zm.z - r.width) / 2 + 40), my = Math.max(0, (clean.offsetHeight * zm.z - r.height) / 2 + 40); zm.x = Math.max(-mx, Math.min(mx, zm.x)); zm.y = Math.max(-my, Math.min(my, zm.y)); };
+  const zset = (z, cx, cy) => { const nz = Math.max(1, Math.min(8, z)), k = nz / zm.z; if (cx !== undefined) { const r = wrapEl.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2); zm.x = ox - (ox - zm.x) * k; zm.y = oy - (oy - zm.y) * k; } else { zm.x *= k; zm.y *= k; } zm.z = nz; if (nz === 1) { zm.x = 0; zm.y = 0; } zclamp(); zapply(); };
+  const zfit = () => { zm.z = 1; zm.x = 0; zm.y = 0; zapply(); };
+  zbar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.z;
+    if (v === 'fit') zfit(); else if (v === 'in') zset(zm.z * 1.4); else if (v === 'out') zset(zm.z / 1.4);
+    else zset(Number(v) * clean.width / Math.max(1, clean.offsetWidth)); }); // 100% = real pixels, 200% = twice that
+  wrapEl.addEventListener('wheel', e => { if (clean.classList.contains('hidden')) return; e.preventDefault(); zset(zm.z * Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX, e.clientY); }, { passive: false });
+  const ptrs = new Map(); let pinch0 = 0, z0 = 1;
+  wrapEl.addEventListener('pointerdown', e => { if (e.target.closest('.zoombar') || clean.classList.contains('hidden')) return; ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y) || 1; z0 = zm.z; } });
+  wrapEl.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return;
+    if (ptrs.size === 2) { p.x = e.clientX; p.y = e.clientY; const [a, b] = [...ptrs.values()]; zset(z0 * Math.hypot(a.x - b.x, a.y - b.y) / pinch0, (a.x + b.x) / 2, (a.y + b.y) / 2); return; }
+    if (zm.z > 1 && !clean.classList.contains('brushing')) { zm.x += e.clientX - p.x; zm.y += e.clientY - p.y; zclamp(); zapply(); }
+    p.x = e.clientX; p.y = e.clientY; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => wrapEl.addEventListener(t, e => ptrs.delete(e.pointerId)));
+  let zsz = ''; new MutationObserver(() => { const k = clean.width + 'x' + clean.height; if (k !== zsz) { zsz = k; zfit(); } }).observe(clean, { attributes: true, attributeFilter: ['width', 'height'] });
 
   /* ---------- inputs ---------- */
   const file = $('appFile');

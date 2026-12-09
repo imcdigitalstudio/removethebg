@@ -123,7 +123,7 @@ RTBG.config = {
       b.className = 'btn ' + (a.primary ? 'btn-primary' : 'btn-ghost');
       b.textContent = a.label;
       if (a.href) b.href = a.href;
-      b.addEventListener('click', () => { if (a.onClick) a.onClick(); modal.classList.remove('open'); });
+      b.addEventListener('click', () => { if (a.onClick) a.onClick(b); if (!a.keep) modal.classList.remove('open'); });
       row.appendChild(b);
     });
     modal.classList.add('open');
@@ -168,7 +168,8 @@ RTBG.config = {
     const until = expires ? new Date(expires).toLocaleDateString() : '';
     const msg = 'My RemoveTheBG credit code: ' + code + ' (' + left + ' credits' + (until ? ', valid until ' + until : '') + '). Use it at https://removethebg.com/account/';
     RTBG.modal('Payment successful ✅', 'Your credit code is ' + code + '. You have ' + left + ' credits' + (until ? ', valid until ' + until : '') + '. They are ready to use on this device. Save the code to use your credits on another phone or computer.', [
-      { label: 'Copy code', primary: true, onClick: () => { try { navigator.clipboard.writeText(code); } catch (e) {} } },
+      { label: 'Copy code', primary: true, keep: true, onClick: btn => { try { navigator.clipboard.writeText(code); btn.textContent = 'Copied ✓'; } catch (e) {} } },
+      { label: 'Save code (.txt)', keep: true, onClick: btn => { try { btn.textContent = 'Saved ✓'; const b = new Blob([msg + '\n'], { type: 'text/plain' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'removethebg-credit-code-' + code + '.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); } catch (e) {} } },
       { label: 'Send to my WhatsApp', href: 'https://wa.me/?text=' + encodeURIComponent(msg) },
       { label: 'Done' }
     ]);
@@ -189,7 +190,7 @@ RTBG.config = {
       const rz = new Razorpay({
         key: o.keyId, order_id: o.orderId, amount: o.amount, currency: o.currency,
         name: 'Remove The BG', description: o.label + ' · valid ' + o.months + (o.months === 1 ? ' month' : ' months'),
-        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#1f6bff' },
+        image: location.origin + '/assets/img/icon-512.png', theme: { color: '#2563eb' },
         handler: async resp => {
           RTBG.modal('Confirming payment…', 'Please wait a moment. Payment ID: ' + resp.razorpay_payment_id, [{ label: 'OK' }]);
           try { const r = await RTBG.claimPayment(resp.razorpay_payment_id); RTBG.showCode(r.code, r.left, r.expires); }

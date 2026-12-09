@@ -3,8 +3,8 @@
 set -euo pipefail
 python3 source/build.py site prod
 python3 source/cachebust.py site
-# Browser-bar colour: keep it the neutral slate-white (the page source still carries the old value).
-grep -rl '#faf8ff' site --include=*.html | xargs -r sed -i 's/#faf8ff/#f8fafc/g'
+# Browser-bar colour and the night swatch: keep the neutral slate palette (the page source still carries the old values).
+grep -rlE '#faf8ff|#3b2f5c' site --include=*.html | xargs -r sed -i 's/#faf8ff/#f8fafc/g;s/#3b2f5c/#475569/g;s/#1d2338/#1e293b/g'
 mkdir -p site/assets/vendor site/assets/models site/assets/img
 LIVE="https://removethebg.com"
 OLD="https://6afbf4b56f35e20ddcb4a364--jolly-cascaron-091445.netlify.app"
