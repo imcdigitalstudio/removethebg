@@ -1,0 +1,51 @@
+# Free trial and ₹499 offer on the built pages (run by netlify-build.sh after build.py).
+# Adds trial.js to every page, says "first 3 photos free", and makes the 50-photo ₹499 pack "Most popular".
+# Prints what it changed; never stops the build.
+import sys, pathlib, re
+out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
+
+TEXT = [
+    ('No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>',
+     'No auto-renew, no account. Want to see the quality first? Your first 3 photos are free, no payment needed.</p>'),
+    ('Yes. Use the free sample in the editor to see a real result before you buy anything.',
+     'Yes. Your first 3 photos are free: add a photo in the editor and the free photos are added automatically, with no payment and no sign-up. You can also open a ready-made sample.'),
+    ('<strong>Add a product photo</strong>Each photo uses 1 credit. Not sure yet? See a real result first:',
+     '<strong>Add a product photo</strong>Your first 3 photos are free, no payment needed. Or see a ready-made result first:'),
+    ('<span>JPG, PNG or WebP · 1 credit per photo</span>', '<span>JPG, PNG or WebP · first 3 photos free</span>'),
+    ('<div class="trust"><span>From ₹5 a photo</span>', '<div class="trust"><span>3 photos free</span><span>From ₹5 a photo</span>'),
+    ('No account. No subscription. No watermark.</p><a class="btn btn-primary btn-lg" href="#app">Free sample</a>',
+     'Your first 3 photos are free. No account. No subscription. No watermark.</p><a class="btn btn-primary btn-lg" href="#app">Try 3 photos free</a>'),
+    ('Yes. Open the free sample in the editor to see a real cutout first.',
+     'Yes. Your first 3 photos are free on each device, with no payment. You can also open a ready-made sample in the editor.'),
+    ('<h3>Free sample</h3><p>See a real cutout first, then remove the background from your own photos. 1 credit per photo, no watermark, no subscription.</p>',
+     '<h3>3 photos free</h3><p>Try it on your own photos first: your first 3 are free, no payment needed. After that 1 credit per photo, no watermark, no subscription.</p>'),
+    ('<h2>Free sample</h2><p>The editor includes a free sample photo so you can see a real result. Processing your own photos requires credits.</p>',
+     '<h2>Free photos</h2><p>Each new device gets 3 free photos (a free credit code valid for 30 days), with a limit per network per day and a daily total. The editor also includes a ready-made sample. After the free photos, processing your own photos requires credits.</p>'),
+    ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
+     '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
+    ('<p class="desc">For a few listings</p>', '<p class="desc">Best for most sellers: just ₹10 a photo</p>'),
+]
+
+def packs(t):
+    # move the "Most popular" highlight from the 500-photo pack to the 50-photo pack
+    if 'data-checkout="p50"' not in t or '<span class="badge">Most popular</span>' not in t: return t
+    t = t.replace('<div class="plan glass hot reveal"><span class="badge">Most popular</span>', '<div class="plan glass reveal">', 1)
+    t = re.sub(r'btn btn-primary(" href="[^"]*" data-checkout="p500")', r'btn btn-ghost\1', t)
+    t = re.sub(r'<div class="plan glass reveal">(\s*<h3>50 photos</h3>)', r'<div class="plan glass hot reveal"><span class="badge">Most popular</span>\1', t, count=1)
+    t = re.sub(r'btn btn-ghost(" href="[^"]*" data-checkout="p50")', r'btn btn-primary\1', t)
+    return t
+
+found = {a: 0 for a, _ in TEXT}
+pages = 0
+for p in out.rglob('*.html'):
+    t = p.read_text(encoding='utf-8'); t0 = t
+    for a, b in TEXT:
+        if a in t: t = t.replace(a, b); found[a] += 1
+    t = packs(t)
+    if 'assets/js/site.js' in t and 'assets/js/trial.js' not in t and '</body>' in t:
+        m = re.search(r'<script src="([^"]*)assets/js/site\.js', t)
+        t = t.replace('</body>', f'<script src="{m.group(1)}assets/js/trial.js"></script>\n</body>', 1)
+    if t != t0: p.write_text(t, encoding='utf-8'); pages += 1
+print('trial.py: updated', pages, 'pages')
+for a, n in found.items():
+    if not n: print('trial.py: text not found:', a[:60])
