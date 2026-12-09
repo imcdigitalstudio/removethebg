@@ -69,6 +69,8 @@ select:focus,input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(124,58,237,.2)
 .hero .drop{margin-top:22px}
 .hero .drop-in{background:rgba(255,255,255,.92);border-style:dashed;border-color:rgba(124,58,237,.4)}
 .hero .drop-in .drop-t strong{font-size:16px}
+.hero .drop-in .drop-t{flex:1 1 0;min-width:0}.hero .drop-in .drop-a{flex:none}
+.hero .drop-in .drop-t span{white-space:normal}
 .try{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:13.5px;color:var(--muted)}
 .try button{padding:0;border:2px solid #fff;border-radius:12px;overflow:hidden;width:52px;height:52px;cursor:pointer;background:#fff;box-shadow:0 6px 16px -8px rgba(60,20,140,.45);transition:transform .15s,border-color .15s}
 .try button:hover{transform:translateY(-2px);border-color:#a855f7}
