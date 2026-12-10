@@ -1,5 +1,6 @@
 # Free trial and ₹499 offer on the built pages (run by netlify-build.sh after build.py).
-# Adds trial.js to every page, says "first 3 photos free", and makes the 50-photo ₹499 pack "Most popular".
+# Adds trial.js to every page, says "first 3 photos free", makes the 50-photo ₹499 pack "Most popular",
+# shortens long titles, and keeps Google ads only on guides and help pages.
 # Prints what it changed; never stops the build.
 import sys, pathlib, re
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
@@ -28,6 +29,27 @@ TEXT = [
      'If the cutout service is unavailable, you are asked to try again, and the credit is given back.'),
 ]
 
+# Shorter titles (Google cuts them near 60 characters) and fuller descriptions, per page.
+PAGE = {
+    'guides/instagram-product-post-sizes': [('Product photo sizes for Instagram, WhatsApp and Facebook | RemoveTheBG', 'Product photo sizes for Instagram and WhatsApp | RemoveTheBG')],
+    'guides/remove-background-from-product-photo': [('How to remove the background from a product photo (on your phone) | RemoveTheBG', 'Remove the background from a product photo | RemoveTheBG')],
+    'guides/white-background-product-photos-for-marketplaces': [('White background product photos for Amazon and other marketplaces | RemoveTheBG', 'White background product photos for Amazon | RemoveTheBG')],
+    'privacy': [('content="Privacy policy for RemoveTheBG (removethebg.com)."', 'content="How RemoveTheBG handles your photos, payments and data: photos are not kept, no account is needed, and payments go through Razorpay."')],
+    'terms': [('content="Terms of service for RemoveTheBG (removethebg.com)."', 'content="Terms of service for RemoveTheBG: credit packs, how credits are used, acceptable use, and what we promise for each background removal."')],
+    'refunds': [('content="Refund and cancellation policy for RemoveTheBG (removethebg.com)."', 'content="Refund and cancellation policy for RemoveTheBG credit packs: when you get your credits back or a refund, and how to ask for one."')],
+    'delivery': [('content="Delivery policy for RemoveTheBG (removethebg.com)."', 'content="Delivery policy for RemoveTheBG: credits are delivered instantly after payment as a credit code, with no physical shipping."')],
+}
+
+# Google ads stay only on guides and help. They are removed from the editor, pricing and landing pages,
+# where they would distract from buying (the AdSense verification meta tag is kept on every page).
+ADS_KEEP = ('guides/', 'help/')
+ADS_REMOVE = [
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5868009323790590" crossorigin="anonymous"></script>',
+    "<script>try{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}catch(e){}</script>",
+    '<div class="ad-wrap" data-ad="banner"></div>',
+    '<div data-ad="after"></div>',
+]
+
 def packs(t):
     # move the "Most popular" highlight from the 500-photo pack to the 50-photo pack
     if 'data-checkout="p50"' not in t or '<span class="badge">Most popular</span>' not in t: return t
@@ -39,15 +61,22 @@ def packs(t):
 
 found = {a: 0 for a, _ in TEXT}
 pages = 0
+stats = {'page': 0, 'ads': 0}
 for p in out.rglob('*.html'):
     t = p.read_text(encoding='utf-8'); t0 = t
     for a, b in TEXT:
         if a in t: t = t.replace(a, b); found[a] += 1
     t = packs(t)
+    rel = p.relative_to(out).as_posix()
+    for a, b in PAGE.get(rel.rsplit('/index.html', 1)[0], []):
+        if a in t: t = t.replace(a, b); stats['page'] += 1
+    if not rel.startswith(ADS_KEEP):
+        for a in ADS_REMOVE:
+            if a in t: t = t.replace(a, ''); stats['ads'] += 1
     if 'assets/js/site.js' in t and 'assets/js/trial.js' not in t and '</body>' in t:
         m = re.search(r'<script src="([^"]*)assets/js/site\.js', t)
         t = t.replace('</body>', f'<script src="{m.group(1)}assets/js/trial.js"></script>\n</body>', 1)
     if t != t0: p.write_text(t, encoding='utf-8'); pages += 1
-print('trial.py: updated', pages, 'pages')
+print('trial.py: updated', pages, 'pages;', stats['page'], 'title/description fixes;', stats['ads'], 'ad tags removed')
 for a, n in found.items():
     if not n: print('trial.py: text not found:', a[:60])
