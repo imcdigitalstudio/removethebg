@@ -6,6 +6,8 @@ import sys, pathlib, re
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 
 TEXT = [
+    ('Pages show ads from Google AdSense to visitors who have no credits.',
+     'Our guide and help pages show ads from Google AdSense to visitors who have no credits. The editor and pricing pages have no ads.'),
     ('No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>',
      'No auto-renew, no account. Want to see the quality first? Your first 3 photos are free, no payment needed.</p>'),
     ('Yes. Use the free sample in the editor to see a real result before you buy anything.',
