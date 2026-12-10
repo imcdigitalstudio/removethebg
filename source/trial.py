@@ -103,3 +103,18 @@ for p in out.rglob('*.html'):
 print('trial.py: updated', pages, 'pages;', stats['page'], 'title/description fixes;', stats['ads'], 'ad tags removed;', stats['photos'], 'landing pages with their own photo')
 for a, n in found.items():
     if not n: print('trial.py: text not found:', a[:60])
+
+# API addresses. Functions with their own path (export const config = { path: "/api/..." }) answer at /api/<name>
+# and are NOT reachable at /.netlify/functions/<name>. The old catch-all rule "/api/* -> /.netlify/functions/:splat"
+# sent those calls to a missing address (404: payment, free trial, cutouts and balance all failed). Only the three
+# functions without their own path still need the rule.
+r = out / '_redirects'
+if r.exists():
+    t = r.read_text(encoding='utf-8')
+    old = '/api/*  /.netlify/functions/:splat  200!\n'
+    new = ''.join(f'/api/{n}  /.netlify/functions/{n}  200!\n' for n in ('track', 'admin', 'razorpay-webhook'))
+    if old in t:
+        r.write_text(t.replace(old, new), encoding='utf-8')
+        print('trial.py: API rule fixed (track, admin and razorpay-webhook only)')
+    else:
+        print('trial.py: API rule not found')
