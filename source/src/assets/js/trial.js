@@ -1,5 +1,6 @@
 /* RemoveTheBG free trial, ₹499 offer and Meta Pixel. Loaded on every page after site.js (and app.js on editor pages).
-   - First photo on a new device: the server gives 3 free photos (/api/free), then the photo is processed as usual.
+   - First photo on a new device: a short form asks for email and mobile number, the server gives 3 free photos
+     (/api/free, once per device, email and phone), then the photo is processed as usual.
    - When credits run out: the pop-up offers 50 photos for ₹499 with a one-tap Buy.
    - Meta Pixel: put your Pixel ID in META_PIXEL to track PageView, Lead (free trial) and Purchase. Empty = off. */
 {
@@ -28,28 +29,66 @@
     return d;
   };
   R.freeUsed = () => store.get('rtbg.free', '') !== '';
-  R.claimFree = async () => {
-    const r = await R.api('free', { device: deviceId() });
+  R.claimFree = async (email, phone) => {
+    const r = await R.api('free', { device: deviceId(), email, phone });
     if (r && r.ok && r.code) { store.set('rtbg.free', 'got'); await R.addCode(r.code); R.pixel('Lead', { content_name: 'free_trial' }); return r; }
     if (r && (r.used || r.code === 'already_used')) store.set('rtbg.free', 'used');
     return r || { ok: false, error: 'Could not start the free trial.' };
   };
   const needsTrial = () => !R.isPro() && !R.freeUsed();
+
+  // form: email + mobile number, then the free photos are added. Resolves true when credits were added.
+  const askDetails = () => new Promise(done => {
+    const wrap = document.createElement('div');
+    wrap.setAttribute('role', 'dialog'); wrap.setAttribute('aria-modal', 'true'); wrap.setAttribute('aria-labelledby', 'freeTitle');
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,42,.55)';
+    const field = 'display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:12px 14px;border:1px solid #cbd5e1;border-radius:10px;font:16px/1.3 system-ui,sans-serif';
+    wrap.innerHTML = '<form novalidate style="width:100%;max-width:400px;background:#fff;color:#0f172a;border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.35);font:15px/1.5 system-ui,sans-serif">'
+      + '<h3 id="freeTitle" style="margin:0 0 6px;font-size:20px">Get 3 photos free</h3>'
+      + '<p style="margin:0 0 16px;color:#475569">Enter your email and mobile number to get your 3 free photos. No payment needed.</p>'
+      + '<label style="display:block;font-weight:600">Email<input name="email" type="email" autocomplete="email" inputmode="email" required style="' + field + '" placeholder="you@example.com"></label>'
+      + '<label style="display:block;font-weight:600;margin-top:12px">Mobile number<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required style="' + field + '" placeholder="98765 43210"></label>'
+      + '<p data-err role="alert" style="margin:10px 0 0;color:#b91c1c;min-height:1.2em"></p>'
+      + '<button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Get my 3 free photos</button>'
+      + '<button type="button" data-cancel class="btn btn-ghost" style="width:100%;margin-top:8px">Not now</button>'
+      + '<p style="margin:12px 0 0;font-size:13px;color:#64748b">One free trial per person. We use your details to give you the free photos, to stop repeat free trials and to send you RemoveTheBG offers; ask us any time to stop. <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>'
+      + '</form>';
+    document.body.appendChild(wrap);
+    const form = wrap.querySelector('form'), err = wrap.querySelector('[data-err]'), btn = form.querySelector('[type=submit]');
+    const email = form.elements.email, phone = form.elements.phone;
+    try { const saved = JSON.parse(store.get('rtbg.lead', '{}')); if (saved.email) email.value = saved.email; if (saved.phone) phone.value = saved.phone; } catch (e) {}
+    const close = ok => { wrap.remove(); removeEventListener('keydown', onKey); done(ok); };
+    const onKey = e => { if (e.key === 'Escape') close(false); };
+    addEventListener('keydown', onKey);
+    wrap.addEventListener('click', e => { if (e.target === wrap) close(false); });
+    wrap.querySelector('[data-cancel]').addEventListener('click', () => close(false));
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); err.textContent = '';
+      const em = email.value.trim(), ph = phone.value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(em)) { err.textContent = 'Please enter a valid email address.'; email.focus(); return; }
+      if (ph.replace(/\D/g, '').length < 8) { err.textContent = 'Please enter your mobile number.'; phone.focus(); return; }
+      store.set('rtbg.lead', JSON.stringify({ email: em, phone: ph }));
+      btn.disabled = true; btn.textContent = 'Adding your free photos…';
+      const r = await R.claimFree(em, ph).catch(() => null);
+      if (r && r.ok) { close(true); toast(`${r.left} free photos added. No payment needed.`); return; }
+      if (r && (r.used || r.code === 'already_used')) { close(false); R.upgrade(); return; }
+      btn.disabled = false; btn.textContent = 'Get my 3 free photos';
+      err.textContent = (r && r.error) || 'Could not add free photos. Please try again.';
+    });
+    setTimeout(() => email.focus(), 50);
+  });
   let busy = null;
-  const ensureTrial = async () => {
-    if (!needsTrial()) return;
-    busy = busy || (async () => {
-      toast('Adding your free photos…');
-      const r = await R.claimFree().catch(() => null);
-      toast(r && r.ok ? `${r.left} free photos added. No payment needed.` : ((r && r.error) || 'Could not add free photos.'));
-    })().finally(() => { busy = null; });
+  const ensureTrial = () => {
+    if (!needsTrial()) return Promise.resolve(true);
+    busy = busy || askDetails().finally(() => { busy = null; });
     return busy;
   };
 
-  // every way a photo enters the editor: hero upload, paste (RTBG.addFiles), editor upload and drag-and-drop
+  // every way a photo enters the editor: hero upload, paste (RTBG.addFiles), editor upload and drag-and-drop.
+  // Photos wait for the form; if the visitor closes it, nothing is processed.
   if (typeof R.addFiles === 'function') {
     const add = R.addFiles;
-    R.addFiles = files => { const list = [...files]; if (!needsTrial()) return add(list); ensureTrial().then(() => add(list)); };
+    R.addFiles = files => { const list = [...files]; if (!needsTrial()) return add(list); ensureTrial().then(ok => { if (ok || R.isPro()) add(list); }); };
   }
   document.addEventListener('change', e => {
     if (e.target.id !== 'appFile' || !needsTrial() || !R.addFiles) return;
