@@ -293,7 +293,7 @@
       $('empty').classList.add('hidden');
       const it = addItem({ name: 'sample-' + sm[2] }); say('Opening the sample…', true);
       it.img = await loadImg(root + 'assets/img/' + sm[0] + '.webp?v=3'); it.cut = compose(it.img, await loadImg(root + 'assets/img/' + sm[1] + '.webp?v=3')); it.trimmed = trim(it.cut);
-      paintStrip(); render(); say('This is a sample cutout. Buy credits to do your own photos.');
+      paintStrip(); render(); say('This is a sample cutout. Add your own photo: your first 3 are free.');
       app.scrollIntoView({ behavior: 'smooth' });
     } catch (e) { say('Could not open the sample here: ' + e.message); }
   }
