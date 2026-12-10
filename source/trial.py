@@ -25,7 +25,7 @@ TEXT = [
     ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
      '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
     ('Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.',
-     'Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them, including Faraz Fayaz (watch), NordWood Themes (camera), Birgith Roosipuu (headphones), Anton Be (sunglasses) and Avtar Singh (bottle).'),
+     'Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them, including NordWood Themes (camera), Anton Be (sunglasses) and Avtar Singh (bottle).'),
     ('<p class="desc">For a few listings</p>', '<p class="desc">Best for most sellers: just ₹10 a photo</p>'),
     ('If the cutout service is unavailable, your photo is processed inside your own browser instead and is not uploaded.',
      'If the cutout service is unavailable, you are asked to try again, and the credit is given back.'),
@@ -52,14 +52,15 @@ ADS_REMOVE = [
     '<div data-ad="after"></div>',
 ]
 
-# Landing pages: show each page's own product (watch, camera, headphones, sunglasses, bottle). build.py used to
-# borrow the handbag, sneaker or skincare photos for these; make-images.mjs now makes the real ones.
+# Landing pages: show each page's own product (camera, sunglasses, bottle). build.py used to borrow the handbag,
+# sneaker or skincare photos for these; make-images.mjs now makes the real ones. Watch and headphones pages keep the
+# borrowed photos until clean watch and headphones photos are found.
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 try:
     from usecases import UC
 except Exception:
     UC = {}
-BORROWED = {'watch': 'handbag', 'camera': 'shoe', 'headphones': 'skincare', 'sunglasses': 'handbag', 'bottle': 'skincare'}
+BORROWED = {'camera': 'shoe', 'sunglasses': 'handbag', 'bottle': 'skincare'}
 def own_photo(slug, t):
     img = (UC.get(slug) or {}).get('img')
     if img not in BORROWED: return t

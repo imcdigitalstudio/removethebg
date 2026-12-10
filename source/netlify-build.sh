@@ -28,10 +28,10 @@ get site/assets/img/p-shoe.jpg "$U/photo-1525966222134-fcfa99b8ae77?w=1600&q=85&
 # Direct addresses (images.unsplash.com); the unsplash.com download links are a fallback.
 D="https://images.unsplash.com"; Q="?fm=jpg&q=85&w=1600&auto=format&fit=max"
 P="https://unsplash.com/photos"
-# Landing-page products (Unsplash License; photographers credited on the About page). Chosen without prominent brand logos (the watch has small maker text on its dial).
+# Landing-page products (Unsplash License; photographers credited on the About page). Chosen without visible brand logos,
+# and checked for a clean cutout on the deploy preview (a watch and a headphones photo were dropped for messy edges).
 ROWS="handbag:WNIWwZHY5gk:photo-1792334787239-0423d55192c4 skincare:Mc025PkuCRc:photo-1611080541626-4ecc5ead618d"
-ROWS="$ROWS watch:3weffxf3mdk:photo-1758887952896-8491d393afe2 camera:F4RQJsnHs7k:photo-1537173345263-7de56a323095"
-ROWS="$ROWS headphones:QRT7kipBGU8:photo-1616750819287-955503f65d42 sunglasses:ODhxNCO8XHY:photo-1587310311582-aa7610e90826"
+ROWS="$ROWS camera:F4RQJsnHs7k:photo-1537173345263-7de56a323095 sunglasses:ODhxNCO8XHY:photo-1587310311582-aa7610e90826"
 ROWS="$ROWS bottle:MkuwnDkT1s0:photo-1781344116880-029945a42b75"
 for row in $ROWS; do
   k="${row%%:*}"; rest="${row#*:}"; id="${rest%%:*}"; ph="${rest#*:}"
