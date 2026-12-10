@@ -1,10 +1,13 @@
 # Free trial and ₹499 offer on the built pages (run by netlify-build.sh after build.py).
-# Adds trial.js to every page, says "first 3 photos free", and makes the 50-photo ₹499 pack "Most popular".
+# Adds trial.js to every page, says "first 3 photos free", makes the 50-photo ₹499 pack "Most popular",
+# shortens long titles, keeps Google ads only on guides and help pages, and gives landing pages their own product photo.
 # Prints what it changed; never stops the build.
 import sys, pathlib, re
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 
 TEXT = [
+    ('Pages show ads from Google AdSense to visitors who have no credits.',
+     'Our guide and help pages show ads from Google AdSense to visitors who have no credits. The editor and pricing pages have no ads.'),
     ('No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>',
      'No auto-renew, no account. Want to see the quality first? Your first 3 photos are free, no payment needed.</p>'),
     ('Yes. Use the free sample in the editor to see a real result before you buy anything.',
@@ -23,8 +26,50 @@ TEXT = [
      '<h2>Free photos</h2><p>Each new device gets 3 free photos (a free credit code valid for 30 days), with a limit per network per day and a daily total. The editor also includes a ready-made sample. After the free photos, processing your own photos requires credits.</p>'),
     ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
      '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
+    ('Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.',
+     'Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them, including NordWood Themes (camera), Anton Be (sunglasses) and Avtar Singh (bottle).'),
     ('<p class="desc">For a few listings</p>', '<p class="desc">Best for most sellers: just ₹10 a photo</p>'),
+    ('If the cutout service is unavailable, your photo is processed inside your own browser instead and is not uploaded.',
+     'If the cutout service is unavailable, you are asked to try again, and the credit is given back.'),
 ]
+
+# Shorter titles (Google cuts them near 60 characters) and fuller descriptions, per page.
+PAGE = {
+    'guides/instagram-product-post-sizes': [('Product photo sizes for Instagram, WhatsApp and Facebook | RemoveTheBG', 'Product photo sizes for Instagram and WhatsApp | RemoveTheBG')],
+    'guides/remove-background-from-product-photo': [('How to remove the background from a product photo (on your phone) | RemoveTheBG', 'Remove the background from a product photo | RemoveTheBG')],
+    'guides/white-background-product-photos-for-marketplaces': [('White background product photos for Amazon and other marketplaces | RemoveTheBG', 'White background product photos for Amazon | RemoveTheBG')],
+    'privacy': [('content="Privacy policy for RemoveTheBG (removethebg.com)."', 'content="How RemoveTheBG handles your photos, payments and data: photos are not kept, no account is needed, and payments go through Razorpay."')],
+    'terms': [('content="Terms of service for RemoveTheBG (removethebg.com)."', 'content="Terms of service for RemoveTheBG: credit packs, how credits are used, acceptable use, and what we promise for each background removal."')],
+    'refunds': [('content="Refund and cancellation policy for RemoveTheBG (removethebg.com)."', 'content="Refund and cancellation policy for RemoveTheBG credit packs: when you get your credits back or a refund, and how to ask for one."')],
+    'delivery': [('content="Delivery policy for RemoveTheBG (removethebg.com)."', 'content="Delivery policy for RemoveTheBG: credits are delivered instantly after payment as a credit code, with no physical shipping."')],
+}
+
+# Google ads stay only on guides and help. They are removed from the editor, pricing and landing pages,
+# where they would distract from buying (the AdSense verification meta tag is kept on every page).
+ADS_KEEP = ('guides/', 'help/')
+ADS_REMOVE = [
+    '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5868009323790590" crossorigin="anonymous"></script>',
+    "<script>try{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}catch(e){}</script>",
+    '<div class="ad-wrap" data-ad="banner"></div>',
+    '<div data-ad="after"></div>',
+]
+
+# Landing pages: show each page's own product (camera, sunglasses, bottle). build.py used to borrow the handbag,
+# sneaker or skincare photos for these; make-images.mjs now makes the real ones. Watch and headphones pages keep the
+# borrowed photos until clean watch and headphones photos are found.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    from usecases import UC
+except Exception:
+    UC = {}
+BORROWED = {'camera': 'shoe', 'sunglasses': 'handbag', 'bottle': 'skincare'}
+def own_photo(slug, t):
+    img = (UC.get(slug) or {}).get('img')
+    if img not in BORROWED: return t
+    old = 'hero' if BORROWED[img] == 'shoe' else 'p-' + BORROWED[img]
+    for part in ('orig', 'cut'):
+        t = re.sub(r'(<figure class="ba">.*?assets/img/)' + old + '-' + part + r'(\.webp)', lambda m: m.group(1) + 'p-' + img + '-' + part + m.group(2), t, count=1, flags=re.S)
+    return t
 
 def packs(t):
     # move the "Most popular" highlight from the 500-photo pack to the 50-photo pack
@@ -37,15 +82,24 @@ def packs(t):
 
 found = {a: 0 for a, _ in TEXT}
 pages = 0
+stats = {'page': 0, 'ads': 0, 'photos': 0}
 for p in out.rglob('*.html'):
     t = p.read_text(encoding='utf-8'); t0 = t
     for a, b in TEXT:
         if a in t: t = t.replace(a, b); found[a] += 1
     t = packs(t)
+    rel = p.relative_to(out).as_posix()
+    for a, b in PAGE.get(rel.rsplit('/index.html', 1)[0], []):
+        if a in t: t = t.replace(a, b); stats['page'] += 1
+    t2 = own_photo(rel.rsplit('/index.html', 1)[0], t)
+    if t2 != t: t = t2; stats['photos'] += 1
+    if not rel.startswith(ADS_KEEP):
+        for a in ADS_REMOVE:
+            if a in t: t = t.replace(a, ''); stats['ads'] += 1
     if 'assets/js/site.js' in t and 'assets/js/trial.js' not in t and '</body>' in t:
         m = re.search(r'<script src="([^"]*)assets/js/site\.js', t)
         t = t.replace('</body>', f'<script src="{m.group(1)}assets/js/trial.js"></script>\n</body>', 1)
     if t != t0: p.write_text(t, encoding='utf-8'); pages += 1
-print('trial.py: updated', pages, 'pages')
+print('trial.py: updated', pages, 'pages;', stats['page'], 'title/description fixes;', stats['ads'], 'ad tags removed;', stats['photos'], 'landing pages with their own photo')
 for a, n in found.items():
     if not n: print('trial.py: text not found:', a[:60])

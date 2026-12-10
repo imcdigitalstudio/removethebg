@@ -19,6 +19,14 @@
   [headers.values]
     Cache-Control = "private, no-store, max-age=0"
 
+# The Netlify address cannot be switched off: send visitors (and Google) to the real domain.
+# Preview links (deploy-preview-N--removethebgcom.netlify.app) use other addresses and still work.
+[[redirects]]
+  from = "https://removethebgcom.netlify.app/*"
+  to = "https://removethebg.com/:splat"
+  status = 301
+  force = true
+
 # One address for bulk/batch editing: the batch page is a duplicate, so it redirects to the bulk page.
 [[redirects]]
   from = "/batch-background-remover"

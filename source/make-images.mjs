@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-export const PHOTOS = ['shoe', 'handbag', 'skincare'];
+export const PHOTOS = ['shoe', 'handbag', 'skincare', 'camera', 'sunglasses', 'bottle'];
 const HERO = 'shoe', SAMPLE = 'handbag';
 
 const BIG = fs.existsSync('site/assets/models/isnet.onnx');
