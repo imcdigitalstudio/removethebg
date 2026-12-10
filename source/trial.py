@@ -1,6 +1,6 @@
 # Free trial and ₹499 offer on the built pages (run by netlify-build.sh after build.py).
 # Adds trial.js to every page, says "first 3 photos free", makes the 50-photo ₹499 pack "Most popular",
-# shortens long titles, and keeps Google ads only on guides and help pages.
+# shortens long titles, keeps Google ads only on guides and help pages, and gives landing pages their own product photo.
 # Prints what it changed; never stops the build.
 import sys, pathlib, re
 out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
@@ -24,6 +24,8 @@ TEXT = [
      '<h2>Free photos</h2><p>Each new device gets 3 free photos (a free credit code valid for 30 days), with a limit per network per day and a daily total. The editor also includes a ready-made sample. After the free photos, processing your own photos requires credits.</p>'),
     ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
      '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
+    ('Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.',
+     'Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them, including Faraz Fayaz (watch), NordWood Themes (camera), Birgith Roosipuu (headphones), Anton Be (sunglasses) and Avtar Singh (bottle).'),
     ('<p class="desc">For a few listings</p>', '<p class="desc">Best for most sellers: just ₹10 a photo</p>'),
     ('If the cutout service is unavailable, your photo is processed inside your own browser instead and is not uploaded.',
      'If the cutout service is unavailable, you are asked to try again, and the credit is given back.'),
@@ -50,6 +52,22 @@ ADS_REMOVE = [
     '<div data-ad="after"></div>',
 ]
 
+# Landing pages: show each page's own product (watch, camera, headphones, sunglasses, bottle). build.py used to
+# borrow the handbag, sneaker or skincare photos for these; make-images.mjs now makes the real ones.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+try:
+    from usecases import UC
+except Exception:
+    UC = {}
+BORROWED = {'watch': 'handbag', 'camera': 'shoe', 'headphones': 'skincare', 'sunglasses': 'handbag', 'bottle': 'skincare'}
+def own_photo(slug, t):
+    img = (UC.get(slug) or {}).get('img')
+    if img not in BORROWED: return t
+    old = 'hero' if BORROWED[img] == 'shoe' else 'p-' + BORROWED[img]
+    for part in ('orig', 'cut'):
+        t = re.sub(r'(<figure class="ba">.*?assets/img/)' + old + '-' + part + r'(\.webp)', lambda m: m.group(1) + 'p-' + img + '-' + part + m.group(2), t, count=1, flags=re.S)
+    return t
+
 def packs(t):
     # move the "Most popular" highlight from the 500-photo pack to the 50-photo pack
     if 'data-checkout="p50"' not in t or '<span class="badge">Most popular</span>' not in t: return t
@@ -61,7 +79,7 @@ def packs(t):
 
 found = {a: 0 for a, _ in TEXT}
 pages = 0
-stats = {'page': 0, 'ads': 0}
+stats = {'page': 0, 'ads': 0, 'photos': 0}
 for p in out.rglob('*.html'):
     t = p.read_text(encoding='utf-8'); t0 = t
     for a, b in TEXT:
@@ -70,6 +88,8 @@ for p in out.rglob('*.html'):
     rel = p.relative_to(out).as_posix()
     for a, b in PAGE.get(rel.rsplit('/index.html', 1)[0], []):
         if a in t: t = t.replace(a, b); stats['page'] += 1
+    t2 = own_photo(rel.rsplit('/index.html', 1)[0], t)
+    if t2 != t: t = t2; stats['photos'] += 1
     if not rel.startswith(ADS_KEEP):
         for a in ADS_REMOVE:
             if a in t: t = t.replace(a, ''); stats['ads'] += 1
@@ -77,6 +97,6 @@ for p in out.rglob('*.html'):
         m = re.search(r'<script src="([^"]*)assets/js/site\.js', t)
         t = t.replace('</body>', f'<script src="{m.group(1)}assets/js/trial.js"></script>\n</body>', 1)
     if t != t0: p.write_text(t, encoding='utf-8'); pages += 1
-print('trial.py: updated', pages, 'pages;', stats['page'], 'title/description fixes;', stats['ads'], 'ad tags removed')
+print('trial.py: updated', pages, 'pages;', stats['page'], 'title/description fixes;', stats['ads'], 'ad tags removed;', stats['photos'], 'landing pages with their own photo')
 for a, n in found.items():
     if not n: print('trial.py: text not found:', a[:60])
