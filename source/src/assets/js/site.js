@@ -1,14 +1,15 @@
 /* RemoveTheBG shared site script: config, nav, reveal, consent, pricing, modal. */
 window.RTBG = window.RTBG || {};
 RTBG.config = {
-  // Edit prices here. Prices are in rupees only. No subscription.
+  // Shown prices. What is charged is set on the server (netlify/lib/credits.mjs): keep both in step. No subscription.
+  // Dollar prices show only when the build switched them on (body data-usd="1", from the USD_PRICES setting).
   packs: {
-    p5:    { credits: 5,    months: 1,  INR: 99 },
-    p50:   { credits: 50,   months: 1,  INR: 499 },
-    p500:  { credits: 500,  months: 6,  INR: 2999 },
-    p1000: { credits: 1000, months: 12, INR: 4999 }
+    p5:    { credits: 5,    months: 1,  INR: 99,   USD: 2.99 },
+    p50:   { credits: 50,   months: 1,  INR: 499,  USD: 14.99 },
+    p500:  { credits: 500,  months: 6,  INR: 2999, USD: 79 },
+    p1000: { credits: 1000, months: 12, INR: 4999, USD: 129 }
   },
-  prices: { INR: { symbol: '₹', locale: 'en-IN' } },
+  prices: { INR: { symbol: '₹', locale: 'en-IN' }, USD: { symbol: '$', locale: 'en-US' } },
   proMaxPx: 4000,
   proBatch: 100
 };
@@ -94,11 +95,19 @@ RTBG.config = {
   });
   if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
-  // Prices are in rupees only. Card holders from other countries can pay in their own currency inside the Razorpay checkout.
+  // Currency: rupees, unless dollar prices are switched on and the visitor is outside India or picked dollars.
+  RTBG.usdOn = !!(document.body && document.body.dataset.usd === '1');
   RTBG.currency = 'INR';
+  const savedCur = store.get('rtbg.cur', '');
+  if (RTBG.usdOn && (savedCur === 'INR' || savedCur === 'USD')) RTBG.currency = savedCur;
   RTBG.money = (n, cur = RTBG.currency) => {
-    const p = RTBG.config.prices[cur];
-    return new Intl.NumberFormat(p.locale, { style: 'currency', currency: cur, maximumFractionDigits: cur === 'INR' ? 0 : 2 }).format(n);
+    const p = RTBG.config.prices[cur], whole = Number.isInteger(n);
+    return new Intl.NumberFormat(p.locale, { style: 'currency', currency: cur, minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: cur === 'INR' || whole ? 0 : 2 }).format(n);
+  };
+  // price of one photo in a pack, e.g. "₹9.98" or "30¢"
+  RTBG.perPhoto = (id, cur = RTBG.currency) => {
+    const pk = RTBG.config.packs[id], per = pk[cur] / pk.credits;
+    return cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : per < 1 ? Math.round(per * 100) + '¢' : RTBG.money(Math.round(per * 100) / 100, cur);
   };
 
   // mobile nav
@@ -147,20 +156,44 @@ RTBG.config = {
   });
 
   // pricing widgets (pricing page + home)
+  // Rupee amounts in the page text are marked by the build as <span class="inr" data-inr="499">₹499</span>.
+  // In dollars each known amount (a pack price or a price per photo) is swapped for its dollar amount.
+  const usdFor = {};
+  Object.entries(RTBG.config.packs).forEach(([id, pk]) => {
+    usdFor[pk.INR.toFixed(2)] = RTBG.money(pk.USD, 'USD');
+    usdFor[(pk.INR / pk.credits).toFixed(2)] = RTBG.perPhoto(id, 'USD');
+  });
+  usdFor['10.00'] = RTBG.perPhoto('p50', 'USD'); // "just ₹10 a photo" (50-photo pack)
   const paintPrices = () => {
-    const cur = RTBG.currency;
+    const cur = RTBG.currency, usd = cur === 'USD';
     Object.entries(RTBG.config.packs).forEach(([id, pk]) => {
-      const per = pk[cur] / pk.credits;
       document.querySelectorAll('[data-pack-price="' + id + '"]').forEach(el => { el.textContent = RTBG.money(pk[cur]); });
-      document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => {
-        el.textContent = (cur === 'INR' ? '₹' + per.toFixed(2).replace(/\.00$/, '') : Math.round(per * 100) + '¢') + ' per photo';
-      });
+      document.querySelectorAll('[data-pack-per="' + id + '"]').forEach(el => { el.textContent = RTBG.perPhoto(id) + ' per photo'; });
     });
+    document.querySelectorAll('.inr[data-inr]').forEach(el => {
+      if (!el.dataset.inrText) el.dataset.inrText = el.textContent;
+      const d = usdFor[(+el.dataset.inr.replace(/,/g, '')).toFixed(2)];
+      el.textContent = usd && d ? d : el.dataset.inrText;
+    });
+    document.documentElement.classList.toggle('usd', usd);
+    document.querySelectorAll('[data-cur]').forEach(b => { const on = b.dataset.cur === cur; b.setAttribute('aria-pressed', on); b.classList.toggle('btn-primary', on); b.classList.toggle('btn-ghost', !on); });
     document.querySelectorAll('.cur').forEach(s => { s.value = cur; });
   };
   RTBG.paintPrices = paintPrices;
-  document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => { RTBG.currency = s.value; store.set('rtbg.cur', s.value); paintPrices(); }));
+  RTBG.setCurrency = (cur, remember) => {
+    if (!RTBG.usdOn || !RTBG.config.prices[cur]) cur = 'INR';
+    RTBG.currency = cur; if (remember) store.set('rtbg.cur', cur); paintPrices();
+  };
+  document.addEventListener('click', e => { const b = e.target.closest('[data-cur]'); if (b) { e.preventDefault(); RTBG.setCurrency(b.dataset.cur, true); } });
+  document.querySelectorAll('.cur').forEach(s => s.addEventListener('change', () => RTBG.setCurrency(s.value, true)));
   paintPrices();
+  // First visit with dollar prices on: dollars outside India, rupees in India (or if the country is unknown).
+  if (RTBG.usdOn && savedCur !== 'INR' && savedCur !== 'USD') {
+    let country = ''; try { country = sessionStorage.getItem('rtbg.country') || ''; } catch (e) {}
+    const pick = c => { if (c && c !== 'IN' && RTBG.currency === 'INR' && !store.get('rtbg.cur', '')) RTBG.setCurrency('USD'); };
+    if (country) pick(country);
+    else fetch('/api/geo').then(r => r.json()).then(r => { if (!r.usd) return; try { sessionStorage.setItem('rtbg.country', r.country || '-'); } catch (e) {} pick(r.country); }).catch(() => {});
+  }
 
   // checkout: Razorpay window; the server sets the price, checks the payment and issues the credit code
   const loadRzp = () => window.Razorpay ? Promise.resolve() : new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://checkout.razorpay.com/v1/checkout.js'; sc.onload = res; sc.onerror = () => rej(new Error('Could not open Razorpay. Check your internet and try again.')); document.head.appendChild(sc); });

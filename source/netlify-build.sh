@@ -7,6 +7,8 @@ python3 source/cachebust.py site
 # Browser-bar colour and the night swatch: keep the neutral slate palette (the page source still carries the old values).
 grep -rlE '#faf8ff|#3b2f5c' site --include=*.html | xargs -r sed -i 's/#faf8ff/#f8fafc/g;s/#3b2f5c/#475569/g;s/#1d2338/#1e293b/g'
 python3 source/postfix.py site
+# Dollar prices: hidden unless the Netlify setting USD_PRICES is "on" (see netlify/lib/credits.mjs)
+python3 source/currency.py site
 mkdir -p site/assets/models site/assets/img
 LIVE="https://removethebg.com"
 OLD="https://6afbf4b56f35e20ddcb4a364--jolly-cascaron-091445.netlify.app"

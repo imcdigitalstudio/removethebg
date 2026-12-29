@@ -301,3 +301,7 @@ html:not(.can-install) .install-btn{display:none!important}
 .compare.rules tbody th{width:34%;color:inherit;font-weight:600;font-size:15px}
 .compare.rules4 tbody th{width:auto;white-space:nowrap}
 .prose .faq{margin-top:8px}
+/* currency: rupees or dollars (dollar prices are switched on by the build) */
+html:not(.usd) .cur-usd,html.usd .cur-inr{display:none}
+.cur-switch{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px auto 0}
+.cur-switch .btn{min-width:140px}

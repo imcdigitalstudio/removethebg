@@ -10,13 +10,19 @@ import { getStore } from "@netlify/blobs";
 import { randomInt } from "node:crypto";
 
 // Prices are set here on the server, so the browser cannot change what a pack costs.
-// Amounts are in the smallest unit: paise for INR, cents for USD.
+// Amounts are in the smallest unit: paise for INR, cents for USD. A USD pack gives the same credits and validity
+// as the INR pack with the same id. Keep these in step with RTBG.config.packs in source/src/assets/js/site.js.
 export const PACKS = {
-  p5: { credits: 5, months: 1, INR: 9900, USD: 99, label: "5 credits" },
-  p50: { credits: 50, months: 1, INR: 49900, USD: 499, label: "50 credits" },
-  p500: { credits: 500, months: 6, INR: 299900, USD: 2999, label: "500 credits" },
-  p1000: { credits: 1000, months: 12, INR: 499900, USD: 4999, label: "1,000 credits" },
+  p5: { credits: 5, months: 1, INR: 9900, USD: 299, label: "5 credits" },
+  p50: { credits: 50, months: 1, INR: 49900, USD: 1499, label: "50 credits" },
+  p500: { credits: 500, months: 6, INR: 299900, USD: 7900, label: "500 credits" },
+  p1000: { credits: 1000, months: 12, INR: 499900, USD: 12900, label: "1,000 credits" },
 };
+
+// Dollar prices stay switched off until Razorpay allows international cards on the account.
+// To switch them on: Netlify > Project configuration > Environment variables, set USD_PRICES to "on", then redeploy
+// (the build reads it too, to show the dollar prices and the currency buttons).
+export const usdOn = () => ["on", "1", "true", "yes"].includes((Netlify.env.get("USD_PRICES") || "").trim().toLowerCase());
 
 // dates in India time, for daily counts
 export const indiaDay = (t = Date.now()) => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);

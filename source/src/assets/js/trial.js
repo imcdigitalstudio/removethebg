@@ -104,7 +104,7 @@
   R.upgrade = () => {
     const price = R.money(R.config.packs.p50[R.currency]);
     R.modal(R.freeUsed() ? 'Your free photos are used up' : 'Get 50 photos for ' + price,
-      'Our most popular pack: 50 photos for ' + price + ', just ₹10 a photo. One-time payment, no subscription, no watermark.', [
+      'Our most popular pack: 50 photos for ' + price + ', just ' + (R.currency === 'USD' && R.perPhoto ? R.perPhoto('p50') : '₹10') + ' a photo. One-time payment, no subscription, no watermark.', [
       { label: 'Buy 50 photos for ' + price, primary: true, onClick: () => R.buy('p50') },
       { label: 'See all packs', href: document.body.dataset.pricing },
       { label: 'Not now' }
@@ -117,7 +117,7 @@
   R.buy = packId => { buying = packId; return buy(packId); };
   R.claimPayment = async id => {
     const r = await claim(id), pk = buying && R.config.packs[buying];
-    if (pk) { R.pixel('Purchase', { value: pk.INR, currency: 'INR', content_name: buying }); buying = null; }
+    if (pk) { R.pixel('Purchase', { value: pk[R.currency] || pk.INR, currency: pk[R.currency] ? R.currency : 'INR', content_name: buying }); buying = null; }
     return r;
   };
 }
