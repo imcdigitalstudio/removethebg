@@ -715,7 +715,7 @@ def ft_widget(x):
     bg = ('<div class="field" data-bgrow><label class="lbl">Background</label><select name="bg"><option value="#ffffff">White</option>'
           '<option value="#000000">Black</option><option value="#f1f5f9">Light grey</option><option value="transparent">None (PNG and WebP only)</option></select></div>')
     if k == 'resize':
-        pre = ''.join(f'<option value="{w}x{h}">{esc(l)}</option>' for l, w, h in PRESETS)
+        pre = ''.join(f'<option value="{w}x{h}"{" selected" if i == 0 else ""}>{esc(l)}</option>' for i, (l, w, h) in enumerate(PRESETS))
         opts = (f'<div class="field"><label class="lbl">Preset</label><select name="preset"><option value="">Custom size</option>{pre}</select></div>'
                 '<div class="field"><label class="lbl">Width (px)</label><input type="number" name="w" min="1" max="8000" value="2000" inputmode="numeric"></div>'
                 '<div class="field"><label class="lbl">Height (px)</label><input type="number" name="h" min="1" max="8000" value="2000" inputmode="numeric"></div>'
@@ -737,7 +737,7 @@ def ft_widget(x):
     to = f' data-to="{x["to"]}"' if k == 'convert' else ''
     opts_html = f'<div class="tool-opts" data-opts>{opts}</div>' if opts else ''
     return (f'<div class="tool glass" data-tool="{k}"{to}>{opts_html}{DROP.format(t="Add photos", s=hint, a=acc, m="multiple")}{PRIVATE}'
-            f'<div class="tool-list" data-list></div><div class="tool-row"><button class="btn btn-ghost btn-sm" type="button" data-run>{btn}</button>'
+            f'<div class="tool-list" data-list></div><div class="tool-row"><button class="btn btn-ghost btn-sm hidden" type="button" data-run>{btn}</button>'
             f'<button class="btn btn-primary btn-sm hidden" type="button" data-all>Download all</button></div></div>')
 
 def ft_link(path, slug):

@@ -246,8 +246,8 @@
         try { it.bmp = await decode(f); const d = dims(it.bmp); it.w = d.w; it.h = d.h; } catch (e) { it.err = 'Your browser cannot open this file.'; }
         paint(it);
       }
-      root.classList.add('has-files'); track('tool_' + kind + '_add');
-      if (kind !== 'resize' || items.length) run();
+      root.classList.add('has-files'); runBtn.classList.remove('hidden'); track('tool_' + kind + '_add');
+      run();
     }
     function paint(it) {
       const info = it.err ? `<span class="bad">${h(it.err)}</span>` : `${it.w} x ${it.h} px · ${kb(it.file.size)}`;
