@@ -36,9 +36,12 @@ MORE = {
      'Transparency: Etsy does not support transparent PNGs. Transparent areas show as black, so always add a background.',
      'File size: files over 1 MB can fail to upload on a slow connection. JPG files are smaller.'],
      f'These points are from the Etsy Help Center, as we read it on {CHECKED}. Etsy can change them.']),
+   ("Keep one unedited photo", [
+     "Etsy's image rules ask for at least one photo of the actual item that is not edited at all, against a real background, for most kinds of items. A light box or a white backdrop counts. Your other photos can be cropped, color-adjusted or have the background changed, as long as the edits do not hide damage or change how the item looks. Etsy also suggests saying in the listing if you used AI to edit photos.",
+     "So for Etsy: keep one original photo in the listing, and use background-removed photos for the others. Print-on-demand items, digital downloads and craft patterns are among the exceptions. Read Etsy's article on listing image requirements for the full list."]),
    ("Handmade looks best on soft colour", [
      'Etsy buyers want to see the real item and its texture. Use a soft, warm colour or a light gradient instead of stark white for the first photo, and keep at least one natural photo of the item in use. Use the same background colour across your shop so your listings look like one brand.'])],
-  'faq_add': [('Why does my photo look black on Etsy?', 'Etsy shows transparent areas as black. Pick a background colour in the editor before you download, or download JPG.')],
+  'faq_add': [("Can every Etsy photo have its background removed?", "No. For most items Etsy asks for at least one unedited photo of the actual item against a real background. Edit the other photos, and keep that one as it is."), ('Why does my photo look black on Etsy?', 'Etsy shows transparent areas as black. Pick a background colour in the editor before you download, or download JPG.')],
   'faq_fix': {1: ('Which size works for Etsy?', 'Etsy recommends at least 2,000 px wide and high, with a landscape or square first photo. Downloads here go up to 4000 px.')},
   'step_fix': {2: ('Export', 'Download JPG, or PNG with a colour background. Etsy shows transparent areas as black.')},
  },

@@ -461,7 +461,7 @@ HUB = [
  ('google-shopping', 'Solid white or light neutral advised', '500 x 500 min (Jan 31 2027)', 'Product fills 75 to 90%'),
  ('tiktok-shop', 'Pure white main image', '600 x 600 px min', 'Square'),
  ('facebook-instagram-shops', 'Not stated', '500 x 500 px min', 'Not stated'),
- ('etsy', 'Any; transparent shows black', '2,000 px+ recommended', 'Landscape or square first photo'),
+ ('etsy', 'Any; one unedited photo needed; transparent shows black', '2,000 px+ recommended', 'Landscape or square first photo'),
  ('poshmark', 'Clean, neutral advised', 'Not stated', 'Square crop (3:4 reported)'),
  ('mercari', 'Plain advised', 'Not stated', 'Not stated'),
  ('depop', 'Not required', 'Not stated', 'Not stated'),

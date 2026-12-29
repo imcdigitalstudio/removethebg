@@ -27,7 +27,7 @@ PRODUCTS = [
    ('Marketplace notes', [[
      'eBay says white backgrounds are generally best but that a darker background may suit shiny items such as jewelry.',
      'Google Shopping wants the product to fill 75 to 90% of the image, so do not leave a tiny ring in a big white square.',
-     'Etsy shows transparent PNGs on black, so always download jewelry cutouts with a background for Etsy.']])],
+     'Etsy shows transparent PNGs on black, so always download jewelry cutouts with a background for Etsy. Etsy also asks for one unedited photo of most items, so keep one original photo in the listing.']])],
   'faq': [('Can a background remover handle thin chains?', 'Usually, if the chain stands out clearly from the background. Very fine chains can lose links; the Restore brush paints them back.'),
           ('White or black background for jewelry?', 'White for most marketplaces. For your own shop, gray or a dark color can make silver and diamonds stand out more.')],
   'img': None, 'platforms': ['ebay', 'google-shopping', 'etsy', 'poshmark']},
@@ -273,7 +273,7 @@ PRODUCTS = [
      'White or a soft cream background, Square 1:1, Product size around 80% and Soft shadow on. Cream backgrounds suit candles on your own store and on Etsy.',
      'For social posts, Portrait 4:5 on a warm gradient works well.']),
    ('Marketplace notes', [[
-     'Etsy shows transparent PNGs on black, so always download candle images with a background for Etsy.',
+     'Etsy shows transparent PNGs on black, so always download candle images with a background for Etsy. Etsy also asks for one unedited photo of most items, so keep one original photo in the listing.',
      'Pinterest adds a faint tint over pure white, so a cream or soft color background often looks better there.']])],
   'faq': [('Should candle product photos be lit?', 'Not the main image: unlit shows the label and wax color clearly. Add lit photos as extra images.'),
           ('What background suits candles?', 'White for big marketplaces; cream or warm neutral for Etsy, Pinterest and your own store.')],

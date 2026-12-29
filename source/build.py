@@ -26,6 +26,11 @@ GUIDES = GUIDES + MORE_GUIDES
 from usecase_more import MORE, CHECKED
 from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
 from seo_products import PRODUCTS
+from seo_platforms2 import PLATFORMS2, HUB2
+from seo_products2 import PRODUCTS2
+PLATFORMS = PLATFORMS + PLATFORMS2
+HUB = HUB + HUB2
+PRODUCTS = PRODUCTS + PRODUCTS2
 from seo_more import TOOLS, COMPARE, OURS, OURS_ROW
 
 USE_CASES = [
@@ -606,7 +611,7 @@ def platforms_index():
     inner = (f'<div class="prose reveal" style="max-width:none"><p class="note">Checked on {PCHECKED} on each platform\'s own help pages. Open a platform for its full rules and sources.</p>'
              f'<div style="overflow-x:auto"><table class="compare rules rules4"><thead><tr><th>Platform</th><th>Background</th><th>Size</th><th>Shape and fill</th></tr></thead><tbody>{rows}</tbody></table></div>'
              '<h2>Can one photo work everywhere?</h2><p>Mostly, yes. A square cutout on pure white, with the product filling about 85% of the frame, at 2000 px or more, meets the main-image rules of Amazon, Walmart, Google Shopping and TikTok Shop, and looks right on eBay and the resale apps.</p>'
-             '<p>The exceptions: Walmart wants the product cropped closer, Google wants it to fill 75 to 90%, Etsy shows transparent PNGs on black, Newegg\'s feed takes JPG but not PNG, and Pinterest favors tall images.</p>'
+             '<p>The exceptions: Walmart wants the product cropped closer, Google wants it to fill 75 to 90%, Etsy shows transparent PNGs on black and asks for one unedited photo of most items, Newegg\'s feed takes JPG but not PNG, and Pinterest favors tall images.</p>'
              '<p>In the editor you can make each version from the same cutout: change the size, background and product size, and download again. Changes after the cutout cost no extra credit.</p></div>')
     return simple(p, 'Product image requirements by marketplace', 'Background, size and shape rules for the big marketplaces and store builders, checked on their own help pages.', inner,
                   'Product Image Requirements for Every Marketplace (2026) | RemoveTheBG',
