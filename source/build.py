@@ -22,12 +22,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
 from guides import GUIDES
 from guides_more import MORE_GUIDES
-GUIDES = GUIDES + MORE_GUIDES
+from guides_more2 import MORE_GUIDES2
+GUIDES = GUIDES + MORE_GUIDES + MORE_GUIDES2
 from usecase_more import MORE, CHECKED
 from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
 from seo_products import PRODUCTS
 from seo_platforms2 import PLATFORMS2, HUB2
 from seo_products2 import PRODUCTS2
+from seo_combos import COMBOS
 PLATFORMS = PLATFORMS + PLATFORMS2
 HUB = HUB + HUB2
 PRODUCTS = PRODUCTS + PRODUCTS2
@@ -595,7 +597,7 @@ def platform_page(x):
             f'<h2>The rules at a glance</h2><table class="compare rules"><tbody>{rows}</tbody></table>'
             f'<h2>What is not allowed</h2>{ul(x["bans"])}'
             f'<h2>How to make a {esc(x["short"])}-ready image</h2>{ul(x["how"], "ol")}'
-            f'<h2>Tips for {esc(x["short"])}</h2>{ul(x["tips"])}{prod_html}<h2>Questions</h2>')
+            f'<h2>Tips for {esc(x["short"])}</h2>{ul(x["tips"])}{prod_html}{combo_links(p, x["slug"], "platform")}<h2>Questions</h2>')
     after = (f'<h2>Sources</h2><p>We read these pages on {PCHECKED}. Rules change, and some categories have extra rules, so check them again before you upload many listings.</p><ul>{srcs}</ul>'
              f'<p><a href="{L(p, "image-requirements/")}">Compare image rules for every marketplace</a></p>')
     inner = (f'<div class="prose reveal">{body}</div>{faq(x["faq"])}<div class="prose reveal">{after}</div>'
@@ -630,7 +632,7 @@ def product_page(x):
         if href: plinks.append(f'<a href="{href}">{esc(lbl)}</a>')
     others = [(L(p, 'product-photos/' + q['slug'] + '/'), q['name'], first_sentence(q['lead'])) for q in PRODUCTS if q is not x][:8]
     inner = (f'<div class="prose reveal"><p class="note">By the RemoveTheBG team · Updated 29 December 2026</p>{fig}{guide_body(x["body"])}'
-             f'<p>Image rules for where you sell: {", ".join(plinks)}. Or <a href="{L(p, "image-requirements/")}">compare every marketplace</a>.</p><h2>Questions</h2></div>'
+             f'<p>Image rules for where you sell: {", ".join(plinks)}. Or <a href="{L(p, "image-requirements/")}">compare every marketplace</a>.</p>{combo_links(p, x["slug"], "product")}<h2>Questions</h2></div>'
              f'{faq(x["faq"])}<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Open the editor</a></p>')
     main = (hero(p, 'product-photos/', 'Product photo tips', x['h1'], x['lead']) +
             f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, x["name"])}</div>'
@@ -781,6 +783,31 @@ for _x in TOOLS: PAGE_TITLES['tools/' + _x['slug']] = _x['name']
 for _x in FREE_TOOLS: PAGE_TITLES['free-tools/' + _x['slug']] = _x['name']
 for _s, _short, _t in USE_CASES: PAGE_TITLES[_s] = _t
 
+# ---- Marketplace + product pages (content in seo_combos.py)
+def combo_path(c): return 'image-requirements/' + c['platform'] + '/' + c['product'] + '/'
+
+def combo_page(c):
+    p = combo_path(c)
+    phref, plbl = plat_link(p, c['platform'])
+    q = PROD[c['product']]
+    srcs = ''.join(f'<li><a href="{esc(u)}" rel="noopener" target="_blank">{esc(t)}</a></li>' for t, u in c['sources'])
+    sib = [(L(p, combo_path(o)), o['h1'], first_sentence(o['lead'])) for o in COMBOS if o is not c][:6]
+    inner = (f'<div class="prose reveal"><p class="note">By the RemoveTheBG team · Rules checked on {PCHECKED} on {esc(plbl)}\'s own pages</p>{guide_body(c["body"])}'
+             f'<p>More: <a href="{phref}">all {esc(plbl)} image rules</a> and <a href="{L(p, "product-photos/" + q["slug"] + "/")}">{esc(q["name"].lower())} photo tips</a>.</p>'
+             f'<h2>Sources</h2><p>Read on {PCHECKED}. Rules change, so check them again before you upload many listings.</p><ul>{srcs}</ul><h2>Questions</h2></div>'
+             f'{faq(c["faq"])}<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Open the editor</a></p>')
+    crumbs = f'<div class="crumbs"><a href="{L(p, "")}">Home</a> / <a href="{L(p, "image-requirements/")}">Image requirements</a> / <a href="{phref}">{esc(plbl)}</a> / {esc(q["name"])}</div>'
+    main = (f'<section class="page-hero"><div class="wrap">{crumbs}<h1 style="font-size:clamp(34px,4.4vw,52px)">{esc(c["h1"])}</h1><p class="lead">{esc(c["lead"])}</p></div></section>'
+            f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, plbl + " " + q["name"].lower())}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">More marketplace and product rules</h2></div>{card_grid(sib)}</div></section>')
+    t = c['title'] if len(c['title']) > 48 else c['title'] + ' | RemoveTheBG'
+    return page(p, t, c['desc'], main, '', [article_ld(p, c['title'], c['desc']), faq_ld(c['faq'])])
+
+def combo_links(path, key, field):
+    items = [c for c in COMBOS if c[field] == key]
+    if not items: return ''
+    return '<p>Rules for specific cases: ' + ', '.join(f'<a href="{L(path, combo_path(c))}">{esc(c["h1"])}</a>' for c in items) + '.</p>'
+
 def notfound():
     inner = f'<div class="center"><p class="lead" style="margin:0 auto 24px">That page moved or never existed.</p><a class="btn btn-primary" href="{L("", "")}">Go to the editor</a></div>'
     return simple('', 'Page not found', '', inner, 'Page not found | RemoveTheBG', 'Page not found.', noindex=True).replace('rel="canonical" href="https://removethebg.com/"', 'rel="canonical" href="https://removethebg.com/404.html"')
@@ -810,12 +837,13 @@ write('product-photos/', products_index())
 for x in PRODUCTS: write('product-photos/' + x['slug'] + '/', product_page(x))
 write('tools/', tools_index())
 for x in TOOLS: write('tools/' + x['slug'] + '/', tool_page(x))
+for c in COMBOS: write(combo_path(c), combo_page(c))
 write('compare/', compare_index())
 for x in COMPARE: write('compare/' + x['slug'] + '/', compare_page(x))
 write('free-tools/', free_tools_index())
 for x in FREE_TOOLS: write('free-tools/' + x['slug'] + '/', free_tool_page(x))
 write('404.html', notfound())
-pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS] + ['tools/'] + ['tools/' + x['slug'] + '/' for x in TOOLS] + ['compare/'] + ['compare/' + x['slug'] + '/' for x in COMPARE] + ['free-tools/'] + ['free-tools/' + x['slug'] + '/' for x in FREE_TOOLS]
+pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS] + ['tools/'] + ['tools/' + x['slug'] + '/' for x in TOOLS] + [combo_path(c) for c in COMBOS] + ['compare/'] + ['compare/' + x['slug'] + '/' for x in COMPARE] + ['free-tools/'] + ['free-tools/' + x['slug'] + '/' for x in FREE_TOOLS]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/flipkart-product-image-editor/  /ecommerce-background-remover/  301\n/api.html  /contact/  301\n')

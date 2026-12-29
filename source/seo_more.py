@@ -50,7 +50,7 @@ TOOLS = [
           ('Can I add text in the editor?', 'No. The editor makes the cutout, background and size. Add text and stickers in your story app or design tool.')],
   'links': ['guides/instagram-product-post-sizes', 'tools/gradient-background-product-photo', 'image-requirements/facebook-instagram-shops']},
 
- {'slug': 'landscape-16x9-product-banner', 'name': 'Landscape product banners (16:9)', 'img': 'shoe',
+ {'slug': 'landscape-16x9-product-banner', 'name': 'Landscape product banners (16:9)', 'img': 'camera',
   'title': 'Landscape 16:9 Product Images and Banners from Any Photo',
   'desc': 'Make wide 16:9 product images for website banners, wide products such as shoes and keyboards, eBay listings and slides, with the product centered.',
   'lead': 'Wide 16:9 images suit website banners, slides and wide products like shoes, keyboards and soundbars, which look tiny in a square.',

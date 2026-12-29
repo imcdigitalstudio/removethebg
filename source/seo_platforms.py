@@ -36,7 +36,7 @@ PLATFORMS = [
           ('What size should a Walmart image be?', 'Walmart lists 2200 x 2200 px, square. Images under 1500 x 1500 px will not zoom.'),
           ('Is the same image fine for Amazon and Walmart?', 'Often yes: both want pure white. Walmart asks for tighter cropping, so many sellers export a second square at a higher product size.')],
   'sources': [('Walmart Marketplace Learn: Product detail page, image guidelines and requirements', 'https://marketplacelearn.walmart.com/guides/Item+setup/Item+content,+imagery,+and+media/Product-detail-page:-Image-guidelines-&-requirements')],
-  'img': 'shoe', 'related': ['ebay', 'google-shopping', 'tiktok-shop', 'wayfair']},
+  'img': 'handbag', 'related': ['ebay', 'google-shopping', 'tiktok-shop', 'wayfair']},
 
  {'slug': 'ebay', 'name': 'eBay', 'short': 'eBay',
   'title': 'eBay Photo Requirements: Size, Background and Picture Rules',

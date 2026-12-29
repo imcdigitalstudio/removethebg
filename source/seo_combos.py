@@ -1,0 +1,123 @@
+"""Marketplace + product pages (/image-requirements/<platform>/<product>/), batch 5, Dec 2026.
+Only for pairs where the platform has rules of its own for that kind of product, read on its official pages on
+29 December 2026 (sources listed per page). Body format as in guides.py."""
+
+COMBOS = [
+ {'platform': 'tiktok-shop', 'product': 'clothing', 'h1': 'TikTok Shop clothing photo rules',
+  'title': 'TikTok Shop Clothing Photo Rules: Model Images and Flat Lays',
+  'desc': 'TikTok Shop US clothing photos: a pure white main image, at least one worn image in some fashion categories, children\'s swimwear and underwear shown flat.',
+  'lead': 'Clothing on TikTok Shop has extra photo rules: some fashion categories need at least one image of the item being worn, and children\'s swimwear and underwear must be shown flat with no child models.',
+  'body': [
+   ('The rules that apply to clothing', [['The main image must have a pure white background and show the front of the product (Product Listing Policy).', 'Menswear, Womenswear, Muslim Fashion and Sports and Outdoor need at least one image with a real model wearing or using the product (quality guidelines).', 'Children\'s swimwear and undergarments must be shown flat on a plain background, with no child models or mannequins.', 'Fashion listings should include size information and a non-template set of images.', 'Up to 9 images; TikTok advises at least 5.']]),
+   ('A photo plan that fits', [['Image 1: a flat lay or hanger shot, background removed, on pure white, square.', 'Image 2: the back, the same way.', 'Image 3: a close-up of fabric and stitching.', 'Image 4: the label and size tag.', 'Image 5: the worn image where your category needs one, kept as a real photo.', 'Image 6: a size chart, made in a design tool.']]),
+   ('Editor settings', ['White, Square 1:1, Product size about 85%, Soft shadow off for flat lays. Steam the item first; the cutout shows every wrinkle.'])],
+  'faq': [('Do all TikTok Shop clothing listings need a model photo?', 'TikTok\'s quality guidelines ask for at least one image with a real model in Menswear, Womenswear, Muslim Fashion and Sports and Outdoor. Check your category in Seller Center.'),
+          ('How must kids\' swimwear be shown on TikTok Shop?', 'Flat on a plain background, with no child models or mannequins.')],
+  'sources': [('TikTok Shop Academy (US): Product Listing Policy', 'https://seller-us.tiktok.com/university/essay?knowledge_id=3196690250417921&lang=en'),
+              ('TikTok Shop Academy (US): Product Listing, what you need to know', 'https://seller-us.tiktok.com/university/essay?knowledge_id=7073362639816491&lang=en'),
+              ('TikTok Shop Academy (US): Listing quality guidelines', 'https://seller-us.tiktok.com/university/essay?knowledge_id=481891871868714&lang=en')]},
+
+ {'platform': 'tiktok-shop', 'product': 'packaged-food', 'h1': 'TikTok Shop food photo rules',
+  'title': 'TikTok Shop Food Product Photos: Show the Packaging',
+  'desc': 'TikTok Shop US food listings must show the packaging. How to make a pure white main image of packed food, with readable labels and no added text.',
+  'lead': 'TikTok Shop asks that food listings show the product\'s packaging. That means the packed product, with its label, belongs in your images, not only the food on a plate.',
+  'body': [
+   ('The rules', [['Food listings must show the packaging.', 'The main image must have a pure white background and show the front of the product.', 'No added logos, text, borders or watermarks; no promo stickers.', 'Images must be square, at least 600 x 600 px; up to 9 images.']]),
+   ('A photo plan', [['Image 1: the front of the pack, background removed, on pure white.', 'Image 2: the back or side with the nutrition and ingredients panel, readable.', 'Image 3: the pack opened, showing the real contents.', 'Image 4: a serving suggestion, kept honest to what is in the pack.', 'Image 5: the pack next to a common object for size.']]),
+   ('Shooting packs', [['Shoot straight on at label height.', 'Tilt glossy packs away from the light until the glare leaves the text.', 'Fill soft pouches a little so they stand up.']]),
+   ('Editor settings', ['White, Square 1:1, Product size about 85%, Soft shadow on. Download JPG.'])],
+  'faq': [('Can my TikTok Shop food image show only the food?', 'TikTok asks that food listings show the packaging, so include the packed product. Serving photos can be extra images.'),
+          ('Can I add "new flavor" text to the image?', 'No. TikTok Shop does not allow added text or promo stickers on product images.')],
+  'sources': [('TikTok Shop Academy (US): Product Listing Policy', 'https://seller-us.tiktok.com/university/essay?knowledge_id=3196690250417921&lang=en'),
+              ('TikTok Shop Academy (US): Listing quality guidelines', 'https://seller-us.tiktok.com/university/essay?knowledge_id=481891871868714&lang=en')]},
+
+ {'platform': 'reverb', 'product': 'musical-instruments', 'h1': 'Reverb guitar photo checklist',
+  'title': 'Reverb Guitar Photos: The Shots Reverb Asks For',
+  'desc': 'Reverb asks guitar sellers to show the back, headstock, serial number and electronics, and the inside labels of acoustic and hollow-body guitars. A full checklist.',
+  'lead': 'Reverb lists the photos it expects for guitars: the back, the headstock, the serial number and the electronics, plus the inside label on acoustic and hollow-body guitars. Here is a complete shot list.',
+  'body': [
+   ('Reverb\'s guitar rules', [['Show the back, headstock, serial number and electronics.', 'On acoustic and hollow-body guitars, show the inside labels.', 'Show all surfaces, especially any damage.', 'Individual sellers must photograph the exact guitar; manufacturer photos only for authorized dealers selling new, B-Stock or Mint gear.', 'No added text, borders, collages or distracting watermarks.']]),
+   ('Shot list', [['Front, full guitar (the cleaned-up main photo).', 'Back, full guitar.', 'Headstock front and back, with the tuners.', 'Serial number, close and sharp.', 'Electronics: pickups, controls and the cavity if open.', 'Frets and fretboard wear.', 'Any dings, cracks or finish wear, close up.', 'The case and accessories if included.']]),
+   ('Editor settings', ['Landscape 16:9, white or soft gray, Product size about 85%, for the front photo. Keep every condition photo as it was shot.'])],
+  'faq': [('Where is the serial number on a guitar?', 'Usually on the back of the headstock, the neck plate, or on the label inside an acoustic. Photograph it close and sharp.'),
+          ('Can I clean up the background of my guitar photo on Reverb?', 'For the main photo, yes, as long as the guitar is shown as it is. Reverb bans edits that misrepresent the item.')],
+  'sources': [('Reverb Help: Listing standards, images', 'https://help.reverb.com/hc/en-us/articles/115014274567-Listing-Guidelines-Images')]},
+
+ {'platform': 'chairish', 'product': 'furniture', 'h1': 'Chairish furniture photo guide',
+  'title': 'Chairish Furniture Photos: Whole Item, Sets and Upholstery',
+  'desc': 'Chairish furniture photo rules: the whole piece in the primary image, sets shown together, upholstery close-ups, maker\'s marks, damage, 575 to 2000 px.',
+  'lead': 'Chairish asks for the whole piece in the primary image, sets and pairs together in one photo, upholstery close-ups and every flaw. It also edits primary images itself.',
+  'body': [
+   ('What Chairish asks for', [['The primary image shows the whole item, with no corners or parts cut off.', 'A simple, neutral, uncluttered background.', 'For sets or pairs, one photo with all pieces together.', 'A close-up of upholstery, maker\'s marks, labels and signatures.', 'All damage, with a coin or ruler for scale.', 'The item fully assembled, for its "View in Your Space" feature.', '2 to 18 photos, 575 to 2000 px, JPEG or PNG.']]),
+   ('Shooting furniture at home', [['Pull the piece away from the wall and clear the floor around it.', 'Shoot from mid-height, a few steps back, so lines stay straight.', 'Take the front and three-quarter views first; they sell the piece.']]),
+   ('Editor settings', ['White, Original shape or Square 1:1, Product size about 85%, Soft shadow on. Resize to 2000 px on the longest side before uploading if the file is larger.'])],
+  'faq': [('Does Chairish edit my photos?', 'Its photo guide says primary images go through Chairish\'s own Whiteout editing after you submit.'),
+          ('How many photos can a Chairish furniture listing have?', 'Between 2 and 18.')],
+  'sources': [('Chairish Help: Creating a listing, photo guide', 'https://support.chairish.com/hc/en-us/articles/115008057487'),
+              ('Chairish Help: Creating a listing', 'https://support.chairish.com/hc/en-us/articles/44177598146065')]},
+
+ {'platform': 'wayfair', 'product': 'furniture', 'h1': 'Wayfair furniture image guide',
+  'title': 'Wayfair Furniture Images: Silo, Room and Dimension Shots',
+  'desc': 'Wayfair furniture images: at least 1000 x 1000 px (2000 recommended), and a mix of silo, room, functional and dimensional shots. How to make each one.',
+  'lead': 'Wayfair wants a set of shot types for furniture: silo images, zoomed-in and zoomed-out room shots, functional images and dimensional images, each at least 1000 x 1000 px.',
+  'body': [
+   ('Wayfair\'s shot types', [['Silo: the product alone on a plain background.', 'Zoomed-in environmental: a close view of the piece in a room.', 'Zoomed-out environmental: the piece in a full room.', 'Functional: the product in use, such as a sofa bed opened.', 'Dimensional: the product with its measurements.']]),
+   ('Make the silo and dimensional images', [['Shoot the piece at home from the front and three-quarter angles.', 'Remove the background, pick white, Square 1:1, Product size about 85%, Soft shadow on.', 'Download a square of 2000 px or more.', 'For the dimensional image, add measurement lines and numbers to the silo in a design tool.']]),
+   ('Room shots', ['Keep room photos real. Wayfair\'s public pages do not say whether cutouts placed into rooms are allowed, so check the Partner Home standards before using composites.'])],
+  'faq': [('What is the minimum image size on Wayfair?', 'At least 1000 x 1000 px to be featured; 2000 x 2000 is recommended.'),
+          ('What is a dimensional image?', 'A product image with its measurements shown, usually made from a silo photo.')],
+  'sources': [('Wayfair Partner blog: Imagery 101', 'https://sell.wayfair.com/blog/learn-the-basics/imagery-101'),
+              ('Sell with Wayfair: Optimize products', 'https://sell.wayfair.com/start-optimize-products')]},
+
+ {'platform': 'faire', 'product': 'clothing', 'h1': 'Faire apparel photo guide',
+  'title': 'Faire Apparel Photos: Tall Images and a Plain Feature Shot',
+  'desc': 'Faire apparel photos: a tall image at 1800 x 2400 px is listed as optimal, the feature image on white or light, lifestyle shots kept for the other photos.',
+  'lead': 'Faire lists a tall 1800 x 2400 pixel image as optimal for apparel, while its other products use square images. The feature image should still be on a white or light, plain background.',
+  'body': [
+   ('Faire\'s apparel notes', [['Optimal apparel image: 1800 x 2400 px (Faire\'s page labels it 4:3 portrait; those numbers are a 3:4 shape).', 'Feature image: white or light, plain background; no busy backgrounds.', 'Lifestyle shots belong in the other photos, not the feature image.', 'PNG or JPEG.']]),
+   ('Make it in the editor', [['Shoot the garment flat or on a hanger.', 'Remove the background and pick white.', 'Choose Portrait 4:5, the closest tall preset, and Product size about 85%.', 'For an exact 1800 x 2400, place the cutout on a 3:4 canvas in a design tool, or crop the 4:5 export to 3:4.']]),
+   ('Retailers browse fast', ['Wholesale buyers scan many brands. Keep every feature image the same shape, background and size, so your line looks like a collection.'])],
+  'faq': [('What size are Faire apparel photos?', 'Faire lists 1800 x 2400 px as optimal for apparel.'),
+          ('Can the editor make 3:4 images?', 'Not as a preset. Portrait 4:5 is closest; crop or place it on a 3:4 canvas for an exact 3:4.')],
+  'sources': [('Faire Help Center: Product photography guidelines', 'https://www.faire.com/support/articles/360016568092'),
+              ('Faire Help Center: Product image requirements', 'https://www.faire.com/support/articles/360032130371')]},
+
+ {'platform': 'depop', 'product': 'baby-products', 'h1': 'Depop kidswear photo rules',
+  'title': 'Depop Kidswear Photos: Flat Lays and What Is Not Allowed',
+  'desc': 'Depop kidswear rules: flat lays recommended, no images of children modeling swimwear or underwear, no nudity including sheer clothing, original photos only.',
+  'lead': 'Depop has its own rules for children\'s items: flat lays are recommended, children must not be shown modeling swimwear or underwear, and no nudity of any kind is allowed.',
+  'body': [
+   ('Depop\'s kidswear rules', [['Flat lays are recommended for children\'s items.', 'No images of children modeling swimwear or underwear.', 'No nudity of any kind, including sheer clothing.', 'Original photos only: listings with stock images are removed.', 'Show faults, labels and tags.']]),
+   ('Flat lay how-to', [['Lay the item on a plain sheet, smooth it and shape the sleeves.', 'Shoot from directly above.', 'Remove the background and pick white or one soft shop color.', 'Square 1:1, Product size about 80%, Soft shadow off.']]),
+   ('Use your 4 app photos well', [['1: the clean flat lay.', '2: the back.', '3: the label with size and fabric.', '4: any fault or a close-up of a print.']])],
+  'faq': [('Can I show kids\' clothes on a child on Depop?', 'Depop recommends flat lays for kidswear and does not allow images of children modeling swimwear or underwear.'),
+          ('How many photos can a Depop listing have?', 'Up to 4 photos and a video in the app, and up to 8 on the web.')],
+  'sources': [('Depop Help Centre: Listing kidswear and children\'s items safely', 'https://depophelp.zendesk.com/hc/en-gb/articles/34870143714577-Listing-kidswear-and-children-s-items-safely-on-Depop'),
+              ('Depop Help Centre: How to list an item', 'https://depophelp.zendesk.com/hc/en-gb/articles/360032716413-Listing-on-Depop')]},
+
+ {'platform': 'newegg', 'product': 'electronics', 'h1': 'Newegg electronics image rules',
+  'title': 'Newegg Electronics Images: No People, JPG, Matching Colors',
+  'desc': 'Newegg electronics image rules: no person or body part in the main image, no collage, JPG or GIF in the feed, color must match the listing. A checklist.',
+  'lead': 'Newegg\'s image policy has rules that catch electronics sellers out: no person or body part in the main image, no collage there either, JPG rather than PNG in the item feed, and colors that match the listing.',
+  'body': [
+   ('The rules', [['Main image: no collage, and no real person, body part or model.', 'Each image: 2 of 3 checks (640 px wide, 480 px high, 5 MB or less).', 'Item feed formats: JPG, JPEG or GIF.', 'No borders, watermarks, logos, extra text, copyright or seller info.', 'Images must match the title, description and specs; a color mismatch is the most common error Newegg names.']]),
+   ('Shoot electronics for Newegg', [['Shoot each color you list.', 'Screens off or showing a plain image.', 'Cables and accessories in their own images, not merged into a collage.', 'A scale image and labeled feature images as extras, which Newegg recommends.']]),
+   ('Editor settings', ['White, Square 1:1 or Landscape 16:9, Product size about 85%, download JPG. Keep hands out of the main image.'])],
+  'faq': [('Can my Newegg main image show the product in a hand?', 'No. Newegg does not allow a real person, body part or model in the primary image.'),
+          ('Can I upload PNG images to Newegg?', 'Newegg\'s item feed lists JPG, JPEG and GIF. Use JPG.')],
+  'sources': [('Newegg Seller Academy: Product image and video policies and guidelines', 'https://sellerportal.newegg.com/selleracademy/knowledge-base/product-image-and-video-policies-and-guidelines'),
+              ('Newegg Developer Portal: Item creation and update feed', 'https://developer.newegg.com/newegg_marketplace_api/datafeed_management/submit_feed/item_creation_update_feed')]},
+
+ {'platform': 'etsy', 'product': 'jewelry', 'h1': 'Etsy jewelry photo guide',
+  'title': 'Etsy Jewelry Photos: One Unedited Photo and No Transparent PNGs',
+  'desc': 'Etsy jewelry photos: keep one unedited photo of the real piece, avoid transparent PNGs (they show black), use 2000 px images and a landscape or square first photo.',
+  'lead': 'Etsy jewelry sellers need to know two Etsy rules: most listings need at least one unedited photo of the actual item, and transparent PNGs show as black. Here is how to make a jewelry listing that fits.',
+  'body': [
+   ('Etsy rules that matter for jewelry', [['At least one unedited photo of the actual item against a real background, for most items (a light box or white backdrop counts).', 'Other photos can have the background changed, if the edits do not hide flaws or change how the item looks.', 'Transparent parts of PNGs show as black.', 'At least 2000 px wide and high recommended; the first photo at least 635 px.', 'First photo landscape or square; later photos the same shape.']]),
+   ('A jewelry photo plan', [['Photo 1: the piece on a cream or soft gray background, landscape or square, background replaced.', 'Photo 2: the unedited photo of the piece in your light box.', 'Photo 3: a close-up of the clasp, stones or stamp.', 'Photo 4: the piece next to a coin or ruler for size.', 'Photo 5: a hand holding the piece, as a real photo.']]),
+   ('Editor settings', ['A soft cream or gray custom color, Landscape 16:9 or Square 1:1, Product size about 75 to 80%, download JPG (never a transparent PNG for Etsy).'])],
+  'faq': [('Can every photo of my Etsy jewelry be edited?', 'No. For most items Etsy asks for at least one unedited photo of the actual item against a real background.'),
+          ('Why does my jewelry photo look black on Etsy?', 'It was a transparent PNG. Etsy shows transparent areas as black. Download with a background.')],
+  'sources': [('Etsy Help: How do Etsy\'s listing image requirements apply to my listings?', 'https://help.etsy.com/hc/en-us/articles/44297885802647-How-Do-Etsy-s-Listing-Image-Requirements-Apply-to-My-Listings'),
+              ('Etsy Help: Requirements and best practices for images in your Etsy shop', 'https://help.etsy.com/hc/articles/115015663347')]},
+]
