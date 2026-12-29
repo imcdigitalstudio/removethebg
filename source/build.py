@@ -599,7 +599,7 @@ def platform_page(x):
     body = (f'<p class="note">By the RemoveTheBG team · Rules checked on {PCHECKED} on {esc(x["short"])}\'s own help pages</p>{fig}'
             f'<h2>The rules at a glance</h2><table class="compare rules"><tbody>{rows}</tbody></table>'
             f'<h2>What is not allowed</h2>{ul(x["bans"])}'
-            f'<h2>How to make a {esc(x["short"])}-ready image</h2>{ul(x["how"], "ol")}'
+            f'<h2>How to make {"an" if x["short"][0].lower() in "aeiou" else "a"} {esc(x["short"])}-ready image</h2>{ul(x["how"], "ol")}'
             f'<h2>Tips for {esc(x["short"])}</h2>{ul(x["tips"])}{prod_html}{combo_links(p, x["slug"], "platform")}<h2>Questions</h2>')
     after = (f'<h2>Sources</h2><p>We read these pages on {PCHECKED}. Rules change, and some categories have extra rules, so check them again before you upload many listings.</p><ul>{srcs}</ul>'
              f'<p><a href="{L(p, "image-requirements/")}">Compare image rules for every marketplace</a></p>')
