@@ -1,0 +1,64 @@
+/* Option C: Midnight Pro. Dark navy, violet-to-cyan glow, Space Grotesk. */
+:root{--font:"Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;
+  --bg:#070b18;--bg2:#0d1328;--card:#10172e;--line:rgba(148,163,255,.16);--line2:rgba(148,163,255,.28);--text:#f1f4ff;--body:#c8cfe6;--muted:#a3acc9;--dim:#8a93b3;
+  --blue:#8b5cf6;--blue2:#a78bfa;--accent2:#22d3ee;--tint:rgba(139,92,246,.12);--tint-line:rgba(139,92,246,.4);--green:#34d399;--green-bg:rgba(52,211,153,.12);
+  --glass:rgba(16,23,46,.82);--r:20px;color-scheme:dark}
+body{background:radial-gradient(900px 500px at 80% -5%,rgba(139,92,246,.28),transparent 60%),radial-gradient(700px 420px at 0% 30%,rgba(34,211,238,.12),transparent 60%),#070b18;color:#f1f4ff}
+h1,h2,h3{color:#f6f7ff}
+h1{letter-spacing:-.04em;font-weight:700}
+.prose,.plan ul,.menu a,.toggle-row,.ex,.card p,.mk p{color:#c8cfe6}
+.site-head{background:rgba(7,11,24,.8);border-bottom:1px solid rgba(148,163,255,.14)}
+.site-head.open .nav{background:#0d1328}
+.nav a,.nav summary{color:#c8cfe6}
+.logo{font-size:19px;color:#fff;letter-spacing:-.03em}
+.logo b{background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo-mark,.logo-mark.checker{width:34px;height:34px;background:url(/assets/looks/logo-c.svg?v=1) center/contain no-repeat}
+.btn-primary{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;box-shadow:0 10px 30px -10px rgba(124,58,237,.8)}
+.btn-primary:hover{background:linear-gradient(90deg,#8b5cf6,#22d3ee);box-shadow:0 14px 36px -10px rgba(34,211,238,.7)}
+.btn-ghost{border-color:rgba(148,163,255,.3);color:#e6e9ff}.btn-ghost:hover{background:rgba(148,163,255,.1)}
+.hero::before{background:radial-gradient(closest-side,rgba(139,92,246,.25),transparent)}
+.hero::after{background:radial-gradient(closest-side,rgba(34,211,238,.16),transparent)}
+h1 .grad{background:linear-gradient(90deg,#a78bfa,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:#c4b5fd;background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.4)}
+.eyebrow i{background:#22d3ee;box-shadow:0 0 10px #22d3ee}
+.kicker{color:#67e8f9;text-transform:uppercase;letter-spacing:.1em;font-size:12px}
+.sub,.lead{color:#a3acc9}
+.drop{background:linear-gradient(140deg,rgba(139,92,246,.6),rgba(34,211,238,.4));box-shadow:0 30px 70px -30px rgba(124,58,237,.7)}
+.hero .drop-in,.drop-in{background:rgba(10,15,32,.94);border-color:rgba(148,163,255,.35);color:#e6e9ff}
+.drop-in.drag,.drop-in:hover,.hero .drop-in:hover{background:rgba(20,27,56,.95);border-color:#22d3ee}
+.drop-ic{background:rgba(139,92,246,.18);border-color:rgba(139,92,246,.5);color:#c4b5fd}
+.drop-t span{color:#a3acc9}
+.ba-slider{border-color:rgba(148,163,255,.25);box-shadow:0 40px 90px -30px rgba(124,58,237,.6)}
+.ba-handle i{background:linear-gradient(135deg,#7c3aed,#06b6d4)}
+.ba-tag{background:rgba(7,11,24,.8);color:#fff}
+.fchip{background:#10172e;color:#c4b5fd;border-color:rgba(139,92,246,.4);box-shadow:0 10px 30px -10px rgba(124,58,237,.6)}
+.fchip.c1{top:auto;bottom:46px;right:-12px;color:#67e8f9}
+.ba-hint,.try,.trust{color:#a3acc9}
+.try button{border-color:#10172e;background:#10172e}
+.glass{background:rgba(16,23,46,.72);border-color:rgba(148,163,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.card .ic{background:rgba(139,92,246,.14);border-color:rgba(139,92,246,.35);color:#c4b5fd}
+.mk:hover{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.06)}
+.steps .card h3::before{background:linear-gradient(135deg,#7c3aed,#06b6d4);color:#fff}
+.plan{background:rgba(16,23,46,.8)}
+.plan.hot{background:linear-gradient(180deg,rgba(124,58,237,.3),rgba(16,23,46,.9));border-color:rgba(167,139,250,.7);box-shadow:0 40px 90px -30px rgba(124,58,237,.7)}
+.plan .badge{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff}
+.per,.plan .desc{color:#a3acc9}
+.cta{background:linear-gradient(135deg,rgba(124,58,237,.35),rgba(6,182,212,.2))}
+.cta::before{background:conic-gradient(from 180deg,rgba(139,92,246,.35),rgba(34,211,238,.2),rgba(139,92,246,.05),rgba(139,92,246,.35))}
+.site-foot,footer{background:#050812;border-top:1px solid rgba(148,163,255,.12)}
+.foot h3,.foot h4{color:#f1f4ff}
+.foot a,.copy{color:#a3acc9}
+.menu,.modal-box,.consent{background:#10172e;color:#e6e9ff}
+.menu a:hover{background:rgba(148,163,255,.1)}
+.result-img,.result-img .orig,.gallery figure{background-color:#fff}
+.results figcaption,.result figcaption{color:#c8cfe6}
+select,input[type=text],input[type=email],input[type=number],textarea{background:#0d1328;color:#e6e9ff;border-color:rgba(148,163,255,.3)}
+.seg button,.tabs,.zoombar{background:#0d1328;color:#e6e9ff}
+.seg button.on{background:rgba(139,92,246,.25)}
+.ex{background:#0d1328}
+.tag{background:rgba(139,92,246,.12);border-color:rgba(139,92,246,.4);color:#c4b5fd}
+.plan-pill,.pro-badge{background:rgba(139,92,246,.18);color:#c4b5fd}
+.faq details summary{color:#f1f4ff}
+.faq details p{color:#c8cfe6}
+.empty{color:#c8cfe6}
+.status{background:#10172e;color:#e6e9ff}

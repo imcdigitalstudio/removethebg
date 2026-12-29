@@ -1,0 +1,50 @@
+/* Option B: Seller Pop. Warm cream, bold orange, thick outlines, Bricolage Grotesque. */
+:root{--font:"Bricolage Grotesque Variable","Bricolage Grotesque",system-ui,sans-serif;
+  --bg:#fffaf3;--bg2:#fff1e0;--card:#fff;--line:#1f1300;--line2:#1f1300;--text:#1f1300;--body:#3a2a17;--muted:#5c4a35;--dim:#6e5b45;
+  --blue:#ff5a1f;--blue2:#d8400c;--accent2:#d8400c;--tint:#fff1e0;--tint-line:#ffc9a8;--green:#0f7a3d;--glass:#fff;--r:20px}
+body{background:#fffaf3}
+h1,h2,.logo{font-weight:800}
+h1{letter-spacing:-.035em}
+.site-head{background:rgba(255,250,243,.94);border-bottom:2px solid #1f1300}
+.logo{font-size:20px;letter-spacing:-.03em}
+.logo b{color:#fff;background:#ff5a1f;border:2px solid #1f1300;border-radius:8px;padding:0 6px;margin-left:2px;box-shadow:2px 2px 0 #1f1300}
+.logo-mark,.logo-mark.checker{width:36px;height:36px;background:url(/assets/looks/logo-b.svg?v=1) center/contain no-repeat}
+.btn{border-radius:14px;border:2px solid #1f1300;font-weight:700}
+.btn-primary{background:#ff5a1f;color:#fff;box-shadow:3px 3px 0 #1f1300}
+.btn-primary:hover{background:#ff6d38;transform:translate(-1px,-1px);box-shadow:5px 5px 0 #1f1300}
+.btn-ghost{background:#fff;box-shadow:3px 3px 0 #1f1300}.btn-ghost:hover{background:#fff1e0}
+.hero{background:radial-gradient(520px 360px at 82% 30%,#ffd23f55,transparent 70%),radial-gradient(420px 300px at 8% 90%,#ff5a1f22,transparent 70%)}
+.hero::before,.hero::after{display:none}
+h1 .grad{background:none;color:#ff5a1f;-webkit-text-fill-color:#ff5a1f}
+.eyebrow{color:#1f1300;background:#ffd23f;border:2px solid #1f1300;box-shadow:2px 2px 0 #1f1300;font-weight:700}
+.eyebrow i{background:#1f1300}
+.kicker{color:#d8400c;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:12.5px}
+.drop{background:none;box-shadow:none;padding:0}
+.hero .drop-in{background:#fff;border:2px dashed #1f1300;border-radius:20px;box-shadow:5px 5px 0 #1f1300}
+.drop-in.drag,.drop-in:hover,.hero .drop-in:hover{background:#fff1e0;border-color:#1f1300}
+.drop-ic{background:#ffd23f;color:#1f1300;border:2px solid #1f1300}
+.ba-slider{border:2px solid #1f1300;border-radius:24px;box-shadow:8px 8px 0 #1f1300}
+.ba-handle i{background:#ff5a1f;border:2px solid #1f1300;box-shadow:none}
+.ba-tag{border:2px solid #1f1300}
+.fchip{color:#1f1300;background:#ffd23f;border:2px solid #1f1300;box-shadow:3px 3px 0 #1f1300;transform:rotate(-3deg)}
+.fchip.c1{top:auto;bottom:46px;right:-14px;transform:rotate(3deg);background:#fff}
+.try button{border:2px solid #1f1300;box-shadow:2px 2px 0 #1f1300}
+.glass{border:2px solid #1f1300;box-shadow:4px 4px 0 #1f1300;background:#fff}
+.mk:hover{background:#fff1e0;border-color:#1f1300;transform:translate(-2px,-2px);box-shadow:6px 6px 0 #1f1300}
+.mk{transition:transform .15s,box-shadow .15s,background .15s}
+.card .ic{background:#ffd23f;border:2px solid #1f1300;color:#1f1300}
+.steps .card h3::before{background:#ff5a1f;color:#fff;border:2px solid #1f1300}
+.plan{background:#fff;border-radius:22px}
+.plan.hot{background:#ffd23f;border-color:#1f1300;box-shadow:7px 7px 0 #1f1300}
+.plan .badge{background:#ff5a1f;color:#fff;border:2px solid #1f1300}
+.amt{font-weight:800}
+.cta{background:#ff5a1f;color:#fff}
+.cta::before{display:none}
+.cta h2{color:#fff}.cta .lead{color:#fff4ea}
+.cta .btn-primary{background:#ffd23f;color:#1f1300}
+.site-foot,footer{background:#fff1e0;border-top:2px solid #1f1300}
+.split.glass{background:#fff}
+select,input[type=text],input[type=email],input[type=number],textarea{border:2px solid #1f1300}
+.tag{background:#fff1e0;border-color:#1f1300;color:#1f1300}
+.plan-pill,.pro-badge{background:#ffd23f;color:#1f1300;border:2px solid #1f1300}
+.trust span::before{color:#ff5a1f}

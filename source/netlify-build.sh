@@ -44,6 +44,7 @@ curl -fsSL --retry 2 --max-time 240 https://github.com/danielgatis/rembg/release
 if [ -f site/assets/models/isnet.onnx ] && [ "$(stat -c %s site/assets/models/isnet.onnx)" -lt 150000000 ]; then rm -f site/assets/models/isnet.onnx; fi
 # Cut the product photos out: hero, editor sample, page images and og.jpg
 node source/make-images.mjs
+python3 source/looks.py site
 # Build-only files: not needed by visitors, so they are not published.
 rm -rf site/assets/models site/assets/vendor
 echo "build complete"

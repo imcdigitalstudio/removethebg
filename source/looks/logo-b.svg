@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<defs>
+<pattern id="k" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#ffd9c2"/><rect x="4" y="4" width="4" height="4" fill="#ffd9c2"/></pattern>
+<path id="t" d="M7 19a6 6 0 0 1 6-6h26.5a6 6 0 0 1 4.6 2.2l11.6 14a4 4 0 0 1 0 5.6l-11.6 14a6 6 0 0 1-4.6 2.2H13a6 6 0 0 1-6-6z"/>
+<clipPath id="L"><rect x="0" y="0" width="30" height="64"/></clipPath>
+<clipPath id="R"><rect x="30" y="0" width="34" height="64"/></clipPath>
+</defs>
+<g transform="rotate(-12 32 32)">
+<g clip-path="url(#L)"><use href="#t" fill="#ff5a1f"/></g>
+<g clip-path="url(#R)"><use href="#t" fill="url(#k)"/></g>
+<line x1="30" y1="10" x2="30" y2="54" stroke="#1f1300" stroke-width="2.5" stroke-dasharray="3.5 3" stroke-linecap="round"/>
+<use href="#t" fill="none" stroke="#1f1300" stroke-width="3.2" stroke-linejoin="round"/>
+<circle cx="45" cy="32" r="4.2" fill="#fffaf3" stroke="#1f1300" stroke-width="2.6"/>
+</g>
+</svg>
