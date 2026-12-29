@@ -7,7 +7,7 @@ out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'site')
 
 TEXT = [
     ('<li><strong>Things you send us.</strong>',
-     '<li><strong>Free trial.</strong> To get the free photos you give your email address and mobile number. We save them with your free credit code and use them to give one free trial per person, to help you with your credits, and to send you RemoveTheBG offers. Ask us any time to stop the offers or to delete your details.</li><li><strong>Things you send us.</strong>'),
+     '<li><strong>Free trial.</strong> To get the free photos you give your email address and mobile number. We save them with your free credit code and use them to give one free trial per person, to help you with your credits, and to send you RemoveTheBG offers. Ask us any time to stop the offers or to delete your details. To give only one free trial per device, we also keep a random device ID in your browser and in a cookie, and a one-way code made from your device&#39;s settings (such as screen size, graphics chip, fonts, time zone and language) together with your network&#39;s address range. These codes cannot be turned back into your settings, and we use them only to stop repeat free trials.</li><li><strong>Things you send us.</strong>'),
     ('Pages show ads from Google AdSense to visitors who have no credits.',
      'Our guide and help pages show ads from Google AdSense to visitors who have no credits. The editor and pricing pages have no ads.'),
     ('No auto-renew, no account. Want to see the quality first? Open the free sample in the editor.</p>',
@@ -25,7 +25,7 @@ TEXT = [
     ('<h3>Free sample</h3><p>See a real cutout first, then remove the background from your own photos. 1 credit per photo, no watermark, no subscription.</p>',
      '<h3>3 photos free</h3><p>Try it on your own photos first: your first 3 are free, no payment needed. After that 1 credit per photo, no watermark, no subscription.</p>'),
     ('<h2>Free sample</h2><p>The editor includes a free sample photo so you can see a real result. Processing your own photos requires credits.</p>',
-     '<h2>Free photos</h2><p>Each person gets 3 free photos (a free credit code valid for 30 days) after giving an email address and mobile number, once per person, device, email and phone, with a limit per network per day and a daily total. The editor also includes a ready-made sample. After the free photos, processing your own photos requires credits.</p>'),
+     '<h2>Free photos</h2><p>Each person gets 3 free photos (a free credit code valid for 30 days) after giving an email address and mobile number, once per person, device, email and phone, with a limit per network per day. A private window, a cleared browser or a new email on the same device does not give more free photos. The editor also includes a ready-made sample. After the free photos, processing your own photos requires credits.</p>'),
     ('<h2>Try before you buy</h2><p>The editor has a free sample so you can see the quality before buying. Please check that it suits your kind of photos first.</p>',
      '<h2>Try before you buy</h2><p>Your first 3 photos are free, so you can check the quality on your own kind of photos before buying.</p>'),
     ('Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.',

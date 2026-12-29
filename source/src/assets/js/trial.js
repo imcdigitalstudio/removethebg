@@ -1,6 +1,9 @@
 /* RemoveTheBG free trial, ₹499 offer and Meta Pixel. Loaded on every page after site.js (and app.js on editor pages).
    - First photo on a new device: a short form asks for email and mobile number, the server gives 3 free photos
      (/api/free, once per device, email and phone), then the photo is processed as usual.
+   - Device lock: the server knows the device by a random id (kept here and in a cookie) and by a fingerprint
+     of the device, so a private window or a new email on the same phone gets no more free photos. Before the
+     form opens, the server is asked whether this device can still have a free trial; if not, the paywall opens.
    - When credits run out: the pop-up offers 50 photos for ₹499 with a one-tap Buy.
    - Meta Pixel: put your Pixel ID in META_PIXEL to track PageView, Lead (free trial) and Purchase. Empty = off. */
 {
@@ -28,9 +31,35 @@
     if (!/^[a-z0-9]{16,40}$/.test(d)) { d = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 24); store.set('rtbg.dev', d); }
     return d;
   };
+  // Fingerprint of the device: things that stay the same in a private window or after clearing the browser
+  // (screen, graphics chip, fonts, time zone, language). Only a SHA-256 hash of it is sent.
+  let fpWait = null;
+  const fingerprint = () => fpWait = fpWait || (async () => {
+    const parts = [];
+    try {
+      const n = navigator, s = screen, ua = n.userAgent || '';
+      const os = /iPhone|iPad|iPod/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : /Windows/.test(ua) ? 'win' : /Macintosh|Mac OS X/.test(ua) ? 'mac' : /CrOS/.test(ua) ? 'cros' : /Linux/.test(ua) ? 'linux' : 'other';
+      parts.push(os, (/Android [\d.]+; ([^;)]+)/.exec(ua) || [])[1] || '', n.platform || '', Math.max(s.width, s.height) + 'x' + Math.min(s.width, s.height), s.colorDepth,
+        Math.round((window.devicePixelRatio || 1) * 100), n.hardwareConcurrency || 0, n.deviceMemory || 0, n.maxTouchPoints || 0,
+        (Intl.DateTimeFormat().resolvedOptions().timeZone || ''), (n.languages || [n.language]).join(','));
+      const gl = document.createElement('canvas').getContext('webgl');
+      if (gl) { const e = gl.getExtension('WEBGL_debug_renderer_info'); parts.push(e ? gl.getParameter(e.UNMASKED_VENDOR_WEBGL) + '|' + gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER), gl.getParameter(gl.MAX_TEXTURE_SIZE)); }
+      const c = document.createElement('canvas').getContext('2d'), base = ['monospace', 'sans-serif', 'serif'];
+      const width = f => { c.font = '72px ' + f; return c.measureText('mmmmmmmmmmlli10WQ@').width; }, bw = base.map(width);
+      parts.push(['Arial', 'Calibri', 'Cambria', 'Segoe UI', 'Roboto', 'Noto Sans', 'Helvetica Neue', 'Menlo', 'Consolas', 'Ubuntu', 'Georgia', 'Verdana', 'Tahoma', 'Trebuchet MS', 'Courier New', 'Futura', 'Gill Sans', 'Comic Sans MS', 'Impact', 'Lucida Grande', 'Mangal', 'Nirmala UI', 'Avenir', 'Cantarell']
+        .filter(f => base.some((b, i) => width("'" + f + "'," + b) !== bw[i])).join(','));
+    } catch (e) {}
+    try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(parts.join('~'))); return Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join(''); } catch (e) { return ''; }
+  })();
   R.freeUsed = () => store.get('rtbg.free', '') !== '';
+  // asks the server whether this device can still get the free photos (true when it can, or when the check fails)
+  const freeAvailable = async () => {
+    const r = await R.api('free', { device: deviceId(), fp: await fingerprint(), check: true }).catch(() => null);
+    if (r && r.ok && r.available === false) { store.set('rtbg.free', 'used'); return false; }
+    return true;
+  };
   R.claimFree = async (email, phone) => {
-    const r = await R.api('free', { device: deviceId(), email, phone });
+    const r = await R.api('free', { device: deviceId(), fp: await fingerprint(), email, phone });
     if (r && r.ok && r.code) { store.set('rtbg.free', 'got'); await R.addCode(r.code); R.pixel('Lead', { content_name: 'free_trial' }); return r; }
     if (r && (r.used || r.code === 'already_used')) store.set('rtbg.free', 'used');
     return r || { ok: false, error: 'Could not start the free trial.' };
@@ -51,7 +80,7 @@
       + '<p data-err role="alert" style="margin:10px 0 0;color:#b91c1c;min-height:1.2em"></p>'
       + '<button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px">Get my 3 free photos</button>'
       + '<button type="button" data-cancel class="btn btn-ghost" style="width:100%;margin-top:8px">Not now</button>'
-      + '<p style="margin:12px 0 0;font-size:13px;color:#64748b">One free trial per person. We use your details to give you the free photos, to stop repeat free trials and to send you RemoveTheBG offers; ask us any time to stop. <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>'
+      + '<p style="margin:12px 0 0;font-size:13px;color:#64748b">One free trial per person and per device. We use your details to give you the free photos, to stop repeat free trials and to send you RemoveTheBG offers; ask us any time to stop. <a href="/privacy/" target="_blank" rel="noopener">Privacy policy</a></p>'
       + '</form>';
     document.body.appendChild(wrap);
     const form = wrap.querySelector('form'), err = wrap.querySelector('[data-err]'), btn = form.querySelector('[type=submit]');
@@ -80,7 +109,7 @@
   let busy = null;
   const ensureTrial = () => {
     if (!needsTrial()) return Promise.resolve(true);
-    busy = busy || askDetails().finally(() => { busy = null; });
+    busy = busy || freeAvailable().then(ok => { if (ok) return askDetails(); R.upgrade(); return false; }).finally(() => { busy = null; });
     return busy;
   };
 
