@@ -27,6 +27,7 @@ def sources(slug):
     if slug.startswith('image-requirements/'): return ['source/seo_platforms.py', 'source/seo_platforms2.py']
     if slug.startswith('product-photos/'): return ['source/seo_products.py', 'source/seo_products2.py']
     if slug.startswith(('tools/', 'compare/')): return ['source/seo_more.py']
+    if slug.startswith('free-tools/'): return ['source/free_tools.py', 'source/src/assets/js/tools.js']
     if slug and slug != 'guides/' and ("'" + slug.strip('/') + "'") in usecase_src: return ['source/usecases.py']
     return ['source/build.py']
 xml = (out / 'sitemap.xml').read_text(encoding='utf-8')

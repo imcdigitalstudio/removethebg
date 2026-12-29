@@ -32,6 +32,7 @@ PLATFORMS = PLATFORMS + PLATFORMS2
 HUB = HUB + HUB2
 PRODUCTS = PRODUCTS + PRODUCTS2
 from seo_more import TOOLS, COMPARE, OURS, OURS_ROW
+from free_tools import FREE_TOOLS, PRESETS, AMZ_SRC, AMZ_CHECKED
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -101,6 +102,7 @@ def header(path):
     <nav class="nav" aria-label="Main">
       <a href="{L(path, '#app')}">Editor</a>
       <details><summary>Use cases</summary><div class="menu">{uc}</div></details>
+      <a href="{L(path, 'free-tools/')}">Free tools</a>
       <a href="{L(path, 'pricing/')}">Pricing</a>
       <a href="{L(path, 'guides/')}">Guides</a>
       <a href="{L(path, 'help/')}">Help</a>
@@ -125,7 +127,7 @@ def footer(path, scripts=''):
       <div><a class="logo" href="{L(path, '')}"><span class="logo-mark checker"></span><span>removethe<b>bg</b></span></a><p style="margin-top:12px;max-width:280px">Clean background removal for product photos. Pay per photo, no subscription, no account.</p><p style="margin-top:12px;overflow-wrap:anywhere"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{WA}" rel="noopener">WhatsApp {PHONE}</a></p></div>
       <div><h4>Use cases</h4>{tools}</div>
       <div><h4>More</h4>{more}</div>
-      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'image-requirements/')}">Image requirements</a><a href="{L(path, 'product-photos/')}">Product photo tips</a><a href="{L(path, 'tools/')}">Sizes and backgrounds</a><a href="{L(path, 'compare/')}">Compare</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
+      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'image-requirements/')}">Image requirements</a><a href="{L(path, 'product-photos/')}">Product photo tips</a><a href="{L(path, 'tools/')}">Sizes and backgrounds</a><a href="{L(path, 'compare/')}">Compare</a><a href="{L(path, 'free-tools/')}">Free tools</a><a href="{L(path, 'free-tools/amazon-image-checker/')}">Amazon image checker</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
     <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Secure processing · photos are not kept</span></div>
@@ -339,6 +341,7 @@ def home():
 </section>'''
     scripts = f'''<script src="{r}assets/js/app.js"></script>
 <script src="{r}assets/js/slider.js" defer></script>
+<script src="{r}assets/js/handoff.js" defer></script>
 <script>(function(){{var f=document.getElementById('heroFile'),d=document.getElementById('heroDrop');
 f.addEventListener('change',function(e){{RTBG.addFiles(e.target.files);e.target.value='';}});
 ['dragenter','dragover'].forEach(function(t){{d.addEventListener(t,function(e){{e.preventDefault();d.classList.add('drag');}});}});
@@ -694,12 +697,88 @@ def compare_index():
     return simple(p, 'Compare background removers', 'Honest comparisons of RemoveTheBG with Canva, Photoroom, Adobe Express, Pixelcut and the iPhone, from their own pages.', inner,
                   'Compare Background Removers for Product Photos | RemoveTheBG', 'Honest comparisons of background removers for product photos: Canva, Photoroom, Adobe Express, Pixelcut, iPhone Lift Subject and the remove.bg move to Canva.')
 
+# ---- Free browser tools (/free-tools/), content in free_tools.py, logic in assets/js/tools.js
+FT = {x['slug']: x for x in FREE_TOOLS}
+DROP = ('<label class="drop-in" tabindex="0"><span class="drop-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></span>'
+        '<span class="drop-t"><strong>{t}</strong><span>{s}</span></span><input type="file" accept="{a}" {m} hidden></label>')
+PRIVATE = '<p class="tool-private">Runs on your device. Your photos are not uploaded.</p>'
+
+def ft_widget(x):
+    k = x['kind']
+    if k == 'amazon':
+        return (f'<div class="tool glass" data-tool="amazon">{DROP.format(t="Add your main image", s="Drop, paste or choose · JPG, PNG, GIF, TIFF", a="image/*,.tif,.tiff", m="")}'
+                f'{PRIVATE}<div data-out class="hidden"></div></div>')
+    q = lambda d: (f'<div class="field" data-qrow><label class="lbl">Quality <span data-qv style="float:right">{d}%</span></label>'
+                   f'<input type="range" name="q" min="30" max="100" value="{d}" aria-label="Quality"></div>')
+    bg = ('<div class="field" data-bgrow><label class="lbl">Background</label><select name="bg"><option value="#ffffff">White</option>'
+          '<option value="#000000">Black</option><option value="#f1f5f9">Light grey</option><option value="transparent">None (PNG and WebP only)</option></select></div>')
+    if k == 'resize':
+        pre = ''.join(f'<option value="{w}x{h}">{esc(l)}</option>' for l, w, h in PRESETS)
+        opts = (f'<div class="field"><label class="lbl">Preset</label><select name="preset"><option value="">Custom size</option>{pre}</select></div>'
+                '<div class="field"><label class="lbl">Width (px)</label><input type="number" name="w" min="1" max="8000" value="2000" inputmode="numeric"></div>'
+                '<div class="field"><label class="lbl">Height (px)</label><input type="number" name="h" min="1" max="8000" value="2000" inputmode="numeric"></div>'
+                '<div class="field"><label class="lbl">How</label><select name="mode"><option value="fit">Fit (add background)</option><option value="crop">Crop to fill</option><option value="stretch">Stretch</option></select></div>'
+                + bg.replace('<option value="transparent">', '<option value="transparent">', 1) +
+                '<div class="field"><label class="lbl">Save as</label><select name="fmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WebP</option></select></div>' + q(90))
+        btn = 'Resize again'
+    elif k == 'compress':
+        opts = ('<div class="field"><label class="lbl">Save as</label><select name="fmt"><option value="same">Same format</option><option value="jpg">JPG</option><option value="webp">WebP</option></select></div>'
+                + q(80) +
+                '<div class="field"><label class="lbl">Target size in KB (optional)</label><input type="number" name="target" min="10" max="20000" placeholder="e.g. 500" inputmode="numeric"></div>'
+                '<div class="field"><label class="lbl">Max width or height (px)</label><select name="maxw"><option value="0">Keep size</option><option value="3000">3000</option><option value="2500">2500</option><option value="2000">2000</option><option value="1600">1600</option><option value="1200">1200</option><option value="1000">1000</option></select></div>')
+        btn = 'Compress again'
+    else:
+        opts = ((bg.replace('<option value="transparent">None (PNG and WebP only)</option>', '').replace('>Background<', '>Fill transparent areas with<') + q(92)) if x['to'] == 'jpg' else '')
+        btn = 'Convert again'
+    acc = 'image/png' if k == 'convert' and x['to'] == 'jpg' else ('image/jpeg' if k == 'convert' else 'image/*')
+    hint = {'resize': 'Drop, paste or choose · up to 50 photos', 'compress': 'Drop, paste or choose · JPG, PNG, WebP · up to 50', 'convert': 'Drop, paste or choose · up to 50 files'}[k]
+    to = f' data-to="{x["to"]}"' if k == 'convert' else ''
+    opts_html = f'<div class="tool-opts" data-opts>{opts}</div>' if opts else ''
+    return (f'<div class="tool glass" data-tool="{k}"{to}>{opts_html}{DROP.format(t="Add photos", s=hint, a=acc, m="multiple")}{PRIVATE}'
+            f'<div class="tool-list" data-list></div><div class="tool-row"><button class="btn btn-ghost btn-sm" type="button" data-run>{btn}</button>'
+            f'<button class="btn btn-primary btn-sm hidden" type="button" data-all>Download all</button></div></div>')
+
+def ft_link(path, slug):
+    if slug in FT: return L(path, 'free-tools/' + slug + '/'), FT[slug]['name'], FT[slug]['card']
+    if any(t['slug'] == slug for t in TOOLS):
+        t = next(t for t in TOOLS if t['slug'] == slug); return L(path, 'tools/' + slug + '/'), t['name'], first_sentence(t['lead'])
+    u = next(u for u in USE_CASES if u[0] == slug); return L(path, slug + '/'), u[2], UC[slug]['card']
+
+def ft_ld(path, x):
+    return {"@context": "https://schema.org", "@type": "WebApplication", "name": x['name'], "url": DOMAIN + '/' + path, "applicationCategory": "MultimediaApplication",
+            "operatingSystem": "Web browser", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}, "description": x['desc'], "publisher": {"@type": "Organization", "name": "RemoveTheBG"}}
+
+def free_tool_page(x):
+    p = 'free-tools/' + x['slug'] + '/'
+    src = (f'<h2>Source</h2><ul><li><a href="{esc(AMZ_SRC[1])}" rel="noopener" target="_blank">{esc(AMZ_SRC[0])}</a> (read on {AMZ_CHECKED})</li></ul>' if x['kind'] == 'amazon' else '')
+    inner = (f'<div class="prose reveal"><h2>How to use it</h2>{ul(x["how"], "ol")}{guide_body(x["body"])}{src}<h2>Questions</h2></div>{faq(x["faq"])}'
+             f'<div class="cta glass reveal" style="margin-top:32px"><h2>Need a pure white background?</h2><p class="lead" style="margin:0 auto 22px">Our background remover puts any product on pure white in seconds. Your first 3 photos are free.</p>'
+             f'<a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Try 3 photos free</a></div>')
+    rel = [ft_link(p, s) for s in x['related']]
+    others = [ft_link(p, o['slug']) for o in FREE_TOOLS if o is not x and o['slug'] not in x['related']]
+    main = (f'<link rel="stylesheet" href="{rootrel(p)}assets/css/tools.css">' + hero(p, 'free-tools/', 'Free tools', x['name'], x['lead']) +
+            f'<section style="padding-top:8px"><div class="wrap">{ft_widget(x)}<div style="margin-top:40px">{inner}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div>{card_grid(rel + others[:2])}</div></section>')
+    t = x['title'] if len(x['title']) > 48 else x['title'] + ' | RemoveTheBG'
+    return page(p, t, x['desc'], main, f'<script src="{rootrel(p)}assets/js/tools.js" defer></script>', [ft_ld(p, x), faq_ld(x['faq'])])
+
+def free_tools_index():
+    p = 'free-tools/'
+    inner = (card_grid([(L(p, 'free-tools/' + x['slug'] + '/'), x['name'], x['card']) for x in FREE_TOOLS], ' style="margin-top:0"') +
+             '<div class="prose reveal" style="margin-top:32px"><p>These tools run in your browser, so they are free, need no account, add no watermark and do not upload your photos. '
+             f'When a photo needs its background removed, the <a href="{L(p, "#app")}">background remover</a> does that from ₹5 a photo, with your first 3 photos free.</p></div>')
+    return simple(p, 'Free tools for product photos', 'Check, resize, shrink and convert product photos for free, right in your browser.', inner,
+                  'Free Product Photo Tools: Amazon Checker, Resizer | RemoveTheBG',
+                  'Free tools for sellers: Amazon main image checker, image resizer with marketplace presets, file size compressor, JPG to PNG and PNG to JPG. No upload.')
+
 PLAT_URLS = {}
 PAGE_TITLES = {}
 for _x in PLATFORMS: PAGE_TITLES['image-requirements/' + _x['slug']] = _x['name'] + ' image requirements'
 for _x in PRODUCTS: PAGE_TITLES['product-photos/' + _x['slug']] = _x['h1']
 for _x in GUIDES: PAGE_TITLES['guides/' + _x['slug']] = _x['title']
 for _x in TOOLS: PAGE_TITLES['tools/' + _x['slug']] = _x['name']
+for _x in FREE_TOOLS: PAGE_TITLES['free-tools/' + _x['slug']] = _x['name']
 for _s, _short, _t in USE_CASES: PAGE_TITLES[_s] = _t
 
 def notfound():
@@ -733,8 +812,10 @@ write('tools/', tools_index())
 for x in TOOLS: write('tools/' + x['slug'] + '/', tool_page(x))
 write('compare/', compare_index())
 for x in COMPARE: write('compare/' + x['slug'] + '/', compare_page(x))
+write('free-tools/', free_tools_index())
+for x in FREE_TOOLS: write('free-tools/' + x['slug'] + '/', free_tool_page(x))
 write('404.html', notfound())
-pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS] + ['tools/'] + ['tools/' + x['slug'] + '/' for x in TOOLS] + ['compare/'] + ['compare/' + x['slug'] + '/' for x in COMPARE]
+pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS] + ['tools/'] + ['tools/' + x['slug'] + '/' for x in TOOLS] + ['compare/'] + ['compare/' + x['slug'] + '/' for x in COMPARE] + ['free-tools/'] + ['free-tools/' + x['slug'] + '/' for x in FREE_TOOLS]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/flipkart-product-image-editor/  /ecommerce-background-remover/  301\n/api.html  /contact/  301\n')

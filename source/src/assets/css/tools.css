@@ -1,0 +1,38 @@
+/* Free tools (/free-tools/): checker results and batch lists. Uses the theme colours from theme.css. */
+.tool{padding:24px;border-radius:20px;display:grid;gap:18px}
+.tool .drop-in{min-height:150px}
+.tool-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;align-items:end}
+.tool-opts .field{margin:0}
+.tool-opts input[type=number]{width:100%}
+.tool-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tool-list{display:grid;gap:10px}
+.tool-item{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:10px 14px;border-radius:14px}
+.tool-thumb{width:56px;height:56px;border-radius:10px;overflow:hidden;display:grid;place-items:center}
+.tool-thumb canvas{width:56px;height:56px}
+.tool-meta{display:grid;gap:2px;min-width:0;font-size:14px}
+.tool-meta strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+.tool-meta span{color:var(--muted)}
+.tool-meta .ok{color:var(--green);font-weight:600}
+.tool-meta .bad,.tool-err{color:var(--red)}
+.tool-verdict{display:grid;gap:4px;padding:16px 18px;border-radius:14px;border:1px solid var(--line)}
+.tool-verdict strong{font-size:20px;color:var(--text)}
+.tool-verdict.pass{background:var(--green-bg);border-color:rgba(4,120,87,.25)}
+.tool-verdict.warn{background:var(--amber-bg);border-color:rgba(180,83,9,.25)}
+.tool-verdict.fail{background:var(--red-bg);border-color:rgba(185,28,28,.25)}
+.tool-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:start}
+.tool-preview{border-radius:14px;overflow:hidden;border:1px solid var(--line);display:grid;place-items:center}
+.tool-preview canvas{max-width:100%;height:auto;display:block}
+.tool-checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tool-checks li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:15px}
+.tool-checks li b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;color:#fff;background:var(--dim)}
+.tool-checks li.pass b{background:var(--green)}.tool-checks li.warn b{background:var(--amber)}.tool-checks li.fail b{background:var(--red)}
+.tool-checks li strong{display:block;color:var(--text)}
+.tool-checks li span{color:var(--body)}
+.tool-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tool-actions .note{flex-basis:100%;margin:0}
+.tool-eye{border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:var(--card)}
+.tool-eye summary{cursor:pointer;font-weight:600;color:var(--text)}
+.tool-eye ul{margin:10px 0 0;padding-left:20px;display:grid;gap:6px;color:var(--body)}
+.tool-private{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.tool-private::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+@media (max-width:760px){.tool-split{grid-template-columns:1fr}.tool-item{grid-template-columns:48px 1fr}.tool-item .btn{grid-column:1/-1}.tool{padding:16px}}
