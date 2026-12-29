@@ -261,7 +261,7 @@ def home():
         <input type="file" id="heroFile" accept="image/*" multiple hidden>
       </label></div>
       <div class="try"><span>Free sample, no credit needed:</span>
-        <button type="button" data-sample="handbag" aria-label="Try the leather handbag sample"><img src="{r}assets/img/t-handbag.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="headphones" aria-label="Try the headphones sample"><img src="{r}assets/img/t-headphones.webp?v=4" alt="" width="52" height="52"></button>
         <button type="button" data-sample="camera" aria-label="Try the camera sample"><img src="{r}assets/img/t-camera.webp?v=4" alt="" width="52" height="52"></button>
         <button type="button" data-sample="sunglasses" aria-label="Try the sunglasses sample"><img src="{r}assets/img/t-sunglasses.webp?v=4" alt="" width="52" height="52"></button>
       </div>
@@ -269,8 +269,8 @@ def home():
     </div>
     <div class="stage" id="stage">
       <div class="ba-slider" id="baSlider" style="--p:50%">
-        <div class="ba-layer checker"><img src="{r}assets/img/home-cut.webp?v=3" alt="Leather handbag with the background removed" width="1000" height="667" fetchpriority="high"></div>
-        <div class="ba-layer ba-before"><img src="{r}assets/img/home-orig.webp?v=3" alt="Original leather handbag photo with its background" width="1000" height="667"></div>
+        <div class="ba-layer checker"><img src="{r}assets/img/home-cut.webp?v=3" alt="Headphones with the background removed" width="1000" height="1000" fetchpriority="high"></div>
+        <div class="ba-layer ba-before"><img src="{r}assets/img/home-orig.webp?v=3" alt="Original headphones photo on a wooden table" width="1000" height="1000"></div>
         <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
         <div class="ba-handle"><i>&#8596;</i></div>
         <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare the original photo with the cutout">
@@ -460,7 +460,7 @@ def about_page():
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover for product photos. We built it for people who sell online and need clean, consistent images without a studio or a designer.</p>
 <h2>How it is different</h2><ul><li><strong>Clean cutouts.</strong> Sharp edges and no halo, at your photo's own resolution, with brushes to fix small spots.</li><li><strong>Ready for marketplaces.</strong> Pure white, a brand colour or transparent, in the sizes stores and social feeds ask for.</li><li><strong>Fair pricing.</strong> Pay per photo from ₹5. No subscription, no account, no watermark.</li></ul>
 <h2>Our principles</h2><p>Never redraw the customer's product. Never keep the customer's photos. Charge only for work that is delivered: if a photo cannot be processed, the credit is given back.</p>
-<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them.</p>
+<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them. The headphones photo on the home page was made with AI.</p>
 <p><a class="btn btn-primary" href="{L(p, '#app')}">Open the editor</a></p></div>'''
     return simple(p, 'About RemoveTheBG', 'Clean product photos for sellers everywhere.', inner, 'About | RemoveTheBG', 'RemoveTheBG removes image backgrounds from product photos: sharp cutouts on white, a colour or transparent, up to 4000 px, pay per photo.')
 

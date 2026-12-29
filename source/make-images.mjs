@@ -6,8 +6,8 @@ import sharp from 'sharp';
 import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-export const PHOTOS = ['shoe', 'handbag', 'skincare', 'camera', 'sunglasses', 'bottle'];
-const HERO = 'shoe', SAMPLE = 'handbag', HOME = 'handbag'; // HOME: the home page's before/after (the user wants no shoes or perfume on the home page)
+export const PHOTOS = ['shoe', 'handbag', 'skincare', 'camera', 'sunglasses', 'bottle', 'headphones'];
+const HERO = 'shoe', SAMPLE = 'handbag', HOME = 'headphones'; // HOME (square, AI-made photo in source/src/assets/img/p-headphones.jpg): the home page's before/after (the user wants no shoes or perfume on the home page)
 
 const BIG = fs.existsSync('site/assets/models/isnet.onnx');
 const session = await ort.InferenceSession.create(BIG ? 'site/assets/models/isnet.onnx' : 'site/assets/models/cutout.onnx');
@@ -76,7 +76,7 @@ async function make(key, src, wide) {
 const have = PHOTOS.filter(k => fs.existsSync(`${dir}p-${k}.jpg`));
 if (!have.includes(HERO)) { console.error('error: the hero product photo is missing'); process.exit(1); }
 let hero;
-for (const k of have) { const r = await make(k, `${dir}p-${k}.jpg`, k === HERO || k === HOME); if (k === HERO) hero = r; console.log('made product images for', k); }
+for (const k of have) { const r = await make(k, `${dir}p-${k}.jpg`, k === HERO); if (k === HERO) hero = r; console.log('made product images for', k); }
 for (const k of PHOTOS.filter(k => !have.includes(k))) for (const s of ['orig', 'cut', 'trim']) fs.copyFileSync(`${dir}p-${HERO}-${s}.webp`, `${dir}p-${k}-${s}.webp`);
 // thumbnails of a missing photo reuse the sneaker's
 for (const k of PHOTOS.filter(k => !have.includes(k))) fs.copyFileSync(`${dir}t-${HERO}.webp`, `${dir}t-${k}.webp`);

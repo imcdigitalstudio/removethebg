@@ -170,3 +170,6 @@ section:nth-of-type(even){background:#f7f7f5}
 section.why-strip{background:#fff!important}
 @media(max-width:900px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.why{grid-template-columns:1fr}}
+/* home before/after is a square photo */
+.hero .stage,.hero .ba-slider{aspect-ratio:1/1}
+.hero .ba-slider{max-width:540px;margin-inline:auto}
