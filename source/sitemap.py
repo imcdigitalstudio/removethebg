@@ -24,6 +24,8 @@ def last_commit(*paths):
 usecase_src = pathlib.Path('source/usecases.py').read_text(encoding='utf-8') if pathlib.Path('source/usecases.py').exists() else ''
 def sources(slug):
     if slug.startswith('guides/') and slug != 'guides/': return ['source/guides.py']
+    if slug.startswith('image-requirements/'): return ['source/seo_platforms.py']
+    if slug.startswith('product-photos/'): return ['source/seo_products.py']
     if slug and slug != 'guides/' and ("'" + slug.strip('/') + "'") in usecase_src: return ['source/usecases.py']
     return ['source/build.py']
 xml = (out / 'sitemap.xml').read_text(encoding='utf-8')

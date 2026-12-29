@@ -22,6 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
 from guides import GUIDES
 from usecase_more import MORE, CHECKED
+from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
+from seo_products import PRODUCTS
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -115,7 +117,7 @@ def footer(path, scripts=''):
       <div><a class="logo" href="{L(path, '')}"><span class="logo-mark checker"></span><span>removethe<b>bg</b></span></a><p style="margin-top:12px;max-width:280px">Clean background removal for product photos. Pay per photo, no subscription, no account.</p><p style="margin-top:12px;overflow-wrap:anywhere"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{WA}" rel="noopener">WhatsApp {PHONE}</a></p></div>
       <div><h4>Use cases</h4>{tools}</div>
       <div><h4>More</h4>{more}</div>
-      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
+      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'image-requirements/')}">Image requirements</a><a href="{L(path, 'product-photos/')}">Product photo tips</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
     <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Secure processing · photos are not kept</span></div>
@@ -394,7 +396,8 @@ def guide_body(body):
 def guides_index():
     p = 'guides/'
     cards = ''.join(f'<a class="mk glass reveal" href="{L(p, "guides/" + g["slug"] + "/")}"><h3>{esc(g["title"])}</h3><p>{esc(g["card"])}</p></a>' for g in GUIDES)
-    inner = f'<div class="mk-grid" style="margin-top:0">{cards}</div><div class="ad-wrap" data-ad="banner"></div>'
+    hubs = f'<a class="mk glass reveal" href="{L(p, "image-requirements/")}"><h3>Image requirements by marketplace</h3><p>Background, size and shape rules for Walmart, eBay, Google, TikTok Shop and more.</p></a><a class="mk glass reveal" href="{L(p, "product-photos/")}"><h3>Product photo tips by product type</h3><p>Jewelry, shoes, clothing, glass, electronics, furniture and more.</p></a>'
+    inner = f'<div class="mk-grid" style="margin-top:0">{hubs}{cards}</div><div class="ad-wrap" data-ad="banner"></div>'
     return simple(p, 'Guides', 'Short, practical guides for better product photos.', inner, 'Product Photo Guides | RemoveTheBG', 'Practical guides to product photos: removing backgrounds, white backgrounds for marketplaces, phone photography, sizes and formats.')
 
 def guide_page(g):
@@ -516,6 +519,117 @@ def use_case(slug, short, title):
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
     return simple(p, u['h1'], u['lead'], inner, f'{title} | RemoveTheBG', m.get('desc', u['lead']), '', ld=[faq_ld(fq)])
 
+
+# ---- Image requirement pages and product-type pages (added Dec 2026; content in seo_platforms.py and seo_products.py)
+PLAT = {x['slug']: x for x in PLATFORMS}
+PROD = {x['slug']: x for x in PRODUCTS}
+MODIFIED = '2026-12-29'
+
+def plat_link(path, key):
+    if key in PLAT: return L(path, 'image-requirements/' + key + '/'), PLAT[key]['short']
+    if key in EXISTING: return L(path, EXISTING[key][0]), EXISTING[key][1]
+    return None, None
+
+def first_sentence(t): return t.split('. ')[0].rstrip('.') + '.'
+
+def crumbs3(path, mid_path, mid_label, h1):
+    return f'<div class="crumbs"><a href="{L(path, "")}">Home</a> / <a href="{L(path, mid_path)}">{esc(mid_label)}</a> / {esc(h1)}</div>'
+
+def sample_fig(path, img, label):
+    if not img: return ''
+    r = rootrel(path); k = 'hero' if img == 'shoe' else 'p-' + img
+    name = {'shoe': 'Sneaker', 'handbag': 'Leather handbag', 'skincare': 'Skincare jar', 'camera': 'Camera', 'sunglasses': 'Sunglasses', 'bottle': 'Bottle'}[img]
+    return (f'<figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(name)}, original photo with its background" loading="lazy"><span>Before</span></div>'
+            f'<div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(name)} with the background removed" loading="lazy"><span>After</span></div></figure>'
+            f'<p class="note" style="margin-top:8px">{esc(label)}</p>')
+
+def article_ld(path, title, desc):
+    return {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc, "datePublished": MODIFIED, "dateModified": MODIFIED,
+            "author": {"@type": "Organization", "name": "RemoveTheBG"},
+            "publisher": {"@type": "Organization", "name": "RemoveTheBG", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/icon-512.png"}},
+            "mainEntityOfPage": DOMAIN + "/" + path}
+
+def aside_cta(path, h):
+    return (f'<aside class="aside glass"><h3>{esc(h)}</h3><p>Remove the background, then export in the size you need. Up to 4000 px, no watermark. From ₹5 a photo.</p>'
+            f'<a class="btn btn-primary" href="{L(path, "#app")}" style="width:100%">Open the editor</a><p style="margin-top:16px"><a class="inline-link" href="{L(path, "pricing/")}">See credit packs</a></p></aside>')
+
+def card_grid(items, style=''):
+    return f'<div class="mk-grid"{style}>' + ''.join(f'<a class="mk glass" href="{href}"><h3>{esc(t)}</h3><p>{esc(d)}</p></a>' for href, t, d in items) + '</div>'
+
+def ul(items, tag='ul'): return f'<{tag}>' + ''.join(f'<li>{esc(i)}</li>' for i in items) + f'</{tag}>'
+
+def hero(path, mid_path, mid_label, h1, lead):
+    return (f'<section class="page-hero"><div class="wrap">{crumbs3(path, mid_path, mid_label, h1)}<h1 style="font-size:clamp(34px,4.4vw,52px)">{esc(h1)}</h1>'
+            f'<p class="lead">{esc(lead)}</p></div></section>')
+
+def platform_page(x):
+    p = 'image-requirements/' + x['slug'] + '/'
+    h1 = x['name'] + ' image requirements'
+    rows = ''.join(f'<tr><th scope="row">{esc(a)}</th><td>{esc(b)}</td></tr>' for a, b in x['rules'])
+    srcs = ''.join(f'<li><a href="{esc(u)}" rel="noopener" target="_blank">{esc(t)}</a></li>' for t, u in x['sources'])
+    rel = []
+    for k in x['related']:
+        href, lbl = plat_link(p, k)
+        if not href: continue
+        if k in PLAT: rel.append((href, lbl + ' image requirements', first_sentence(PLAT[k]['lead'])))
+        else: rel.append((href, lbl + ' photos', 'Our ' + lbl + ' page, with its checked image rules.'))
+    prods = [q for q in PRODUCTS if x['slug'] in q['platforms']][:5]
+    prod_html = ('<p>Photo tips for what you sell: ' + ', '.join(f'<a href="{L(p, "product-photos/" + q["slug"] + "/")}">{esc(q["name"].lower())}</a>' for q in prods) + '.</p>') if prods else ''
+    fig = sample_fig(p, x['img'], 'Example: a product photo before and after, made in the RemoveTheBG editor.')
+    body = (f'<p class="note">By the RemoveTheBG team · Rules checked on {PCHECKED} on {esc(x["short"])}\'s own help pages</p>{fig}'
+            f'<h2>The rules at a glance</h2><table class="compare rules"><tbody>{rows}</tbody></table>'
+            f'<h2>What is not allowed</h2>{ul(x["bans"])}'
+            f'<h2>How to make a {esc(x["short"])}-ready image</h2>{ul(x["how"], "ol")}'
+            f'<h2>Tips for {esc(x["short"])}</h2>{ul(x["tips"])}{prod_html}<h2>Questions</h2>')
+    after = (f'<h2>Sources</h2><p>We read these pages on {PCHECKED}. Rules change, and some categories have extra rules, so check them again before you upload many listings.</p><ul>{srcs}</ul>'
+             f'<p><a href="{L(p, "image-requirements/")}">Compare image rules for every marketplace</a></p>')
+    inner = (f'<div class="prose reveal">{body}</div>{faq(x["faq"])}<div class="prose reveal">{after}</div>'
+             f'<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Open the editor</a></p>')
+    main = (hero(p, 'image-requirements/', 'Image requirements', h1, x['lead']) +
+            f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, x["short"] + " images")}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div>{card_grid(rel)}</div></section>')
+    return page(p, (x['title'] if len(x['title']) > 48 else x['title'] + ' | RemoveTheBG'), x['desc'], main, '', [article_ld(p, x['title'], x['desc']), faq_ld(x['faq'])])
+
+def platforms_index():
+    p = 'image-requirements/'
+    rows = ''
+    for k, bg, size, shape in HUB:
+        href, lbl = plat_link(p, k)
+        rows += f'<tr><th scope="row"><a href="{href}">{esc(lbl)}</a></th><td>{esc(bg)}</td><td>{esc(size)}</td><td>{esc(shape)}</td></tr>'
+    inner = (f'<div class="prose reveal" style="max-width:none"><p class="note">Checked on {PCHECKED} on each platform\'s own help pages. Open a platform for its full rules and sources.</p>'
+             f'<div style="overflow-x:auto"><table class="compare rules rules4"><thead><tr><th>Platform</th><th>Background</th><th>Size</th><th>Shape and fill</th></tr></thead><tbody>{rows}</tbody></table></div>'
+             '<h2>Can one photo work everywhere?</h2><p>Mostly, yes. A square cutout on pure white, with the product filling about 85% of the frame, at 2000 px or more, meets the main-image rules of Amazon, Walmart, Google Shopping and TikTok Shop, and looks right on eBay and the resale apps.</p>'
+             '<p>The exceptions: Walmart wants the product cropped closer, Google wants it to fill 75 to 90%, Etsy shows transparent PNGs on black, Newegg\'s feed takes JPG but not PNG, and Pinterest favors tall images.</p>'
+             '<p>In the editor you can make each version from the same cutout: change the size, background and product size, and download again. Changes after the cutout cost no extra credit.</p></div>')
+    return simple(p, 'Product image requirements by marketplace', 'Background, size and shape rules for the big marketplaces and store builders, checked on their own help pages.', inner,
+                  'Product Image Requirements for Every Marketplace (2026) | RemoveTheBG',
+                  'Compare product image rules for Amazon, Walmart, eBay, Google Shopping, TikTok Shop, Etsy, Poshmark, Wayfair, Newegg and more: background, size and shape.',
+                  ld=[article_ld(p, 'Product image requirements by marketplace', 'Background, size and shape rules for the big marketplaces and store builders.')])
+
+def product_page(x):
+    p = 'product-photos/' + x['slug'] + '/'
+    fig = sample_fig(p, x['img'], 'A real photo from our sample set, before and after the background removal.')
+    plinks = []
+    for k in x['platforms']:
+        href, lbl = plat_link(p, k)
+        if href: plinks.append(f'<a href="{href}">{esc(lbl)}</a>')
+    others = [(L(p, 'product-photos/' + q['slug'] + '/'), q['name'], first_sentence(q['lead'])) for q in PRODUCTS if q is not x][:8]
+    inner = (f'<div class="prose reveal"><p class="note">By the RemoveTheBG team · Updated 29 December 2026</p>{fig}{guide_body(x["body"])}'
+             f'<p>Image rules for where you sell: {", ".join(plinks)}. Or <a href="{L(p, "image-requirements/")}">compare every marketplace</a>.</p><h2>Questions</h2></div>'
+             f'{faq(x["faq"])}<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Open the editor</a></p>')
+    main = (hero(p, 'product-photos/', 'Product photo tips', x['h1'], x['lead']) +
+            f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, x["name"])}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">More product photo tips</h2></div>{card_grid(others)}</div></section>')
+    return page(p, (x['title'] if len(x['title']) > 48 else x['title'] + ' | RemoveTheBG'), x['desc'], main, '', [article_ld(p, x['title'], x['desc']), faq_ld(x['faq'])])
+
+def products_index():
+    p = 'product-photos/'
+    inner = card_grid([(L(p, 'product-photos/' + q['slug'] + '/'), q['name'], first_sentence(q['lead'])) for q in PRODUCTS], ' style="margin-top:0"')
+    return simple(p, 'Product photo tips by product type', 'How to shoot and cut out each kind of product, from jewelry and shoes to glass bottles and furniture.', inner,
+                  'Product Photo Tips by Product Type | RemoveTheBG',
+                  'Background removal tips for each kind of product: jewelry, watches, shoes, clothing, bags, glass bottles, cosmetics, electronics, furniture and more.')
+
+
 def notfound():
     inner = f'<div class="center"><p class="lead" style="margin:0 auto 24px">That page moved or never existed.</p><a class="btn btn-primary" href="{L("", "")}">Go to the editor</a></div>'
     return simple('', 'Page not found', '', inner, 'Page not found | RemoveTheBG', 'Page not found.', noindex=True).replace('rel="canonical" href="https://removethebg.com/"', 'rel="canonical" href="https://removethebg.com/404.html"')
@@ -539,8 +653,12 @@ write('terms/', legal('terms', 'Terms of service', 'Terms of Service | RemoveThe
 write('refunds/', legal('refunds', 'Refund policy', 'Refund Policy | RemoveTheBG'))
 write('delivery/', legal('delivery', 'Delivery policy', 'Delivery Policy | RemoveTheBG'))
 for s, short, t in USE_CASES: write(s + '/', use_case(s, short, t))
+write('image-requirements/', platforms_index())
+for x in PLATFORMS: write('image-requirements/' + x['slug'] + '/', platform_page(x))
+write('product-photos/', products_index())
+for x in PRODUCTS: write('product-photos/' + x['slug'] + '/', product_page(x))
 write('404.html', notfound())
-pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES]
+pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/flipkart-product-image-editor/  /ecommerce-background-remover/  301\n/api.html  /contact/  301\n')

@@ -295,3 +295,9 @@ html:not(.can-install) .install-btn{display:none!important}
 .plans3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px;gap:18px}
 .plans3 .plan{padding:28px 24px}
 @media (max-width:900px){.plans3{grid-template-columns:minmax(0,1fr);max-width:520px}}
+
+/* rule tables on image requirement pages: wrap long text, label column on the left */
+.compare.rules th,.compare.rules td{white-space:normal;text-align:left;vertical-align:top}
+.compare.rules tbody th{width:34%;color:inherit;font-weight:600;font-size:15px}
+.compare.rules4 tbody th{width:auto;white-space:nowrap}
+.prose .faq{margin-top:8px}
