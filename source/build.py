@@ -246,7 +246,7 @@ def home():
     main = f'''<section class="hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow"><i></i>Studio-clean cutouts in seconds</span>
+      <span class="eyebrow"><i></i>Made for online sellers</span>
       <h1><span class="grad">Product photos that sell,</span> cut out in seconds.</h1>
       <p class="sub">Remove the background from product photos and put them on white, a colour or transparent, in the exact size every marketplace asks for. Pay per photo. No subscription, no watermark.</p>
       <div class="drop"><label class="drop-in" id="heroDrop" for="heroFile">
@@ -260,7 +260,7 @@ def home():
         <button type="button" data-sample="camera" aria-label="Try the camera sample"><img src="{r}assets/img/t-camera.webp?v=4" alt="" width="52" height="52"></button>
         <button type="button" data-sample="sunglasses" aria-label="Try the sunglasses sample"><img src="{r}assets/img/t-sunglasses.webp?v=4" alt="" width="52" height="52"></button>
       </div>
-      <div class="trust"><span>From ₹5 a photo</span><span>No watermark</span><span>Photos are not kept</span><span>Works on phones</span></div>
+      <div class="trust"><span>3 photos free</span><span>No subscription</span><span>No account</span><span>No watermark</span><span>Photos are not kept</span></div>
     </div>
     <div class="stage" id="stage">
       <div class="ba-slider" id="baSlider" style="--p:50%">
@@ -274,6 +274,9 @@ def home():
       <p class="ba-hint">Drag to compare</p>
     </div>
   </div>
+</section>
+<section class="why-strip" style="padding:8px 0 40px">
+  <div class="wrap"><div class="why"><div class="card glass reveal"><h3>3 free photos in full size</h3><p>Up to 4000 px with no watermark. Not a small blurry preview.</p></div><div class="card glass reveal"><h3>No subscription</h3><p>Pay once for a pack of photos. Nothing renews by itself.</p></div><div class="card glass reveal"><h3>No account to buy</h3><p>No sign-up and no password. You get a credit code you can use on any device.</p></div><div class="card glass reveal"><h3>Made for sellers</h3><p>Pure white, square sizes and soft shadows for Amazon, Etsy and Shopify listings.</p></div></div></div>
 </section>
 {app_section(p)}
 <section style="padding-top:20px">

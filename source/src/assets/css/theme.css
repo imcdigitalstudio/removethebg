@@ -162,3 +162,11 @@ section:nth-of-type(even){background:#f7f7f5}
 .site-foot,footer{background:#fafaf9}
 .tag{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
 .plan-pill,.pro-badge{background:#f0fdf4;color:#15803d}
+/* four seller promises under the hero */
+.why{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.why .card{padding:22px;border-top:3px solid #22c55e}
+.why h3{font-size:17px;margin-bottom:6px}
+.why p{font-size:14.5px;color:var(--muted)}
+section.why-strip{background:#fff!important}
+@media(max-width:900px){.why{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.why{grid-template-columns:1fr}}
