@@ -64,7 +64,7 @@ select:focus,input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(37,99,235,.2)}
 .seg button{background:#fff}.seg button.on{background:rgba(37,99,235,.1)}
 .glass{box-shadow:0 10px 30px -18px rgba(15,23,42,.18)}
 .stage{max-width:none}
-.logo-mark,.logo-mark.checker{width:34px;height:34px;border-radius:0;background:url(../img/favicon.svg?v=cobalt1) center/contain no-repeat}
+.logo-mark,.logo-mark.checker{width:34px;height:34px;border-radius:0;background:url(../img/favicon.svg?v=studio1) center/contain no-repeat}
 .logo-mark::before,.logo-mark::after{display:none!important}
 /* hero upload card, sample thumbnails, floating chips, results grid, mobile polish */
 .hero .drop{margin-top:22px}
@@ -109,3 +109,56 @@ select:focus,input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(37,99,235,.2)}
 #cleanCanvas.hidden ~ .zoombar{display:none}
 #stageWrap{touch-action:pan-y}
 .foot h3{color:var(--text);font-size:14px;letter-spacing:0;line-height:1.3;margin-bottom:12px}
+/* Studio White look (chosen Dec 29 2026): clean white, black buttons, money-green accent, Inter Tight. Overrides the rules above. */
+:root{--font:"Inter Tight Variable","Inter Tight",system-ui,sans-serif;
+  --bg:#ffffff;--bg2:#f5f5f3;--card:#fff;--line:#ebebe8;--line2:#d9d9d4;--text:#0b0b0c;--body:#2b2b2e;--muted:#55555c;--dim:#6b6b72;
+  --blue:#0b0b0c;--blue2:#15803d;--accent2:#15803d;--tint:#f0fdf4;--tint-line:#bbf7d0;--green:#15803d;--glass:#fff;--r:18px}
+body{background:#fff}
+h1,h2,h3,.logo{font-weight:800}
+h1{letter-spacing:-.045em}
+h2{letter-spacing:-.04em}
+.site-head{background:rgba(255,255,255,.92);border-bottom:1px solid #ebebe8}
+.logo{font-size:19px;letter-spacing:-.04em}
+.logo b{color:#16a34a;font-weight:800}
+.logo-mark,.logo-mark.checker{width:32px;height:32px;background:url(../img/favicon.svg?v=studio1) center/contain no-repeat}
+.btn{border-radius:999px}
+.btn-primary{background:#0b0b0c;color:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
+.btn-primary:hover{background:#16a34a;box-shadow:0 10px 26px -10px rgba(22,163,74,.6)}
+.btn-ghost{border-color:#d9d9d4}.btn-ghost:hover{background:#f5f5f3}
+.hero{background:linear-gradient(#fff,#fff) padding-box}
+.hero::before,.hero::after{display:none}
+.hero h1{font-size:clamp(38px,5vw,64px)}
+h1 .grad{background:none;color:#0b0b0c;-webkit-text-fill-color:#0b0b0c;box-shadow:inset 0 -.28em 0 #bbf7d0}
+.eyebrow{color:#15803d;background:#f0fdf4;border-color:#bbf7d0}
+.eyebrow i{background:#22c55e}
+.kicker{color:#15803d;text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.drop{background:none;box-shadow:none;padding:0}
+.hero .drop-in{background:#fafaf9;border:2px dashed #d9d9d4;border-radius:20px}
+.drop-in.drag,.drop-in:hover,.hero .drop-in:hover{background:#f0fdf4;border-color:#22c55e}
+.drop-ic{background:#0b0b0c;color:#fff;border-color:#0b0b0c}
+.ba-slider{border-radius:24px;border:1px solid #ebebe8;box-shadow:0 40px 80px -40px rgba(0,0,0,.35)}
+.ba-handle i{background:#0b0b0c}
+.fchip{color:#0b0b0c;border-color:#ebebe8;box-shadow:0 10px 24px -12px rgba(0,0,0,.3)}
+.fchip.c1{top:auto;bottom:46px;right:-12px}
+.fchip.c1::before,.fchip.c2::before{content:"✓ ";color:#16a34a}
+.try button:hover{border-color:#16a34a}
+section:nth-of-type(even){background:#f7f7f5}
+.glass{box-shadow:none;border-color:#ebebe8}
+.card,.mk{background:#fff}
+.mk:hover{border-color:#0b0b0c;background:#fff}
+.card .ic{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+.steps .card h3::before{background:#0b0b0c;color:#fff}
+.plan{background:#fff;border:1px solid #ebebe8;border-radius:22px}
+.plan.hot{background:#0b0b0c;color:#fff;border-color:#0b0b0c;box-shadow:0 40px 80px -40px rgba(0,0,0,.5)}
+.plan.hot h3,.plan.hot .amt{color:#fff}.plan.hot .desc,.plan.hot .per,.plan.hot ul{color:#d4d4d8}
+.plan.hot li::before{color:#4ade80}
+.plan.hot .btn-primary{background:#22c55e;color:#0b0b0c}
+.plan .badge{background:#22c55e;color:#0b0b0c}
+.amt{font-weight:800;letter-spacing:-.04em}
+.cta{background:#0b0b0c;color:#fff;border:0}
+.cta::before{display:none}
+.cta h2{color:#fff}.cta .lead{color:#d4d4d8}
+.cta .btn-primary{background:#22c55e;color:#0b0b0c}
+.site-foot,footer{background:#fafaf9}
+.tag{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
+.plan-pill,.pro-badge{background:#f0fdf4;color:#15803d}

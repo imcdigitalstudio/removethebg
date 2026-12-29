@@ -76,10 +76,10 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#faf8ff">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="{r}assets/img/icon.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/manrope@5.1.0/index.css"></noscript>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter-tight@5.3.1/index.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter-tight@5.3.1/index.css"></noscript>
 <link rel="stylesheet" href="{r}assets/css/site.css">
 <link rel="stylesheet" href="{r}assets/css/theme.css">
 <script>try{{if((parseInt(localStorage.getItem('rtbg.credits'),10)||0)>0)(window.adsbygoogle=window.adsbygoogle||[]).pauseAdRequests=1}}catch(e){{}}</script>
@@ -236,7 +236,7 @@ def app_section(path):
 </section>'''
 
 def results_html(r):
-    items = [('hero', 'Sneaker'), ('p-handbag', 'Leather handbag'), ('p-skincare', 'Skincare jar')]
+    items = [('p-handbag', 'Leather handbag'), ('p-camera', 'Camera'), ('p-sunglasses', 'Sunglasses')]
     return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(t)}, original photo" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
 
 def home():
@@ -257,15 +257,15 @@ def home():
       </label></div>
       <div class="try"><span>Free sample, no credit needed:</span>
         <button type="button" data-sample="handbag" aria-label="Try the leather handbag sample"><img src="{r}assets/img/t-handbag.webp?v=4" alt="" width="52" height="52"></button>
-        <button type="button" data-sample="skincare" aria-label="Try the skincare jar sample"><img src="{r}assets/img/t-skincare.webp?v=4" alt="" width="52" height="52"></button>
-        <button type="button" data-sample="shoe" aria-label="Try the sneaker sample"><img src="{r}assets/img/t-shoe.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="camera" aria-label="Try the camera sample"><img src="{r}assets/img/t-camera.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="sunglasses" aria-label="Try the sunglasses sample"><img src="{r}assets/img/t-sunglasses.webp?v=4" alt="" width="52" height="52"></button>
       </div>
       <div class="trust"><span>From ₹5 a photo</span><span>No watermark</span><span>Photos are not kept</span><span>Works on phones</span></div>
     </div>
     <div class="stage" id="stage">
       <div class="ba-slider" id="baSlider" style="--p:50%">
-        <div class="ba-layer checker"><img src="{r}assets/img/hero-cut.webp?v=3" alt="Sneaker with the background removed" width="1000" height="667" fetchpriority="high"></div>
-        <div class="ba-layer ba-before"><img src="{r}assets/img/hero-orig.webp?v=3" alt="Original sneaker photo with its background" width="1000" height="667"></div>
+        <div class="ba-layer checker"><img src="{r}assets/img/home-cut.webp?v=3" alt="Leather handbag with the background removed" width="1000" height="667" fetchpriority="high"></div>
+        <div class="ba-layer ba-before"><img src="{r}assets/img/home-orig.webp?v=3" alt="Original leather handbag photo with its background" width="1000" height="667"></div>
         <span class="ba-tag l">Before</span><span class="ba-tag r">After</span>
         <div class="ba-handle"><i>&#8596;</i></div>
         <input type="range" min="0" max="100" value="50" id="baRange" aria-label="Drag to compare the original photo with the cutout">
@@ -316,7 +316,7 @@ def home():
       <div><div class="kicker" style="color:var(--green)">Your photos stay yours</div><h2>Processed securely, never kept</h2>
         <p class="lead">Your photo travels over an encrypted connection, is processed and comes straight back. We do not store it, and the processing service deletes its temporary copies automatically.</p>
         <ul class="checks"><li>No account or password needed</li><li>Nothing is posted or shared</li><li>Pay once, no subscription</li></ul></div>
-      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp?v=3" alt="Sneaker cut out on a transparent background" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/p-camera-cut.webp?v=3" alt="Camera cut out on a transparent background" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
   </div>
 </section>

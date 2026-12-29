@@ -1,14 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
 <defs>
-<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
-<pattern id="c" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#fff"/><rect width="4" height="4" fill="#e2e8f0"/><rect x="4" y="4" width="4" height="4" fill="#e2e8f0"/></pattern>
-<clipPath id="L"><rect x="0" y="0" width="34" height="64"/></clipPath>
-<clipPath id="R"><rect x="34" y="0" width="30" height="64"/></clipPath>
-<path id="shoe" d="M7 43V33c0-3 2-4 4.5-4.5l8-1.5c3-.6 4.6-3 6.2-6l4 2.3c3 3.6 7.600 5.800 13 6.800C49 31.300 57 34 57 41v2z"/>
-<path id="sole" d="M6 44h52v6a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/>
+<pattern id="k" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#d4d8de"/><rect x="5" y="5" width="5" height="5" fill="#d4d8de"/></pattern>
+<clipPath id="r"><rect width="64" height="64" rx="16"/></clipPath>
 </defs>
-<rect width="64" height="64" rx="15" fill="url(#c)"/>
-<rect x=".75" y=".75" width="62.500" height="62.500" rx="14.300" fill="none" stroke="#2563eb" stroke-opacity=".35" stroke-width="1.500"/>
-<g clip-path="url(#L)"><use href="#shoe" fill="url(#g)"/><use href="#sole" fill="#0f172a"/><path d="M21 33l7 3M24 29.500l7 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
-<g clip-path="url(#R)"><use href="#shoe" fill="#fff" fill-opacity=".8" stroke="#2563eb" stroke-width="1.800" stroke-dasharray="3 2.500"/><use href="#sole" fill="none" stroke="#2563eb" stroke-width="1.800" stroke-dasharray="3 2.500"/></g>
+<g clip-path="url(#r)">
+<rect width="64" height="64" fill="url(#k)"/>
+<path d="M0 0H64V27L27 64H0Z" fill="#0b0b0c"/>
+<path d="M64 27L27 64L33 33Z" fill="#22c55e"/>
+<path d="M64 27L27 64L33 33Z" fill="none" stroke="#15803d" stroke-width="1.5" stroke-linejoin="round"/>
+</g>
 </svg>
