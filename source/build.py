@@ -245,7 +245,7 @@ def app_section(path):
 </section>'''
 
 def results_html(r):
-    items = [('p-handbag', 'Leather handbag'), ('p-camera', 'Camera'), ('p-sunglasses', 'Sunglasses')]
+    items = [('p-watch', 'Watch'), ('p-handbag', 'Leather handbag'), ('p-backpack', 'Backpack')]
     return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(t)}, original photo" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
 
 def home():
@@ -266,8 +266,8 @@ def home():
       </label></div>
       <div class="try"><span>Free sample, no credit needed:</span>
         <button type="button" data-sample="headphones" aria-label="Try the headphones sample"><img src="{r}assets/img/t-headphones.webp?v=4" alt="" width="52" height="52"></button>
-        <button type="button" data-sample="camera" aria-label="Try the camera sample"><img src="{r}assets/img/t-camera.webp?v=4" alt="" width="52" height="52"></button>
-        <button type="button" data-sample="sunglasses" aria-label="Try the sunglasses sample"><img src="{r}assets/img/t-sunglasses.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="watch" aria-label="Try the watch sample"><img src="{r}assets/img/t-watch.webp?v=4" alt="" width="52" height="52"></button>
+        <button type="button" data-sample="handbag" aria-label="Try the leather handbag sample"><img src="{r}assets/img/t-handbag.webp?v=4" alt="" width="52" height="52"></button>
       </div>
       <div class="trust"><span>3 photos free</span><span>No subscription</span><span>No account</span><span>No watermark</span><span>Photos are not kept</span></div>
     </div>
@@ -290,7 +290,7 @@ def home():
 {app_section(p)}
 <section style="padding-top:20px">
   <div class="wrap">
-    <div class="center reveal"><div class="kicker">Real results</div><h2>Real product photos, cut out</h2><p class="lead">These are ordinary photos run through the same cutout you get in the editor. Hover or tap to see the original.</p></div>
+    <div class="center reveal"><div class="kicker">Results</div><h2>Product photos, cut out</h2><p class="lead">These sample photos were run through the same cutout you get in the editor. Hover or tap to see the original.</p></div>
     <div class="results">{results_html(r)}</div>
   </div>
 </section>
@@ -328,7 +328,7 @@ def home():
       <div><div class="kicker" style="color:var(--green)">Your photos stay yours</div><h2>Processed securely, never kept</h2>
         <p class="lead">Your photo travels over an encrypted connection, is processed and comes straight back. We do not store it, and the processing service deletes its temporary copies automatically.</p>
         <ul class="checks"><li>No account or password needed</li><li>Nothing is posted or shared</li><li>Pay once, no subscription</li></ul></div>
-      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/p-camera-cut.webp?v=3" alt="Camera cut out on a transparent background" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
+      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/p-mug-cut.webp?v=3" alt="Coffee mug cut out on a transparent background" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
   </div>
 </section>
@@ -465,7 +465,7 @@ def about_page():
     inner = f'''<div class="prose reveal"><p>RemoveTheBG is a background remover for product photos. We built it for people who sell online and need clean, consistent images without a studio or a designer.</p>
 <h2>How it is different</h2><ul><li><strong>Clean cutouts.</strong> Sharp edges and no halo, at your photo's own resolution, with brushes to fix small spots.</li><li><strong>Ready for marketplaces.</strong> Pure white, a brand colour or transparent, in the sizes stores and social feeds ask for.</li><li><strong>Fair pricing.</strong> Pay per photo from ₹5. No subscription, no account, no watermark.</li></ul>
 <h2>Our principles</h2><p>Never redraw the customer's product. Never keep the customer's photos. Charge only for work that is delivered: if a photo cannot be processed, the credit is given back.</p>
-<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them. The headphones photo on the home page was made with AI.</p>
+<h2>Photo credits</h2><p>Sample product photos on this site are from Unsplash, used under the Unsplash License, with thanks to the photographers who shared them. The headphones, watch, handbag, cream jar, mug, T-shirt, backpack, ring, phone case and lamp photos were made with AI.</p>
 <p><a class="btn btn-primary" href="{L(p, '#app')}">Open the editor</a></p></div>'''
     return simple(p, 'About RemoveTheBG', 'Clean product photos for sellers everywhere.', inner, 'About | RemoveTheBG', 'RemoveTheBG removes image backgrounds from product photos: sharp cutouts on white, a colour or transparent, up to 4000 px, pay per photo.')
 
@@ -513,11 +513,11 @@ def use_case(slug, short, title):
     tips = ''.join(f'<li>{esc(t)}</li>' for t in u['tips'])
     related = ''.join(f'<a class="mk glass" href="{L(p, s2 + "/")}"><h3>{esc(lbl)}</h3><p>{esc(UC[s2]["card"])}</p></a>' for s2, lbl, _ in USE_CASES if s2 != slug)
     rel = [x for x in related.split('</a>') if x][:4]
-    img = {'watch': 'handbag', 'camera': 'shoe', 'headphones': 'skincare', 'sunglasses': 'handbag', 'bottle': 'skincare'}.get(u['img'], u['img'])
+    img = {'camera': 'shoe', 'sunglasses': 'handbag', 'bottle': 'skincare'}.get(u['img'], u['img'])
     k = 'hero' if img == 'shoe' else 'p-' + img
     # the product actually shown (trial.py swaps camera, sunglasses and bottle pages to their own photo)
     shown = u['img'] if u['img'] in ('camera', 'sunglasses', 'bottle') else img
-    pname = {'handbag': 'Leather handbag', 'skincare': 'Skincare jar', 'shoe': 'Sneaker', 'camera': 'Camera', 'sunglasses': 'Sunglasses', 'bottle': 'Bottle'}.get(shown, 'Product')
+    pname = PHOTO_NAMES.get(shown, 'Product')
     m = MORE.get(slug, {})
     stp = list(u['steps']); [stp.__setitem__(i, v) for i, v in m.get('step_fix', {}).items()]
     fq = list(u['faq']); [fq.__setitem__(i, v) for i, v in m.get('faq_fix', {}).items()]
@@ -552,10 +552,12 @@ def first_sentence(t): return t.split('. ')[0].rstrip('.') + '.'
 def crumbs3(path, mid_path, mid_label, h1):
     return f'<div class="crumbs"><a href="{L(path, "")}">Home</a> / <a href="{L(path, mid_path)}">{esc(mid_label)}</a> / {esc(h1)}</div>'
 
+PHOTO_NAMES = {'shoe': 'Sneaker', 'handbag': 'Leather handbag', 'skincare': 'Skincare jar', 'camera': 'Camera', 'sunglasses': 'Sunglasses', 'bottle': 'Bottle', 'headphones': 'Headphones', 'watch': 'Watch', 'mug': 'Coffee mug', 'tshirt': 'T-shirt', 'backpack': 'Backpack', 'ring': 'Gold ring', 'phonecase': 'Phone case', 'lamp': 'Table lamp'}
+
 def sample_fig(path, img, label):
     if not img: return ''
     r = rootrel(path); k = 'hero' if img == 'shoe' else 'p-' + img
-    name = {'shoe': 'Sneaker', 'handbag': 'Leather handbag', 'skincare': 'Skincare jar', 'camera': 'Camera', 'sunglasses': 'Sunglasses', 'bottle': 'Bottle'}[img]
+    name = PHOTO_NAMES[img]
     return (f'<figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(name)}, original photo with its background" loading="lazy"><span>Before</span></div>'
             f'<div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(name)} with the background removed" loading="lazy"><span>After</span></div></figure>'
             f'<p class="note" style="margin-top:8px">{esc(label)}</p>')
@@ -625,7 +627,7 @@ def platforms_index():
 
 def product_page(x):
     p = 'product-photos/' + x['slug'] + '/'
-    fig = sample_fig(p, x['img'], 'A real photo from our sample set, before and after the background removal.')
+    fig = sample_fig(p, x['img'], 'A photo from our sample set, before and after the background removal.')
     plinks = []
     for k in x['platforms']:
         href, lbl = plat_link(p, k)
@@ -654,7 +656,7 @@ def link_label(t):
 
 def tool_page(x):
     p = 'tools/' + x['slug'] + '/'
-    fig = sample_fig(p, x['img'], 'A real photo from our sample set, before and after the background removal.')
+    fig = sample_fig(p, x['img'], 'A photo from our sample set, before and after the background removal.')
     links = ''.join(f'<li><a href="{L(p, t + "/")}">{esc(PAGE_TITLES.get(t, link_label(t)))}</a></li>' for t in x['links'])
     others = [(L(p, 'tools/' + o['slug'] + '/'), o['name'], first_sentence(o['lead'])) for o in TOOLS if o is not x]
     i0 = TOOLS.index(x); others = [others[(i0 + k) % len(others)] for k in range(6)]

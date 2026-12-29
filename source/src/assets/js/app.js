@@ -286,7 +286,7 @@
   addEventListener('paste', e => { const f = [...(e.clipboardData?.items || [])].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()); if (f.length) RTBG.addFiles(f); });
 
   // free samples: ready-made cutouts (no credit, nothing to run), so visitors can see the result first
-  const SAMPLES = { handbag: ['p-handbag-orig', 'p-handbag-cut', 'leather-handbag'], skincare: ['p-skincare-orig', 'p-skincare-cut', 'skincare-jar'], shoe: ['hero-orig', 'hero-cut', 'sneaker'], headphones: ['p-headphones-orig', 'p-headphones-cut', 'headphones'], camera: ['p-camera-orig', 'p-camera-cut', 'camera'], sunglasses: ['p-sunglasses-orig', 'p-sunglasses-cut', 'sunglasses'] };
+  const SAMPLES = { handbag: ['p-handbag-orig', 'p-handbag-cut', 'leather-handbag'], skincare: ['p-skincare-orig', 'p-skincare-cut', 'skincare-jar'], shoe: ['hero-orig', 'hero-cut', 'sneaker'], headphones: ['p-headphones-orig', 'p-headphones-cut', 'headphones'], watch: ['p-watch-orig', 'p-watch-cut', 'watch'], camera: ['p-camera-orig', 'p-camera-cut', 'camera'], sunglasses: ['p-sunglasses-orig', 'p-sunglasses-cut', 'sunglasses'] };
   async function openSample(key) {
     const sm = SAMPLES[key] || SAMPLES.handbag;
     try {

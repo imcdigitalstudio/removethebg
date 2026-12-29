@@ -74,7 +74,7 @@ UC = {'amazon-product-photo-background-remover': {'card': 'Pure white, centred m
                                'faq': [('Does it change my product?', 'No. Only the background is removed; your product is never redrawn.'),
                                        ('Which size works for thumbnails?', "Square 1:1 or 4:5 work well; check Etsy's current guidance for exact sizes.")],
                                'h1': 'Etsy listing image editor',
-                               'img': 'handbag',
+                               'img': 'ring',
                                'lead': 'Make handmade products stand out with clean cutouts and soft colour backgrounds that still show the real item.',
                                'steps': [('Remove the background', 'Add your photo; the cutout keeps your product exactly as it is.'),
                                          ('Style it', 'Use a soft colour background that matches your shop.'),

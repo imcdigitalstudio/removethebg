@@ -6,7 +6,7 @@ import sharp from 'sharp';
 import fs from 'fs';
 import * as ort from 'onnxruntime-node';
 const dir = 'site/assets/img/';
-export const PHOTOS = ['shoe', 'handbag', 'skincare', 'camera', 'sunglasses', 'bottle', 'headphones'];
+export const PHOTOS = ['shoe', 'handbag', 'skincare', 'camera', 'sunglasses', 'bottle', 'headphones', 'watch', 'mug', 'tshirt', 'backpack', 'ring', 'phonecase', 'lamp'];
 const HERO = 'shoe', SAMPLE = 'handbag', HOME = 'headphones'; // HOME (square, AI-made photo in source/src/assets/img/p-headphones.jpg): the home page's before/after (the user wants no shoes or perfume on the home page)
 
 const BIG = fs.existsSync('site/assets/models/isnet.onnx');

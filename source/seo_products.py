@@ -30,7 +30,7 @@ PRODUCTS = [
      'Etsy shows transparent PNGs on black, so always download jewelry cutouts with a background for Etsy. Etsy also asks for one unedited photo of most items, so keep one original photo in the listing.']])],
   'faq': [('Can a background remover handle thin chains?', 'Usually, if the chain stands out clearly from the background. Very fine chains can lose links; the Restore brush paints them back.'),
           ('White or black background for jewelry?', 'White for most marketplaces. For your own shop, gray or a dark color can make silver and diamonds stand out more.')],
-  'img': None, 'platforms': ['ebay', 'google-shopping', 'etsy', 'poshmark']},
+  'img': 'ring', 'platforms': ['ebay', 'google-shopping', 'etsy', 'poshmark']},
 
  {'slug': 'watches', 'name': 'Watches', 'h1': 'Watch photo background removal',
   'title': 'Watch Photo Background Removal: Clean Cutouts of Watches',
@@ -55,7 +55,7 @@ PRODUCTS = [
      'Walmart wants the item cropped close, so raise Product size to about 90% for Walmart.']])],
   'faq': [('Why are watches photographed at 10:10?', 'The hands frame the brand logo and look symmetrical. It is a styling habit, not a marketplace rule.'),
           ('Can I remove glare from the watch glass?', 'Not with a background remover: the glare is on the product. Change the light angle when you shoot.')],
-  'img': None, 'platforms': ['google-shopping', 'walmart', 'ebay', 'facebook-instagram-shops']},
+  'img': 'watch', 'platforms': ['google-shopping', 'walmart', 'ebay', 'facebook-instagram-shops']},
 
  {'slug': 'shoes', 'name': 'Shoes and sneakers', 'h1': 'Shoe photo background removal',
   'title': 'Shoe Photo Background Removal: Sneaker Photos on White',
@@ -106,7 +106,7 @@ PRODUCTS = [
       'Poshmark recommends a clean, neutral background and a photo of the tag for new-with-tags items.']])],
   'faq': [('Can I sell clothes without a model?', 'Yes. Flat lays and hanger shots are accepted on most marketplaces. A few categories, such as some TikTok Shop fashion ones, ask for one worn image as well.'),
           ('How do I remove the hanger from a clothing photo?', 'After the cutout, use the Erase brush on the hanger hook. Keep a steady hand at the neckline.')],
-  'img': None, 'platforms': ['poshmark', 'depop', 'tiktok-shop', 'mercari']},
+  'img': 'tshirt', 'platforms': ['poshmark', 'depop', 'tiktok-shop', 'mercari']},
 
  {'slug': 'handbags', 'name': 'Handbags and bags', 'h1': 'Handbag photo background removal',
   'title': 'Handbag Photo Background Removal: Bags on White or Color',
@@ -253,7 +253,7 @@ PRODUCTS = [
      'Walmart allows large items in an expected setting, but a white cutout is the safest main image.']])],
   'faq': [('What is a silo image of furniture?', 'A photo of the furniture alone on a plain background, usually white, with no room around it.'),
           ('How do I photograph furniture without a studio?', 'Clear space around it, shoot in daylight from mid-height, then remove the background and add a soft shadow.')],
-  'img': None, 'platforms': ['wayfair', 'walmart', 'facebook-instagram-shops', 'ebay']},
+  'img': 'lamp', 'platforms': ['wayfair', 'walmart', 'facebook-instagram-shops', 'ebay']},
 
  {'slug': 'candles', 'name': 'Candles', 'h1': 'Candle photo background removal',
   'title': 'Candle Photo Background Removal: Jars, Pillars and Labels',
@@ -302,7 +302,7 @@ PRODUCTS = [
      'Walmart recommends at least 4 images: use them for the lid, the handle, the base and the set.']])],
   'faq': [('How do I stop reflections in stainless steel photos?', 'Surround the item with white card and use soft window light. The background remover cannot remove reflections on the metal itself.'),
           ('Can I show food in the pan?', 'Not in the main image on most marketplaces, if the food is not sold with it. Use it in an extra photo.')],
-  'img': None, 'platforms': ['walmart', 'google-shopping', 'ebay', 'woocommerce']},
+  'img': 'mug', 'platforms': ['walmart', 'google-shopping', 'ebay', 'woocommerce']},
 
  {'slug': 'packaged-food', 'name': 'Packaged food', 'h1': 'Packaged food photo background removal',
   'title': 'Packaged Food Photo Background Removal: Snacks, Jars, Sauces',
