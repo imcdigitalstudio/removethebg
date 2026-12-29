@@ -23,16 +23,17 @@ from usecases import UC
 from guides import GUIDES
 from guides_more import MORE_GUIDES
 from guides_more2 import MORE_GUIDES2
-GUIDES = GUIDES + MORE_GUIDES + MORE_GUIDES2
+from seo_batch6 import PLATFORMS3, HUB3, PRODUCTS3, MORE_GUIDES3
+GUIDES = GUIDES + MORE_GUIDES + MORE_GUIDES2 + MORE_GUIDES3
 from usecase_more import MORE, CHECKED
 from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
 from seo_products import PRODUCTS
 from seo_platforms2 import PLATFORMS2, HUB2
 from seo_products2 import PRODUCTS2
 from seo_combos import COMBOS
-PLATFORMS = PLATFORMS + PLATFORMS2
-HUB = HUB + HUB2
-PRODUCTS = PRODUCTS + PRODUCTS2
+PLATFORMS = PLATFORMS + PLATFORMS2 + PLATFORMS3
+HUB = HUB + HUB2 + HUB3
+PRODUCTS = PRODUCTS + PRODUCTS2 + PRODUCTS3
 from seo_more import TOOLS, COMPARE, OURS, OURS_ROW
 from free_tools import FREE_TOOLS, PRESETS, AMZ_SRC, AMZ_CHECKED
 

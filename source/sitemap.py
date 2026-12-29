@@ -23,9 +23,9 @@ def last_commit(*paths):
     return best
 usecase_src = pathlib.Path('source/usecases.py').read_text(encoding='utf-8') if pathlib.Path('source/usecases.py').exists() else ''
 def sources(slug):
-    if slug.startswith('guides/') and slug != 'guides/': return ['source/guides.py', 'source/guides_more.py', 'source/guides_more2.py']
-    if slug.startswith('image-requirements/'): return ['source/seo_platforms.py', 'source/seo_platforms2.py', 'source/seo_combos.py']
-    if slug.startswith('product-photos/'): return ['source/seo_products.py', 'source/seo_products2.py']
+    if slug.startswith('guides/') and slug != 'guides/': return ['source/guides.py', 'source/guides_more.py', 'source/guides_more2.py', 'source/seo_batch6.py']
+    if slug.startswith('image-requirements/'): return ['source/seo_platforms.py', 'source/seo_platforms2.py', 'source/seo_combos.py', 'source/seo_batch6.py']
+    if slug.startswith('product-photos/'): return ['source/seo_products.py', 'source/seo_products2.py', 'source/seo_batch6.py']
     if slug.startswith(('tools/', 'compare/')): return ['source/seo_more.py']
     if slug.startswith('free-tools/'): return ['source/free_tools.py', 'source/src/assets/js/tools.js']
     if slug and slug != 'guides/' and ("'" + slug.strip('/') + "'") in usecase_src: return ['source/usecases.py']
