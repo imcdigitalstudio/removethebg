@@ -21,6 +21,8 @@ ADS_HEAD = ('<meta name="google-adsense-account" content="' + ADS_CLIENT + '">\n
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
 from guides import GUIDES
+from guides_more import MORE_GUIDES
+GUIDES = GUIDES + MORE_GUIDES
 from usecase_more import MORE, CHECKED
 from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
 from seo_products import PRODUCTS
@@ -402,7 +404,8 @@ def guides_index():
 
 def guide_page(g):
     p = 'guides/' + g['slug'] + '/'
-    others = ''.join(f'<a class="mk glass" href="{L(p, "guides/" + o["slug"] + "/")}"><h3>{esc(o["title"])}</h3><p>{esc(o["card"])}</p></a>' for o in GUIDES if o is not g)
+    i0 = GUIDES.index(g); near = [GUIDES[(i0 + k) % len(GUIDES)] for k in range(1, 7)]
+    others = ''.join(f'<a class="mk glass" href="{L(p, "guides/" + o["slug"] + "/")}"><h3>{esc(o["title"])}</h3><p>{esc(o["card"])}</p></a>' for o in near)
     upd = g.get('updated', '2026-12-09')
     import datetime as _dt
     upd_txt = _dt.date.fromisoformat(upd).strftime('%-d %B %Y')
