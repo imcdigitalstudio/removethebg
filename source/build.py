@@ -26,6 +26,7 @@ GUIDES = GUIDES + MORE_GUIDES
 from usecase_more import MORE, CHECKED
 from seo_platforms import PLATFORMS, EXISTING, HUB, CHECKED as PCHECKED
 from seo_products import PRODUCTS
+from seo_more import TOOLS, COMPARE, OURS, OURS_ROW
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -119,7 +120,7 @@ def footer(path, scripts=''):
       <div><a class="logo" href="{L(path, '')}"><span class="logo-mark checker"></span><span>removethe<b>bg</b></span></a><p style="margin-top:12px;max-width:280px">Clean background removal for product photos. Pay per photo, no subscription, no account.</p><p style="margin-top:12px;overflow-wrap:anywhere"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{WA}" rel="noopener">WhatsApp {PHONE}</a></p></div>
       <div><h4>Use cases</h4>{tools}</div>
       <div><h4>More</h4>{more}</div>
-      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'image-requirements/')}">Image requirements</a><a href="{L(path, 'product-photos/')}">Product photo tips</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
+      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'image-requirements/')}">Image requirements</a><a href="{L(path, 'product-photos/')}">Product photo tips</a><a href="{L(path, 'tools/')}">Sizes and backgrounds</a><a href="{L(path, 'compare/')}">Compare</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
     <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Secure processing · photos are not kept</span></div>
@@ -633,6 +634,66 @@ def products_index():
                   'Background removal tips for each kind of product: jewelry, watches, shoes, clothing, bags, glass bottles, cosmetics, electronics, furniture and more.')
 
 
+# ---- Size, background and format pages (/tools/) and comparison pages (/compare/), content in seo_more.py
+def link_label(t):
+    if t in PLAT_URLS: return PLAT_URLS[t]
+    return t.rstrip('/').split('/')[-1].replace('-', ' ').capitalize()
+
+def tool_page(x):
+    p = 'tools/' + x['slug'] + '/'
+    fig = sample_fig(p, x['img'], 'A real photo from our sample set, before and after the background removal.')
+    links = ''.join(f'<li><a href="{L(p, t + "/")}">{esc(PAGE_TITLES.get(t, link_label(t)))}</a></li>' for t in x['links'])
+    others = [(L(p, 'tools/' + o['slug'] + '/'), o['name'], first_sentence(o['lead'])) for o in TOOLS if o is not x]
+    i0 = TOOLS.index(x); others = [others[(i0 + k) % len(others)] for k in range(6)]
+    inner = (f'<div class="prose reveal"><p class="note">By the RemoveTheBG team · Updated 29 December 2026</p>{fig}{guide_body(x["body"])}'
+             f'<h2>Read next</h2><ul>{links}</ul><h2>Questions</h2></div>{faq(x["faq"])}'
+             f'<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Open the editor</a></p>')
+    main = (hero(p, 'tools/', 'Sizes and backgrounds', x['name'], x['lead']) +
+            f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, x["name"])}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">More sizes and backgrounds</h2></div>{card_grid(others)}</div></section>')
+    t = x['title'] if len(x['title']) > 48 else x['title'] + ' | RemoveTheBG'
+    return page(p, t, x['desc'], main, '', [article_ld(p, x['title'], x['desc']), faq_ld(x['faq'])])
+
+def tools_index():
+    p = 'tools/'
+    inner = card_grid([(L(p, 'tools/' + q['slug'] + '/'), q['name'], first_sentence(q['lead'])) for q in TOOLS], ' style="margin-top:0"')
+    return simple(p, 'Product image sizes and backgrounds', 'Square, portrait, story and banner shapes, pixel sizes, and backgrounds from white to black, made from any product photo.', inner,
+                  'Product Image Sizes and Backgrounds | RemoveTheBG', 'Make product images in any shape and background: square 1:1, portrait 4:5, story 9:16, 16:9 banners, 1000 to 3000 px, black, gray, gradient and cream backgrounds.')
+
+def compare_page(x):
+    p = 'compare/' + x['slug'] + '/'
+    head_row = f'<tr><th></th><th>RemoveTheBG</th><th>{esc(x["other"])}</th></tr>'
+    ours = OURS_ROW
+    rows = ''.join(f'<tr><th scope="row">{esc(a)}</th><td>{esc(ours.get(a, ""))}</td><td>{esc(b)}</td></tr>' for a, b in x['rows'])
+    srcs = ''.join(f'<li><a href="{esc(u)}" rel="noopener" target="_blank">{esc(t)}</a></li>' for t, u in x['sources'])
+    ours_list = ''.join(f'<li><strong>{esc(a)}:</strong> {esc(b)}</li>' for a, b in OURS)
+    others = [(L(p, 'compare/' + o['slug'] + '/'), o['name'], first_sentence(o['lead'])) for o in COMPARE if o is not x]
+    inner = (f'<div class="prose reveal"><p class="note">By the RemoveTheBG team · {esc(x["other"])} facts read on its own pages on 29 December 2026. Prices and plans change; check them before you buy.</p>'
+             f'<h2>At a glance</h2><div style="overflow-x:auto"><table class="compare rules rules3"><thead>{head_row}</thead><tbody>{rows}</tbody></table></div>'
+             f'{guide_body(x["body"])}<h2>RemoveTheBG in short</h2><ul>{ours_list}</ul>'
+             f'<h2>Sources</h2><ul>{srcs}</ul><h2>Questions</h2></div>{faq(x["faq"])}'
+             f'<p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, "#app")}">Try 3 photos free</a></p>')
+    main = (hero(p, 'compare/', 'Compare', x['name'], x['lead']) +
+            f'<section style="padding-top:24px"><div class="wrap"><div class="with-aside"><div>{inner}</div>{aside_cta(p, "Pay per photo")}</div>'
+            f'<div class="center" style="margin-top:56px"><h2 style="font-size:28px">Other comparisons</h2></div>{card_grid(others)}</div></section>')
+    t = x['title'] if len(x['title']) > 48 else x['title'] + ' | RemoveTheBG'
+    return page(p, t, x['desc'], main, '', [article_ld(p, x['title'], x['desc']), faq_ld(x['faq'])])
+
+def compare_index():
+    p = 'compare/'
+    inner = (card_grid([(L(p, 'compare/' + q['slug'] + '/'), q['name'], first_sentence(q['lead'])) for q in COMPARE], ' style="margin-top:0"') +
+             '<div class="prose reveal" style="margin-top:32px"><p>We wrote these comparisons ourselves, so read them knowing that. We list the other tools\' facts from their own pages, with links, and say plainly where they do more than we do.</p></div>')
+    return simple(p, 'Compare background removers', 'Honest comparisons of RemoveTheBG with Canva, Photoroom, Adobe Express, Pixelcut and the iPhone, from their own pages.', inner,
+                  'Compare Background Removers for Product Photos | RemoveTheBG', 'Honest comparisons of background removers for product photos: Canva, Photoroom, Adobe Express, Pixelcut, iPhone Lift Subject and the remove.bg move to Canva.')
+
+PLAT_URLS = {}
+PAGE_TITLES = {}
+for _x in PLATFORMS: PAGE_TITLES['image-requirements/' + _x['slug']] = _x['name'] + ' image requirements'
+for _x in PRODUCTS: PAGE_TITLES['product-photos/' + _x['slug']] = _x['h1']
+for _x in GUIDES: PAGE_TITLES['guides/' + _x['slug']] = _x['title']
+for _x in TOOLS: PAGE_TITLES['tools/' + _x['slug']] = _x['name']
+for _s, _short, _t in USE_CASES: PAGE_TITLES[_s] = _t
+
 def notfound():
     inner = f'<div class="center"><p class="lead" style="margin:0 auto 24px">That page moved or never existed.</p><a class="btn btn-primary" href="{L("", "")}">Go to the editor</a></div>'
     return simple('', 'Page not found', '', inner, 'Page not found | RemoveTheBG', 'Page not found.', noindex=True).replace('rel="canonical" href="https://removethebg.com/"', 'rel="canonical" href="https://removethebg.com/404.html"')
@@ -660,8 +721,12 @@ write('image-requirements/', platforms_index())
 for x in PLATFORMS: write('image-requirements/' + x['slug'] + '/', platform_page(x))
 write('product-photos/', products_index())
 for x in PRODUCTS: write('product-photos/' + x['slug'] + '/', product_page(x))
+write('tools/', tools_index())
+for x in TOOLS: write('tools/' + x['slug'] + '/', tool_page(x))
+write('compare/', compare_index())
+for x in COMPARE: write('compare/' + x['slug'] + '/', compare_page(x))
 write('404.html', notfound())
-pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS]
+pages = ['', 'pricing/', 'help/', 'guides/', 'about/', 'contact/', 'privacy/', 'terms/', 'refunds/', 'delivery/'] + ['guides/' + g['slug'] + '/' for g in GUIDES] + [s + '/' for s, _, _ in USE_CASES] + ['image-requirements/'] + ['image-requirements/' + x['slug'] + '/' for x in PLATFORMS] + ['product-photos/'] + ['product-photos/' + x['slug'] + '/' for x in PRODUCTS] + ['tools/'] + ['tools/' + x['slug'] + '/' for x in TOOLS] + ['compare/'] + ['compare/' + x['slug'] + '/' for x in COMPARE]
 open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMAIN}/{p}</loc><lastmod>{TODAY}</lastmod></url>\n' for p in pages) + '</urlset>\n')
 open(OUT + '/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nDisallow: /account/\nDisallow: /admin/\nSitemap: {DOMAIN}/sitemap.xml\n')
 open(OUT + '/_redirects', 'w').write('/api/*  /.netlify/functions/:splat  200!\n/pricing.html  /pricing/  301\n/help.html  /help/  301\n/about.html  /about/  301\n/contact.html  /contact/  301\n/privacy.html  /privacy/  301\n/terms.html  /terms/  301\n/refunds.html  /refunds/  301\n/shipping/  /delivery/  301\n/account.html  /account/  301\n/subscriptions.html  /pricing/  301\n/jewelry-product-photo-editor/  /product-photo-background-remover/  301\n/flipkart-product-image-editor/  /ecommerce-background-remover/  301\n/api.html  /contact/  301\n')

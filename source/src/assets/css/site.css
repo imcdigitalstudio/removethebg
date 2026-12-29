@@ -305,3 +305,4 @@ html:not(.can-install) .install-btn{display:none!important}
 html:not(.usd) .cur-usd,html.usd .cur-inr{display:none}
 .cur-switch{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px auto 0}
 .cur-switch .btn{min-width:140px}
+.compare.rules3 tbody th{width:24%}.compare.rules3 td{width:38%}
