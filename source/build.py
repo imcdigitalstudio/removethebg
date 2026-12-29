@@ -21,6 +21,7 @@ ADS_HEAD = ('<meta name="google-adsense-account" content="' + ADS_CLIENT + '">\n
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from usecases import UC
 from guides import GUIDES
+from usecase_more import MORE, CHECKED
 
 USE_CASES = [
   ('product-photo-background-remover', 'Product photos', 'Product Photo Background Remover'),
@@ -34,7 +35,7 @@ USE_CASES = [
   ('bulk-background-remover', 'Bulk editing', 'Bulk Background Remover'),
   ('batch-background-remover', 'Batch processing', 'Batch Background Remover'),
   ('background-remover-for-agencies', 'Agencies', 'Background Remover for Agencies'),
-  ('perfume-product-photo-editor', 'Beauty and skincare', 'Beauty and Skincare Product Photo Editor'),
+  ('perfume-product-photo-editor', 'Perfume and beauty', 'Perfume and Skincare Product Photo Editor'),
   ('profile-picture-background-remover', 'Profile pictures', 'Profile Picture Background Remover'),
 ]
 
@@ -51,7 +52,7 @@ def esc(s): return html.escape(s, quote=True)
 def head(path, title, desc, extra_ld=None, noindex=False):
     r = rootrel(path)
     canon = DOMAIN + '/' + path
-    ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "RemoveTheBG", "url": DOMAIN, "logo": DOMAIN + "/assets/img/logo.png"}]
+    ld = [{"@context": "https://schema.org", "@type": "Organization", "name": "RemoveTheBG", "url": DOMAIN, "logo": DOMAIN + "/assets/img/icon-512.png"}]
     if path:
         crumbs = [{"@type": "ListItem", "position": 1, "name": "Home", "item": DOMAIN + "/"}, {"@type": "ListItem", "position": 2, "name": title.split(' | ')[0], "item": canon}]
         ld.append({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": crumbs})
@@ -63,7 +64,6 @@ def head(path, title, desc, extra_ld=None, noindex=False):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
-<meta name="claude:search" content="RemoveTheBG, a clean, modern website for a background remover for product photos. Visitors add a photo, get a sharp cutout, put it on white or a colour, and download it up to 4000 px. Pay per photo, no subscription. Similar to an online photo editor or product photography tool.">
 <meta name="description" content="{esc(desc)}">
 {'<meta name="robots" content="noindex">' if noindex else ''}
 <link rel="canonical" href="{canon}">
@@ -115,7 +115,7 @@ def footer(path, scripts=''):
       <div><a class="logo" href="{L(path, '')}"><span class="logo-mark checker"></span><span>removethe<b>bg</b></span></a><p style="margin-top:12px;max-width:280px">Clean background removal for product photos. Pay per photo, no subscription, no account.</p><p style="margin-top:12px;overflow-wrap:anywhere"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="{WA}" rel="noopener">WhatsApp {PHONE}</a></p></div>
       <div><h4>Use cases</h4>{tools}</div>
       <div><h4>More</h4>{more}</div>
-      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="#" class="install-btn">Install the app</a></div>
+      <div><h4>Product</h4><a href="{L(path, '#app')}">Editor</a><a href="{L(path, 'pricing/')}">Pricing</a><a href="{L(path, 'help/')}">Help</a><a href="{L(path, 'account/')}">My credits</a><a href="{L(path, 'guides/')}">Guides</a><a href="{L(path, 'help/')}" class="install-btn">Install the app</a></div>
       <div><h4>Company</h4><a href="{L(path, 'about/')}">About</a><a href="{L(path, 'contact/')}">Contact</a><a href="{L(path, 'privacy/')}">Privacy</a><a href="{L(path, 'terms/')}">Terms</a><a href="{L(path, 'refunds/')}">Refunds</a><a href="{L(path, 'delivery/')}">Delivery</a></div>
     </div>
     <div class="copy"><span>© <span data-year>2026</span> {BIZ} · India</span><span>Secure processing · photos are not kept</span></div>
@@ -232,7 +232,7 @@ def app_section(path):
 
 def results_html(r):
     items = [('hero', 'Sneaker'), ('p-handbag', 'Leather handbag'), ('p-skincare', 'Skincare jar')]
-    return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
+    return ''.join(f'<figure class="result reveal"><div class="result-img checker"><img class="cut" src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(t)}, background removed" loading="lazy"><img class="orig" src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(t)}, original photo" loading="lazy"></div><figcaption>{esc(t)}</figcaption></figure>' for k, t in items)
 
 def home():
     p = ''
@@ -310,8 +310,8 @@ def home():
     <div class="split glass reveal">
       <div><div class="kicker" style="color:var(--green)">Your photos stay yours</div><h2>Processed securely, never kept</h2>
         <p class="lead">Your photo travels over an encrypted connection, is processed and comes straight back. We do not store it, and the processing service deletes its temporary copies automatically.</p>
-        <ul class="checks"><li>No account and no sign-up</li><li>Nothing is posted or shared</li><li>Pay once, no subscription</li></ul></div>
-      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp?v=3" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
+        <ul class="checks"><li>No account or password needed</li><li>Nothing is posted or shared</li><li>Pay once, no subscription</li></ul></div>
+      <div class="still checker" style="border-radius:24px;overflow:hidden;aspect-ratio:3/2"><img src="{r}assets/img/hero-cut.webp?v=3" alt="Sneaker cut out on a transparent background" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div>
     </div>
   </div>
 </section>
@@ -400,12 +400,17 @@ def guides_index():
 def guide_page(g):
     p = 'guides/' + g['slug'] + '/'
     others = ''.join(f'<a class="mk glass" href="{L(p, "guides/" + o["slug"] + "/")}"><h3>{esc(o["title"])}</h3><p>{esc(o["card"])}</p></a>' for o in GUIDES if o is not g)
-    inner = f'''<div class="with-aside"><div class="prose reveal">{guide_body(g['body'])}
+    upd = g.get('updated', '2026-12-09')
+    import datetime as _dt
+    upd_txt = _dt.date.fromisoformat(upd).strftime('%-d %B %Y')
+    tool = g.get('tool')
+    tool_html = f'<p>Ready to make one? Use the <a href="{L(p, tool[0] + "/")}">{esc(tool[1])}</a>.</p>' if tool else ''
+    inner = f'''<div class="with-aside"><div class="prose reveal"><p class="note">By the RemoveTheBG team · Updated {upd_txt}</p>{guide_body(g['body'])}{tool_html}
 <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor</a></p>
 <div class="ad-wrap" data-ad="banner"></div></div>
 <aside class="aside glass"><h3>Free sample</h3><p>See a real cutout first, then remove the background from your own photos. 1 credit per photo, no watermark, no subscription.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">More guides</h2></div><div class="mk-grid">{others}</div>'''
-    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": g['title'], "description": g['desc'], "datePublished": TODAY, "author": {"@type": "Organization", "name": "RemoveTheBG"}, "publisher": {"@type": "Organization", "name": "RemoveTheBG", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/icon-512.png"}}, "mainEntityOfPage": DOMAIN + "/" + p}]
+    ld = [{"@context": "https://schema.org", "@type": "Article", "headline": g['title'], "description": g['desc'], "datePublished": TODAY, "dateModified": upd, "author": {"@type": "Organization", "name": "RemoveTheBG"}, "publisher": {"@type": "Organization", "name": "RemoveTheBG", "logo": {"@type": "ImageObject", "url": DOMAIN + "/assets/img/icon-512.png"}}, "mainEntityOfPage": DOMAIN + "/" + p}]
     return simple(p, g['title'], g['desc'], inner, g['title'] + ' | RemoveTheBG', g['desc'], '', ld=ld)
 
 def admin_page():
@@ -485,23 +490,31 @@ def legal(slug, h1, title):
 def use_case(slug, short, title):
     p = slug + '/'
     u = UC[slug]; r = rootrel(p)
-    steps = ''.join(f'<div class="card glass reveal"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for i, (a, b) in enumerate(u['steps'], 1))
     tips = ''.join(f'<li>{esc(t)}</li>' for t in u['tips'])
     related = ''.join(f'<a class="mk glass" href="{L(p, s2 + "/")}"><h3>{esc(lbl)}</h3><p>{esc(UC[s2]["card"])}</p></a>' for s2, lbl, _ in USE_CASES if s2 != slug)
     rel = [x for x in related.split('</a>') if x][:4]
     img = {'watch': 'handbag', 'camera': 'shoe', 'headphones': 'skincare', 'sunglasses': 'handbag', 'bottle': 'skincare'}.get(u['img'], u['img'])
     k = 'hero' if img == 'shoe' else 'p-' + img
+    # the product actually shown (trial.py swaps camera, sunglasses and bottle pages to their own photo)
+    shown = u['img'] if u['img'] in ('camera', 'sunglasses', 'bottle') else img
+    pname = {'handbag': 'Leather handbag', 'skincare': 'Skincare jar', 'shoe': 'Sneaker', 'camera': 'Camera', 'sunglasses': 'Sunglasses', 'bottle': 'Bottle'}.get(shown, 'Product')
+    m = MORE.get(slug, {})
+    stp = list(u['steps']); [stp.__setitem__(i, v) for i, v in m.get('step_fix', {}).items()]
+    fq = list(u['faq']); [fq.__setitem__(i, v) for i, v in m.get('faq_fix', {}).items()]
+    fq += m.get('faq_add', [])
+    more = f'<div class="prose uc-more">{guide_body(m["more"])}</div>' if m.get('more') else ''
     inner = f'''<div class="with-aside"><div class="reveal">
-  <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="Original product photo" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="Product with the background removed" loading="lazy"><span>After</span></div></figure>
-  <h2 class="sec">How to do it</h2><div class="steps steps-uc">{steps}</div>
+  <figure class="ba"><div class="ba-img"><img src="{r}assets/img/{k}-orig.webp?v=3" alt="{esc(pname)}, original photo with its background" loading="lazy"><span>Before</span></div><div class="ba-img checker"><img src="{r}assets/img/{k}-cut.webp?v=3" alt="{esc(pname)} with the background removed" loading="lazy"><span>After</span></div></figure>
+  <h2 class="sec">How to do it</h2><div class="steps steps-uc">{''.join(f'<div class="card glass reveal"><h3>{esc(a)}</h3><p>{esc(b)}</p></div>' for a, b in stp)}</div>
   <h2 class="sec">Tips</h2><ul class="checks">{tips}</ul>
-  <h2 class="sec">Questions</h2>{faq(u['faq'])}
+  {more}
+  <h2 class="sec">Questions</h2>{faq(fq)}
   <p style="margin-top:28px"><a class="btn btn-primary btn-lg" href="{L(p, '#app')}">Open the editor</a></p>
   <div class="ad-wrap" data-ad="banner"></div>
 </div>
 <aside class="aside glass"><h3>{esc(short)}</h3><p>Remove the background, then export in the size you need. Up to 4000 px, no watermark. From ₹5 a photo.</p><a class="btn btn-primary" href="{L(p, '#app')}" style="width:100%">Open the editor</a><p style="margin-top:16px"><a class="inline-link" href="{L(p, 'pricing/')}">See credit packs</a></p></aside></div>
 <div class="center" style="margin-top:56px"><h2 style="font-size:28px">Related</h2></div><div class="mk-grid">{'</a>'.join(rel)}</a></div>'''
-    return simple(p, u['h1'], u['lead'], inner, f'{title} | RemoveTheBG', u['lead'][:155], '', ld=[faq_ld(u['faq'])])
+    return simple(p, u['h1'], u['lead'], inner, f'{title} | RemoveTheBG', m.get('desc', u['lead']), '', ld=[faq_ld(fq)])
 
 def notfound():
     inner = f'<div class="center"><p class="lead" style="margin:0 auto 24px">That page moved or never existed.</p><a class="btn btn-primary" href="{L("", "")}">Go to the editor</a></div>'

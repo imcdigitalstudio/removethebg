@@ -88,7 +88,7 @@ UC = {'amazon-product-photo-background-remover': {'card': 'Pure white, centred m
                                           ('Do reflections on glass survive?',
                                            'Soft reflections are kept when the bottle stands out from the background. Shoot on a plain surface and check the edges at '
                                            'full size; the Restore brush can bring back parts that were cut away.')],
-                                  'h1': 'Beauty and skincare product photo editor',
+                                  'h1': 'Perfume, beauty and skincare product photo editor',
                                   'img': 'skincare',
                                   'lead': 'Bottles, jars and tubes on clean white or colour backgrounds for skincare and fragrance brands.',
                                   'steps': [('Remove the background', 'Add your product photo; the cutout is made in seconds.'),
