@@ -37,7 +37,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .site-head{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(8,9,12,.78);border-bottom:1px solid var(--line)}
 .site-head .wrap{display:flex;align-items:center;gap:26px;height:66px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;letter-spacing:-.02em}
-.logo-mark{width:30px;height:30px;flex:none;background:url(../img/favicon.svg?v=bottle1) center/contain no-repeat}
+.logo-mark{width:30px;height:30px;flex:none;background:url(../img/favicon.svg?v=split1) center/contain no-repeat}
 .logo b{color:var(--blue);font-weight:700}
 .nav{display:flex;gap:22px;font-size:14.5px;color:var(--muted);align-items:center}
 .nav a:hover,.nav summary:hover{color:var(--text)}

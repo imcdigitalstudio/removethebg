@@ -64,7 +64,7 @@ select:focus,input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(37,99,235,.2)}
 .seg button{background:#fff}.seg button.on{background:rgba(37,99,235,.1)}
 .glass{box-shadow:0 10px 30px -18px rgba(15,23,42,.18)}
 .stage{max-width:none}
-.logo-mark,.logo-mark.checker{width:34px;height:34px;border-radius:0;background:url(../img/favicon.svg?v=studio1) center/contain no-repeat}
+.logo-mark,.logo-mark.checker{width:34px;height:34px;border-radius:0;background:url(../img/favicon.svg?v=split1) center/contain no-repeat}
 .logo-mark::before,.logo-mark::after{display:none!important}
 /* hero upload card, sample thumbnails, floating chips, results grid, mobile polish */
 .hero .drop{margin-top:22px}
@@ -120,7 +120,7 @@ h2{letter-spacing:-.04em}
 .site-head{background:rgba(255,255,255,.92);border-bottom:1px solid #ebebe8}
 .logo{font-size:19px;letter-spacing:-.04em}
 .logo b{color:#16a34a;font-weight:800}
-.logo-mark,.logo-mark.checker{width:32px;height:32px;background:url(../img/favicon.svg?v=studio1) center/contain no-repeat}
+.logo-mark,.logo-mark.checker{width:32px;height:32px;background:url(../img/favicon.svg?v=split1) center/contain no-repeat}
 .btn{border-radius:999px}
 .btn-primary{background:#0b0b0c;color:#fff;box-shadow:0 8px 20px -10px rgba(0,0,0,.45)}
 .btn-primary:hover{background:#16a34a;box-shadow:0 10px 26px -10px rgba(22,163,74,.6)}
