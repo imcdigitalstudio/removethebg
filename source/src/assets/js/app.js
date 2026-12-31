@@ -40,11 +40,11 @@
     }
     throw new Error(lastErr || 'No credits left.');
   }
-  // Cleaner edges (after the model, which stays unchanged): drops the faint halo and recolours
+  // Cleaner edges (after the model, which stays unchanged): drops only the faintest halo (keeps soft hair) and recolours
   // half-transparent edge pixels from the product next to them, so no background colour bleeds in.
   function cleanEdges(d, W, H) {
     const n = W * H, a = new Uint8Array(n);
-    for (let i = 0; i < n; i++) { const v = (d[i * 4 + 3] - 40) * 255 / 185; a[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
+    for (let i = 0; i < n; i++) { const v = (d[i * 4 + 3] - 8) * 255 / 247; a[i] = v < 0 ? 0 : v > 255 ? 255 : v; }
     const r = Math.max(2, Math.min(8, Math.round(Math.max(W, H) / 250))), st = r > 4 ? 2 : 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const i = y * W + x, av = a[i]; d[i * 4 + 3] = av;

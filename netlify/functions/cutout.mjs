@@ -1,11 +1,16 @@
 // POST /api/cutout  { code: "RTBG-XXXX-XXXX", image: "data:image/jpeg;base64,..." }
 // Removes the background on our server. Uses 1 credit per photo; the credit is given back if it fails.
 // Needs the REPLICATE_API_TOKEN environment variable. Without it the site falls back to the on-device model.
+// Model: BiRefNet (better on hair and soft cloth) first; if it fails or is slow, the older model runs instead.
+// To go back to the older model only, set the environment variable CUTOUT_MODEL=old.
 import { spend, refund, balance, cleanCode, validCode, json } from "../lib/credits.mjs";
 
 export const config = { path: "/api/cutout", rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ["ip", "domain"] } };
 
-const VERSION = "a029dff38972b5fda4ec5d75d7d1cd25aeff621d2cf4946a41055d7db66b80bc"; // 851-labs/background-remover (InSPyReNet, MIT)
+const OLD = { version: "a029dff38972b5fda4ec5d75d7d1cd25aeff621d2cf4946a41055d7db66b80bc", // 851-labs/background-remover (InSPyReNet, MIT)
+  input: (image) => ({ image, background_type: "rgba", threshold: 0, format: "png" }) };
+const NEW = { version: "21f2c4a9159af128ab9b9126401eebe7f8c5310841ed628b74a4c462df00da67", // sprited/birefnet (BiRefNet, MIT)
+  input: (image) => ({ image, variant: "general", resolution: 0, output_format: "cutout" }) };
 const API = "https://api.replicate.com/v1";
 const MAX_DATA = 4.5 * 1024 * 1024;
 const MAX_SIDE = 8192, MAX_PIXELS = 50e6;
@@ -35,21 +40,35 @@ export function sniff(b) {
   return null;
 }
 
-async function run(token, image) {
-  // Netlify stops functions after about 10 s, so finish (or give the credit back) before that.
-  const end = Date.now() + 8000, left = () => Math.max(500, end - Date.now());
-  const h = { authorization: `Bearer ${token}`, "content-type": "application/json", prefer: "wait=6" };
-  let p = await (await fetch(`${API}/predictions`, { method: "POST", headers: h, signal: AbortSignal.timeout(left()), body: JSON.stringify({ version: VERSION, input: { image, background_type: "rgba", threshold: 0, format: "png" } }) })).json();
-  while (p && (p.status === "starting" || p.status === "processing") && Date.now() < end - 1200) {
-    await new Promise(r => setTimeout(r, 800));
+// Starts one prediction and waits for it until the time `until` (in ms). Returns the PNG, or throws.
+async function predict(token, model, image, until) {
+  const left = () => Math.max(300, until - Date.now());
+  const h = { authorization: `Bearer ${token}`, "content-type": "application/json", prefer: `wait=${Math.max(1, Math.min(6, Math.floor(left() / 1000) - 1))}` };
+  let p = await (await fetch(`${API}/predictions`, { method: "POST", headers: h, signal: AbortSignal.timeout(left()), body: JSON.stringify({ version: model.version, input: model.input(image) }) })).json();
+  while (p && (p.status === "starting" || p.status === "processing") && Date.now() < until - 900) {
+    await new Promise(r => setTimeout(r, 600));
     p = await (await fetch(p.urls.get, { headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(left()) })).json();
   }
-  if (!p || p.status !== "succeeded") throw new Error("The cutout service could not finish this photo in time.");
+  if (!p || p.status !== "succeeded") {
+    if (p && p.urls && p.urls.cancel && (p.status === "starting" || p.status === "processing")) fetch(p.urls.cancel, { method: "POST", headers: { authorization: `Bearer ${token}` } }).catch(() => {});
+    throw new Error("The cutout service could not finish this photo in time.");
+  }
   const url = Array.isArray(p.output) ? p.output[0] : p.output;
   if (typeof url !== "string" || !/^https:\/\/[a-z0-9.-]*replicate\.delivery\//.test(url)) throw new Error("Unexpected answer from the cutout service.");
   const img = await fetch(url, { signal: AbortSignal.timeout(left()) });
   if (!img.ok) throw new Error("Could not read the finished cutout.");
-  return Buffer.from(await img.arrayBuffer());
+  const b = Buffer.from(await img.arrayBuffer());
+  if (!sniff(b)) throw new Error("Unexpected answer from the cutout service.");
+  return b;
+}
+
+async function run(token, image) {
+  // Netlify stops functions after about 10 s, so finish (or give the credit back) before that.
+  const end = Date.now() + 8500;
+  if (process.env.CUTOUT_MODEL !== "old") {
+    try { return await predict(token, NEW, image, Date.now() + 4500); } catch (e) { /* fall back to the older model below */ }
+  }
+  return predict(token, OLD, image, end);
 }
 
 export default async (req) => {
